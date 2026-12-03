@@ -9,3 +9,4 @@ A spike is a backlog item of type `Spike` (`SPIKE-NNN`) that answers explicit qu
 
 | Spike | Title | Outcome |
 | ----- | ----- | ------- |
+| [SPIKE-001](SPIKE-001-compose-dreamservice.md) | Compose in un DreamService interattivo su API 37 | Positive |

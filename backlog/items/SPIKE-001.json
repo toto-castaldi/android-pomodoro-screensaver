@@ -5,7 +5,7 @@
   "epic": "EPIC-001",
   "type": "Spike",
   "priority": "P0",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "spike/SPIKE-001-compose-dreamservice",
   "dependencies": [],
   "design_references": [
@@ -20,5 +20,12 @@
     "Il report risponde: come si mantiene lo schermo acceso a luminosità piena durante il lampeggio (setScreenBright, setFullscreen) e se un lampeggio a schermo intero è visibile in una stanza illuminata.",
     "Il report risponde: come si seleziona e si avvia il salvaschermo sul Pixel 11 Pro (impostazioni di sistema, condizioni di avvio in carica) e come lo si avvia da adb per i test.",
     "Il report riporta le raccomandazioni per lo scaffold (TEC-002) e per il design; il codice esplorativo non viene unito."
-  ]
+  ],
+  "outcome": "Report docs/spikes/SPIKE-001-compose-dreamservice.md (esito Positive) da un prototipo usa-e-getta (non unito) installato come app di debug sul Pixel 11 Pro, API 37: Compose funziona con LifecycleOwner, SavedStateRegistryOwner e ViewModelStoreOwner implementati dal DreamService; i tocchi arrivano ai pulsanti nel Dream reale (non in anteprima); onDreamingStopped arriva per Indietro, Home, accensione, scorrimento in alto, caricatore scollegato simulato e finish(); luminosità piena con screenBrightness più updateViewLayout (dumpsys display 0.6, reason override); avvio da adb senza root tramite il timeout dello schermo (cmd dreams richiede root, restrizione alla carica wireless attiva sul Pixel). Nuovo design docs/design/dream-service.md, aggiornati context.md, configuration.md e README del design; impostazioni del telefono ripristinate e app di debug disinstallata. Gate di AGENTS.md §6 non applicabile prima di TEC-002.",
+  "manual_checks": [
+    "Con il salvaschermo reale sul Pixel in carica, in una stanza illuminata, un lampeggio bianco/nero a schermo intero a luminosità piena è ben visibile da una distanza di scrivania",
+    "Una chiamata in arrivo durante il salvaschermo lo chiude (onDreamingStopped)",
+    "Lo sblocco con impronta durante il salvaschermo e lo scollegamento reale del cavo lo chiudono"
+  ],
+  "closed_at": "2026-12-03"
 }

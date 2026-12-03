@@ -18,9 +18,9 @@
   ],
   "description": "Come utente, voglio riconoscere l'app e la sua versione di debug a colpo d'occhio nel launcher e nelle impostazioni.",
   "acceptance_criteria": [
-    "L'app ha un'icona adattiva con primo piano, sfondo e versione monocromatica, che richiama un pomodoro e un timer con la palette di REQ-NFR-006, in stile piatto senza gradienti.",
-    "L'app di debug ha un'icona con lo stesso disegno su uno sfondo di un altro colore della palette e una versione monocromatica distinguibile.",
-    "Sul Pixel 11 Pro l'icona è leggibile nel launcher, nelle impostazioni dell'app e con le icone a tema, e le due app si distinguono.",
+    "L'app ha un'icona adattiva con primo piano e sfondo (senza versione monocromatica), che richiama un pomodoro e un timer con la palette di REQ-NFR-006, in stile piatto senza gradienti.",
+    "L'app di debug ha un'icona con lo stesso disegno su uno sfondo di un altro colore della palette.",
+    "Sul Pixel 11 Pro l'icona è leggibile nelle impostazioni dell'app (l'app non ha una voce nel launcher) e le due app si distinguono.",
     "Il disegno sorgente dell'icona è nel repository in formato vettoriale."
   ]
 }

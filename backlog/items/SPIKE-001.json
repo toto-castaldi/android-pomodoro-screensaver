@@ -27,5 +27,6 @@
     "Una chiamata in arrivo durante il salvaschermo lo chiude (onDreamingStopped)",
     "Lo sblocco con impronta durante il salvaschermo e lo scollegamento reale del cavo lo chiudono"
   ],
+  "manual_check_result": "L'utente ha eseguito sul Pixel 11 Pro i tre check con il prototipo nel salvaschermo reale in carica: lampeggio a schermo intero ben visibile in stanza illuminata; chiamata in arrivo, sblocco con impronta e scollegamento del cavo chiudono il salvaschermo. Tutti passati.",
   "closed_at": "2026-12-03"
 }

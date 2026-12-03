@@ -1,0 +1,26 @@
+{
+  "id": "US-007",
+  "title": "Icona dell'app",
+  "version": "v0.1.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "TEC-002"
+  ],
+  "requirements": [
+    "REQ-NFR-006"
+  ],
+  "design_references": [
+    "design/configuration"
+  ],
+  "description": "Come utente, voglio riconoscere l'app e la sua versione di debug a colpo d'occhio nel launcher e nelle impostazioni.",
+  "acceptance_criteria": [
+    "L'app ha un'icona adattiva con primo piano, sfondo e versione monocromatica, che richiama un pomodoro e un timer con la palette di REQ-NFR-006, in stile piatto senza gradienti.",
+    "L'app di debug ha un'icona con lo stesso disegno su uno sfondo di un altro colore della palette e una versione monocromatica distinguibile.",
+    "Sul Pixel 11 Pro l'icona è leggibile nel launcher, nelle impostazioni dell'app e con le icone a tema, e le due app si distinguono.",
+    "Il disegno sorgente dell'icona è nel repository in formato vettoriale."
+  ]
+}

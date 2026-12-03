@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Background of the release icon: dark #1A1230 of the palette (REQ-NFR-006). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF1B1B1F" />
+    <solid android:color="#FF1A1230" />
 </shape>

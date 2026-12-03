@@ -1,0 +1,26 @@
+{
+  "id": "US-003",
+  "title": "Salta fase",
+  "version": "v0.1.0",
+  "epic": "EPIC-002",
+  "module": "MOD-002",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-001"
+  ],
+  "requirements": [
+    "REQ-TIMER-003"
+  ],
+  "design_references": [
+    "design/data-model",
+    "design/invariants"
+  ],
+  "description": "Come utente, voglio saltare la fase corrente, per esempio per accorciare una pausa o abbandonare un pomodoro interrotto.",
+  "acceptance_criteria": [
+    "Test JVM di :timer verificano che Salta fase, da una fase in corso o in pausa, avvia subito la fase successiva con il tempo pieno e che dopo il quarto pomodoro, saltato o no, viene la pausa lunga (REQ-TIMER-003).",
+    "Un test JVM verifica che un pomodoro di lavoro saltato non è contato come completato.",
+    "Il pulsante Salta fase è visibile nel salvaschermo, non produce lampeggio né suono, e il suo effetto è verificato sul Pixel 11 Pro."
+  ]
+}

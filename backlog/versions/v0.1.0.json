@@ -1,5 +1,5 @@
 {
   "id": "v0.1.0",
-  "goal": "<one or two sentences describing what v0.1.0 delivers; defined during the kickoff>",
+  "goal": "Timer Pomodoro come salvaschermo interattivo sul Pixel 11 Pro in carica: ciclo fisso 25/5/15 con Avvia/Pausa, Salta fase e Suono on/off, avviso di fine fase a lampeggio fino al tocco, contatore del giorno, protezione burn-in, distribuito come APK firmato su GitHub Releases.",
   "state": "Open"
 }

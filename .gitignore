@@ -38,3 +38,8 @@ captures/
 *.keystore
 keystore.properties
 signing.properties
+*.p12
+*.pfx
+*-signing.properties
+*.apk
+*.aab

@@ -1,0 +1,37 @@
+{
+  "id": "TEC-002",
+  "title": "Scaffold del progetto Android",
+  "version": "v0.1.0",
+  "epic": "EPIC-001",
+  "type": "Task",
+  "priority": "P0",
+  "status": "Todo",
+  "dependencies": [
+    "SPIKE-001"
+  ],
+  "requirements": [
+    "REQ-NFR-001",
+    "REQ-NFR-002",
+    "REQ-NFR-003",
+    "REQ-NFR-004",
+    "REQ-NFR-007"
+  ],
+  "design_references": [
+    "design/modules",
+    "design/configuration",
+    "design/test-strategy",
+    "AGENTS §4",
+    "AGENTS §6"
+  ],
+  "description": "Crea il progetto Gradle con i moduli :app e :timer, il quality gate e un salvaschermo vuoto registrato, secondo le raccomandazioni di SPIKE-001.",
+  "acceptance_criteria": [
+    "Il repository contiene il Gradle wrapper (con distributionSha256Sum), il version catalog gradle/libs.versions.toml con toolchain e dipendenze bloccate, e i moduli :app (applicazione Android, Compose Material 3) e :timer (Kotlin senza dipendenze Android); :timer non dipende da :app.",
+    "minSdk, targetSdk e compileSdk corrispondono all'API level del Pixel 11 Pro di riferimento e sono definiti solo nel version catalog.",
+    "L'app dichiara un DreamService interattivo che mostra una schermata Compose segnaposto; sul Pixel 11 Pro il salvaschermo compare nell'elenco dei salvaschermi e si avvia.",
+    "La build debug ha applicationIdSuffix .debug e un nome distinto (launcher ed elenco salvaschermi) e si installa accanto all'app ufficiale (REQ-NFR-007).",
+    "I comandi del quality gate di AGENTS.md §6 esistono e passano da un clone pulito: ktlint, detekt e lint (che falliscono su testi hard-coded e su stringhe senza traduzione italiana), compilazione Kotlin, test unitari JVM (almeno un test in :timer) e assembleDebug.",
+    "Il manifest unito non dichiara il permesso INTERNET e non ci sono dipendenze di analisi o telemetria (REQ-NFR-003).",
+    "Il repository contiene il file LICENSE Apache-2.0 e le licenze delle dipendenze di runtime sono registrate nel design (REQ-NFR-004).",
+    "docs/design/configuration.md e docs/design/test-strategy.md descrivono toolchain, struttura Gradle, identificativi, runtime locale con adb e livelli di test."
+  ]
+}

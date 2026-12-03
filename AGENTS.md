@@ -74,7 +74,7 @@ Integration and end-to-end suites: `./gradlew connectedDebugAndroidTest` (test s
 
 Dopo ogni merge in `main` pushato, eseguire `scripts/publish-prerelease.sh` (creato da `TEC-003`), che aggiorna la pre-release `next` di GitHub con l'APK di `main`; se fallisce, riportare il motivo all'utente.
 
-Test strumentali e verifiche manuali sul Pixel usano solo l'app di debug (`com.totocastaldi.android.pomodoro.debug`), che convive con l'app ufficiale; l'app ufficiale (`com.totocastaldi.android.pomodoro`) non si disinstalla e non si sostituisce mai con una build di prova (niente `adb uninstall` né `pm clear` sul suo package).
+Test strumentali e verifiche manuali sul Pixel usano solo l'app di debug (`com.totocastaldi.android.pomodoro.debug`), che convive con l'app ufficiale; l'app ufficiale (`com.totocastaldi.android.pomodoro`) non si disinstalla e non si sostituisce mai con una build di prova (niente `adb uninstall` né `pm clear` sul suo package). L'app di debug, prototipi degli spike compresi, resta installata sul Pixel alla fine di prove e spike, perché l'utente vi fa le verifiche manuali: non si disinstalla.
 
 ## 7. Definition of Done additions
 

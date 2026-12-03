@@ -1,0 +1,23 @@
+{
+  "id": "SPIKE-001",
+  "title": "Compose in un DreamService interattivo su API 37",
+  "version": "v0.1.0",
+  "epic": "EPIC-001",
+  "type": "Spike",
+  "priority": "P0",
+  "status": "Todo",
+  "dependencies": [],
+  "design_references": [
+    "design/context",
+    "design/configuration"
+  ],
+  "description": "Verificare sul Pixel 11 Pro (API 37) che un salvaschermo interattivo scritto con Jetpack Compose sia realizzabile e come si comporta, prima dello scaffold.",
+  "acceptance_criteria": [
+    "Il report docs/spikes/SPIKE-001-compose-dreamservice.md risponde: come ospitare una UI Compose in un DreamService (lifecycle, saved state e ViewModel store owner) su API 37, con un prototipo eseguito sul Pixel 11 Pro.",
+    "Il report risponde: con setInteractive(true) i tocchi sui pulsanti arrivano alla UI senza chiudere il salvaschermo, e quali eventi lo chiudono comunque (Indietro, Home, scollegamento del caricatore, sblocco, chiamata).",
+    "Il report risponde: quali callback del DreamService segnalano l'avvio e la chiusura del salvaschermo, per mettere in pausa il timer e salvarne lo stato.",
+    "Il report risponde: come si mantiene lo schermo acceso a luminosità piena durante il lampeggio (setScreenBright, setFullscreen) e se un lampeggio a schermo intero è visibile in una stanza illuminata.",
+    "Il report risponde: come si seleziona e si avvia il salvaschermo sul Pixel 11 Pro (impostazioni di sistema, condizioni di avvio in carica) e come lo si avvia da adb per i test.",
+    "Il report riporta le raccomandazioni per lo scaffold (TEC-002) e per il design; il codice esplorativo non viene unito."
+  ]
+}

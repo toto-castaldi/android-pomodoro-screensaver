@@ -1,5 +1,5 @@
 {
   "id": "EPIC-001",
-  "title": "Project foundation",
-  "scope": "project initialization, scaffold, quality gate, local runtime and process tooling."
+  "title": "Fondamenta e distribuzione",
+  "scope": "Inizializzazione del progetto, spike tecnici, scaffold Android, quality gate, app di debug, firma e pubblicazione degli APK su GitHub Releases, README di presentazione."
 }

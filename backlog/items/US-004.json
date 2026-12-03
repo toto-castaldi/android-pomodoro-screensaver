@@ -1,0 +1,26 @@
+{
+  "id": "US-004",
+  "title": "Contatore dei pomodori del giorno",
+  "version": "v0.1.0",
+  "epic": "EPIC-002",
+  "module": "MOD-002",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-001"
+  ],
+  "requirements": [
+    "REQ-TIMER-004"
+  ],
+  "design_references": [
+    "design/data-model",
+    "design/invariants"
+  ],
+  "description": "Come utente, voglio vedere quanti pomodori ho completato oggi, per avere un riscontro del lavoro fatto.",
+  "acceptance_criteria": [
+    "Test JVM di :timer, con orologio e fuso orario iniettati, verificano che il contatore aumenta solo quando una fase di lavoro arriva a zero, non per pomodori saltati né per pause (REQ-TIMER-004).",
+    "Test JVM verificano l'azzeramento alla mezzanotte locale, anche con il timer in corso a cavallo della mezzanotte, e che un pomodoro conta nel giorno in cui è completato.",
+    "Il salvaschermo mostra il contatore del giorno, che resta corretto dopo la chiusura del processo; verificato sul Pixel 11 Pro."
+  ]
+}

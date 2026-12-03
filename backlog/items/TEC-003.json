@@ -5,7 +5,8 @@
   "epic": "EPIC-001",
   "type": "Task",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "task/TEC-003-apk-release-firmato",
   "dependencies": [
     "TEC-002"
   ],
@@ -15,13 +16,20 @@
   "design_references": [
     "design/configuration",
     "design/security",
-    "process/release"
+    "AGENTS §6"
   ],
   "description": "Firma dell'APK release con una chiave fuori dal repository, R8, script di pubblicazione della release di versione e della pre-release next dell'ultimo main.",
   "acceptance_criteria": [
     "./gradlew assembleRelease produce un APK firmato e ottimizzato con R8 quando la configurazione di firma locale è presente; chiave, password e file di proprietà della firma sono ignorati da git e documentati in docs/design/configuration.md.",
-    "Uno script del repository pubblica su GitHub Releases l'APK release di una versione con le note della sua sezione di CHANGELOG.md, e la procedura è richiamata da docs/process/release.md tramite docs/design/configuration.md.",
+    "Uno script del repository pubblica su GitHub Releases l'APK release di una versione con le note della sua sezione di CHANGELOG.md, e la procedura è richiamata da AGENTS.md §6 tramite docs/design/configuration.md (docs/process/release.md è comune a tutti i progetti e non cambia).",
     "Lo script scripts/publish-prerelease.sh sostituisce la pre-release unica next con l'APK release firmato del main corrente, indicando il commit nelle note.",
     "L'APK della pre-release si installa sul Pixel 11 Pro come app ufficiale e un APK successivo firmato con la stessa chiave si installa come aggiornamento (adb install -r) conservando lo stato."
-  ]
+  ],
+  "outcome": "Chiave di firma nuova e propria del progetto (PKCS12, RSA 4096, alias android-pomodoro-screensaver) e signing.properties in ~/Documents/android-pomodoro-screensaver/ (permessi 600), referenziati da pomodoro.signing in ~/.gradle/gradle.properties (gitpull.signing invariato). app/build.gradle.kts: signingConfig release dalla proprietà, task checkReleaseSigning su preReleaseBuild (verificato: con -Ppomodoro.signing=/nonexistent fallisce solo la release con il motivo, assembleDebug passa), R8 con shrinkResources, proprietà pomodoro.versionNameSuffix. Verificato con apksigner/aapt2: app-release.apk firmato con CN=Toto Castaldi (SHA-256 00b5c318…5d1f), mapping R8 prodotto, versionCode 100; una seconda build con suffisso +main.test ha lo stesso certificato e versionCode e versionName 0.1.0+main.test. Script scripts/publish-prerelease.sh (ricalca android-git-pull: worktree temporaneo, +main.<sha>, tag next, note con commit e backlog changelog) e scripts/publish-release.sh vX.Y.Z (build dal tag, controllo di app-version, note dalla sezione [X.Y.Z] di CHANGELOG.md, estrazione provata su un CHANGELOG di prova; errori su argomento e tag mancante provati); nessuno dei due è stato eseguito contro GitHub, perché la pre-release si pubblica dopo il merge. .gitignore estesa a p12/pfx/*-signing.properties/APK. Documentati in docs/design/configuration.md (Build release, Chiave di firma, Pubblicazione), security.md, README; AGENTS.md §6 richiama i due script tramite configuration.md e il criterio è stato riallineato (docs/process/release.md resta comune e invariato). Gate passato. Installazione sul Pixel non verificata: dispositivo non collegato (adb devices vuoto), lasciata come verifica manuale.",
+  "manual_checks": [
+    "Con il Pixel collegato, dopo il merge e scripts/publish-prerelease.sh: scaricare l'APK della pre-release next e installarlo con adb install -r come app ufficiale (com.totocastaldi.android.pomodoro, nome Pomodoro tra i salvaschermi); poi installare con adb install -r un APK successivo (la next del merge seguente, o ./gradlew assembleRelease -Ppomodoro.versionNameSuffix=+test) e vedere che si installa come aggiornamento: adb shell dumpsys package com.totocastaldi.android.pomodoro mostra versionName nuovo, firstInstallTime invariato e lo stato è conservato"
+  ],
+  "manual_check_result": "Verificato sul Pixel 11 Pro il 2026-12-03 con autorizzazione esplicita dell'utente a installare come app ufficiale l'APK release del branch (stesso contenuto e chiave della futura next): adb install -r di assembleRelease → Success, com.totocastaldi.android.pomodoro versionName 0.1.0, versionCode 100, firstInstallTime 2026-12-03 17:23:47; poi adb install -r di assembleRelease -Ppomodoro.versionNameSuffix=+test → Success come aggiornamento, versionName 0.1.0+test, firstInstallTime invariato, lastUpdateTime 17:24:36, stesso dataDir, uid 10562, PomodoroDream registrato. L'app non salva ancora stato su disco (scaffold) e la release non consente run-as, quindi la conservazione dello stato è provata dall'aggiornamento senza reinstallazione (firstInstallTime e dati dell'app conservati); l'app ufficiale resta installata con 0.1.0+test fino alla prima next.",
+  "changelog": "Added: APK release firmato su GitHub Releases, con la pre-release next sempre aggiornata all'ultimo main",
+  "closed_at": "2026-12-03"
 }

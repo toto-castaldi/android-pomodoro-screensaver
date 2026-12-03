@@ -12,7 +12,7 @@ Un timer Pomodoro che vive nel salvaschermo di Android. Metti il telefono in car
 
 In sviluppo verso la prima versione, v0.1.0: il progetto è definito (requisiti in [`docs/requirements/`](docs/requirements/), design in [`docs/design/`](docs/design/)), c'è lo scaffold dell'app con un salvaschermo segnaposto. Le modifiche per versione sono in [`CHANGELOG.md`](CHANGELOG.md).
 
-Dispositivo di riferimento: Pixel 11 Pro. L'app sarà distribuita come APK firmato su [GitHub Releases](https://github.com/toto-castaldi/android-pomodoro-screensaver/releases), non negli store.
+Dispositivo di riferimento: Pixel 11 Pro. L'app è distribuita come APK firmato su [GitHub Releases](https://github.com/toto-castaldi/android-pomodoro-screensaver/releases), non negli store: la pre-release `next` contiene sempre l'APK dell'ultimo `main` e si installa con `adb install -r`.
 
 ## Sviluppo
 
@@ -29,6 +29,14 @@ Build e verifiche, solo tramite il Gradle wrapper:
 ./gradlew testDebugUnitTest                   # test unitari JVM
 ./gradlew assembleDebug                       # APK di debug in app/build/outputs/apk/debug/
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+APK release firmato e ottimizzato, con la chiave del progetto configurata nella proprietà Gradle `pomodoro.signing` (vedi [`docs/design/configuration.md`](docs/design/configuration.md)):
+
+```bash
+./gradlew assembleRelease                     # app/build/outputs/apk/release/app-release.apk
+scripts/publish-prerelease.sh                 # pre-release "next" con l'APK dell'ultimo main
+scripts/publish-release.sh v0.1.0             # release di una versione chiusa, note da CHANGELOG.md
 ```
 
 L'app di debug (`com.totocastaldi.android.pomodoro.debug`, "Pomodoro debug") si installa accanto all'app ufficiale e ha fasi abbreviate per le prove. L'app non ha una voce nel launcher: il salvaschermo si sceglie in Impostazioni › Display › Salvaschermo.

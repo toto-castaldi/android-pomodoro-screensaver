@@ -20,4 +20,4 @@ flowchart LR
 4. **Chiusura.** Il sistema chiude il Dream (Indietro, Home, sblocco, caricatore scollegato, chiamata): la fase in corso va in pausa e lo stato si salva su disco.
 5. **Burn-in.** Fuori dall'avviso, i contenuti su sfondo nero si spostano periodicamente di pochi pixel.
 
-Dettagli del `DreamService`: definiti da `SPIKE-001`.
+Dettagli del `DreamService` (hosting di Compose, callback, luminosità): `dream-service.md`.

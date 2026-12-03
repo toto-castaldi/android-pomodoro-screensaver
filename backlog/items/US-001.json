@@ -33,6 +33,7 @@
   "manual_checks": [
     "Con la lingua del telefono in inglese, aprire il salvaschermo dell'app di debug: si leggono Work, Pomodoro 1 of 4, Paused e il pulsante Start, che dopo il tocco diventa Pause; a fine fase Next: Short break e Tap to start."
   ],
+  "manual_check_result": "Verificato dall'utente sul Pixel 11 Pro con la lingua in inglese: il salvaschermo dell'app di debug mostra Work, Pomodoro 1 of 4, Paused e il pulsante Start, che dopo il tocco diventa Pause; a fine fase Next: Short break e Tap to start.",
   "changelog": "Added: salvaschermo con timer Pomodoro (lavoro 25', pause 5' e 15') con Avvia/Pausa, in pausa e conservato alla chiusura",
   "closed_at": "2026-12-03"
 }

@@ -21,4 +21,20 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Stack-specific ignores are added during the kickoff
+# Gradle and Kotlin
+.gradle/
+build/
+.kotlin/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio
+*.iml
+
+# Release signing (never committed)
+*.jks
+*.keystore
+keystore.properties
+signing.properties

@@ -1,0 +1,5 @@
+{
+  "id": "EPIC-002",
+  "title": "Timer Pomodoro",
+  "scope": "Logica del ciclo Pomodoro (fasi, durate, transizioni, pausa e ripresa, salto di fase), persistenza dello stato e contatore dei pomodori del giorno."
+}

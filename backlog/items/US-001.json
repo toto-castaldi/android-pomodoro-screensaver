@@ -1,0 +1,31 @@
+{
+  "id": "US-001",
+  "title": "Ciclo Pomodoro con Avvia/Pausa nel salvaschermo",
+  "version": "v0.1.0",
+  "epic": "EPIC-002",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "TEC-002"
+  ],
+  "requirements": [
+    "REQ-TIMER-001",
+    "REQ-TIMER-002",
+    "REQ-DREAM-001"
+  ],
+  "design_references": [
+    "design/context",
+    "design/modules",
+    "design/data-model",
+    "design/invariants"
+  ],
+  "description": "Come utente alla scrivania, voglio che il salvaschermo del telefono in carica mostri un timer Pomodoro che posso avviare e mettere in pausa, per lavorare a cicli senza prendere in mano il telefono.",
+  "acceptance_criteria": [
+    "Test JVM di :timer, con un orologio iniettato, verificano la sequenza lavoro 25' / pausa breve 5' ripetuta, la pausa lunga di 15' dopo il quarto pomodoro e il ritorno al primo pomodoro (REQ-TIMER-001).",
+    "Test JVM di :timer verificano avvio, pausa e ripresa, che il tempo rimasto dipende dal tempo trascorso dell'orologio e non dal numero di aggiornamenti, e che una fase arrivata a zero resta terminata in attesa di conferma finché la conferma avvia la fase successiva.",
+    "Alla prima apertura il salvaschermo mostra il primo pomodoro fermo a 25:00; il pulsante Avvia/Pausa avvia, mette in pausa e riprende il timer e ne mostra l'azione; i tocchi non chiudono il salvaschermo (REQ-DREAM-001).",
+    "Chiudendo il salvaschermo con una fase in corso e riaprendolo dopo almeno un minuto, la fase è in pausa con lo stesso tempo rimasto; lo stesso vale dopo aver forzato la chiusura del processo dell'app (REQ-TIMER-002), verificato con un test strumentale o sul Pixel 11 Pro.",
+    "Il salvaschermo mostra tempo rimasto (mm:ss), tipo di fase e posizione nel ciclo, con testi nelle string resources in inglese e italiano; verificato sul Pixel 11 Pro in carica."
+  ]
+}

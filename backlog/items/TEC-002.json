@@ -40,5 +40,6 @@
   "manual_checks": [
     "Sul Pixel: Impostazioni > App mostra Pomodoro debug e Impostazioni > Display > Salvaschermo elenca Pomodoro debug; scelto e avviato in carica mostra la schermata segnaposto (Timer Pomodoro, 01:00)."
   ],
+  "manual_check_result": "Verificato dall'utente sul Pixel 11 Pro: Impostazioni > App mostra Pomodoro debug, l'elenco dei salvaschermi elenca Pomodoro debug e, scelto e avviato in carica, mostra la schermata segnaposto (Timer Pomodoro, 01:00).",
   "closed_at": "2026-12-03"
 }

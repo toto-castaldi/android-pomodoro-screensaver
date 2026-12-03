@@ -28,6 +28,7 @@
   "manual_checks": [
     "Dopo il merge installare l'APK della pre-release next con adb install -r e verificare in Impostazioni › App che 'Pomodoro' abbia l'icona pomodoro/timer su sfondo scuro #1A1230, leggibile e distinta da quella viola di 'Pomodoro debug'"
   ],
+  "manual_check_result": "Rinviata dall'utente a dopo il merge: l'app ufficiale non si sostituisce con una build di prova, quindi l'icona su sfondo #1A1230 si verifica con l'APK della pre-release next; prima del merge verificata solo l'icona di Pomodoro debug sul Pixel (worker). Un esito negativo diventa un nuovo Bug.",
   "changelog": "Added: icona dell'app con pomodoro e timer, su sfondo scuro; l'app di debug ha lo stesso disegno su sfondo viola",
   "closed_at": "2026-12-03"
 }

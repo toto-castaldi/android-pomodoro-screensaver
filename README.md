@@ -10,7 +10,7 @@ Un timer Pomodoro che vive nel salvaschermo di Android. Metti il telefono in car
 
 ## Stato
 
-In sviluppo verso la prima versione, v0.1.0: il progetto è definito (requisiti in [`docs/requirements/`](docs/requirements/), design in [`docs/design/`](docs/design/)), il codice Android non c'è ancora. Le modifiche per versione sono in [`CHANGELOG.md`](CHANGELOG.md).
+In sviluppo verso la prima versione, v0.1.0: il progetto è definito (requisiti in [`docs/requirements/`](docs/requirements/), design in [`docs/design/`](docs/design/)), c'è lo scaffold dell'app con un salvaschermo segnaposto. Le modifiche per versione sono in [`CHANGELOG.md`](CHANGELOG.md).
 
 Dispositivo di riferimento: Pixel 11 Pro. L'app sarà distribuita come APK firmato su [GitHub Releases](https://github.com/toto-castaldi/android-pomodoro-screensaver/releases), non negli store.
 
@@ -22,8 +22,17 @@ Prerequisiti: JDK 21, Android SDK con `ANDROID_HOME` impostato, `adb` e un telef
 python3 .agents/tools/backlog.py status
 ```
 
-I comandi di build e di verifica arriveranno con lo scaffold del progetto.
+Build e verifiche, solo tramite il Gradle wrapper:
+
+```bash
+./gradlew ktlintCheck detekt :app:lintDebug   # stile, analisi statica, testi e traduzioni
+./gradlew testDebugUnitTest                   # test unitari JVM
+./gradlew assembleDebug                       # APK di debug in app/build/outputs/apk/debug/
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+L'app di debug (`com.totocastaldi.android.pomodoro.debug`, "Pomodoro debug") si installa accanto all'app ufficiale e ha fasi abbreviate per le prove. L'app non ha una voce nel launcher: il salvaschermo si sceglie in Impostazioni › Display › Salvaschermo.
 
 ## Licenza
 
-[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+[Apache-2.0](LICENSE).

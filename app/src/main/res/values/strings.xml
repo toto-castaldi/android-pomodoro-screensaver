@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Name in Settings > Apps and in the list of screensavers. -->
+    <string name="app_name">Pomodoro</string>
+
+    <!-- Placeholder screen of the scaffold (TEC-002), replaced by the timer screen. -->
+    <string name="placeholder_title">Pomodoro timer</string>
+</resources>

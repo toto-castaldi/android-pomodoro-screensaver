@@ -66,8 +66,6 @@ Closing gate (`docs/PROCESS.md` §6):
 ./gradlew assembleDebug
 ```
 
-I comandi sono creati da `TEC-002`: fino ad allora non c'è codice Android e il gate non è applicabile.
-
 Preparation: JDK 21 e Android SDK con `ANDROID_HOME` impostato (o `sdk.dir` in `local.properties`); il wrapper scarica Gradle e Gradle le dipendenze al primo avvio.
 
 Integration and end-to-end suites: `./gradlew connectedDebugAndroidTest` (test strumentali in `src/androidTest/kotlin`) con il Pixel 11 Pro collegato via USB, sbloccato e visibile in `adb devices` (se è vuoto o mostra `unauthorized`, chiedere all'utente di collegarlo o di accettare la chiave `adb` sul telefono), negli item che toccano persistenza o interfaccia del salvaschermo; verifiche manuali con il salvaschermo reale sul Pixel in carica per i comportamenti visibili (lampeggio, suono, animazione, burn-in). Non dichiarare verificato sul dispositivo un comportamento provato solo con test JVM.

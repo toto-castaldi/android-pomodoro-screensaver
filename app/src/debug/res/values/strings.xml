@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Name of the debug app, installed beside the official one (REQ-NFR-007). -->
+    <string name="app_name">Pomodoro debug</string>
+</resources>

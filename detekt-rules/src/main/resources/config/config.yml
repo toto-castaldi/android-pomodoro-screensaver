@@ -1,0 +1,4 @@
+pomodoro:
+  active: true
+  HardcodedComposeText:
+    active: true

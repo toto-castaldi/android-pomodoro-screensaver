@@ -1,13 +1,21 @@
 # Data model
 
-Modello concettuale in `:timer`; la forma fisica della persistenza è definita da `US-001`.
+Modello concettuale in `:timer`; la forma fisica della persistenza è in [Persistenza](#persistenza).
 
-- **PhaseType:** `WORK`, `SHORT_BREAK`, `LONG_BREAK`, con durata fissa 25', 5', 15'.
-- **TimerState:**
-  - `phaseType` e `cyclePosition` (1–4, il pomodoro corrente o quello appena concluso);
-  - `status`: `RUNNING` (con l'istante di riferimento da cui scorre e il tempo rimasto a quell'istante), `PAUSED` (con il tempo rimasto), `FINISHED` (fase terminata in attesa di conferma, con la fase successiva già determinata).
+- **PhaseType:** `WORK`, `SHORT_BREAK`, `LONG_BREAK`, con durata fissa 25', 5', 15' (`PhaseDurations`).
+- **Phase:** `type` e `cyclePosition` (1–4, il pomodoro corrente o quello appena concluso: una pausa ha la posizione del pomodoro che la precede); `next()` dà la fase successiva del ciclo.
+- **TimerState:** `phase` e `status`: `Running` (con l'istante di riferimento dell'orologio da cui scorre e il tempo rimasto a quell'istante), `Paused` (con il tempo rimasto), `Finished` (fase terminata in attesa di conferma; la fase successiva è `phase.next()`).
+- **Clock:** orologio monotono iniettato (`now()`, tempo trascorso da un'origine arbitraria); in `:app` è `SystemClock.elapsedRealtime()`.
 - **DailyCount:** data locale (`LocalDate`) e numero di pomodori completati in quella data; letto per una data diversa da oggi vale zero.
 - **Preferences:** `soundEnabled` (predefinito `false`).
-- **Comandi:** `start`, `pause`, `skip`, `confirm`, `tick(now)`, `onDreamStopped` (porta `RUNNING` in `PAUSED`).
+- **Comandi** di `PomodoroTimer`: `start`, `pause`, `confirm`, `tick` (leggono l'istante dall'orologio), `onDreamStopped` (porta `RUNNING` in `PAUSED`), `skip` con US-003; `snapshot()` dà lo stato da salvare, `restore(saved, durations)` quello letto da disco.
 
 Lo stato salvato su disco comprende `TimerState`, `DailyCount` e `Preferences`; un `RUNNING` letto da disco senza un Dream attivo si tratta come `PAUSED`.
+
+## Persistenza
+
+- **DataStore Preferences** (`androidx.datastore:datastore-preferences`, Apache-2.0, nessuna rete), un solo file `pomodoro` nello storage privato dell'app (`files/datastore/pomodoro.preferences_pb`), aperto una volta per processo (`TimerStore.of`).
+- **Chiavi del timer:** `timer_phase_type` (nome di `PhaseType`), `timer_cycle_position` (intero), `timer_status` (`PAUSED` o `FINISHED`), `timer_remaining_ms` (tempo rimasto in millisecondi, 0 per `FINISHED`).
+- Su disco non c'è mai `RUNNING`: una fase in corso si salva come `PAUSED` con il tempo mostrato a schermo (secondi arrotondati per eccesso), così alla riapertura, anche dopo la morte del processo, è in pausa con il tempo rimasto.
+- Senza stato, o con uno stato non valido (tipo sconosciuto, posizione fuori dal ciclo), il timer parte da quello iniziale; un tempo rimasto oltre la durata della fase (durate diverse tra build) si riduce alla durata, un tempo zero è una fase `FINISHED`.
+- Scritture: `TimerStore.save` salta uno stato uguale all'ultimo salvato e scrive in uno scope proprio del processo, una scrittura alla volta nell'ordine delle chiamate, così l'ultima vince anche se il Dream è distrutto subito dopo la chiusura.

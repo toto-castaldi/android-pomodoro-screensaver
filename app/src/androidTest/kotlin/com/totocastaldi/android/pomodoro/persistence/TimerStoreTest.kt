@@ -1,0 +1,100 @@
+package com.totocastaldi.android.pomodoro.persistence
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.totocastaldi.android.pomodoro.TimerSession
+import com.totocastaldi.android.pomodoro.timer.Clock
+import com.totocastaldi.android.pomodoro.timer.Phase
+import com.totocastaldi.android.pomodoro.timer.PhaseDurations
+import com.totocastaldi.android.pomodoro.timer.PhaseType
+import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
+import com.totocastaldi.android.pomodoro.timer.TimerState
+import com.totocastaldi.android.pomodoro.timer.TimerStatus
+import java.io.File
+import java.util.UUID
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The timer state on disk (REQ-TIMER-002), in a test file of its own, not in the app's one. */
+@RunWith(AndroidJUnit4::class)
+class TimerStoreTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val name = "timer-store-test-${UUID.randomUUID()}"
+    private val file: File = context.preferencesDataStoreFile(name)
+
+    /** A store on [file] with its own scopes, as a new process would open it. */
+    private inner class OpenStore {
+        val dataStoreJob = SupervisorJob()
+        val writeJob = SupervisorJob()
+        val store = TimerStore(
+            PreferenceDataStoreFactory.create(scope = CoroutineScope(dataStoreJob + Dispatchers.IO)) { file },
+            CoroutineScope(writeJob + Dispatchers.IO)
+        )
+
+        /** Waits for the writes, then closes the DataStore, so the file can be opened again. */
+        fun close() = runBlocking {
+            writeJob.children.toList().forEach { it.join() }
+            dataStoreJob.cancelAndJoin()
+        }
+    }
+
+    @After
+    fun deleteFile() {
+        file.delete()
+    }
+
+    @Test
+    fun withoutASavedStateNothingIsRead() {
+        val open = OpenStore()
+        assertNull(runBlocking { open.store.load() })
+        open.close()
+    }
+
+    @Test
+    fun theSavedStateIsReadAgainByANewStore() {
+        val states = listOf(
+            TimerState(Phase(PhaseType.WORK, 3), TimerStatus.Paused(12.minutes + 34.seconds)),
+            TimerState(Phase(PhaseType.LONG_BREAK, 4), TimerStatus.Finished)
+        )
+        for (state in states) {
+            val first = OpenStore()
+            first.store.save(TimerState(Phase.FIRST, TimerStatus.Paused(1.minutes)))
+            first.store.save(state)
+            first.close()
+            val second = OpenStore()
+            assertEquals(state, runBlocking { second.store.load() })
+            second.close()
+        }
+    }
+
+    @Test
+    fun aPhaseRunningWhenTheScreensaverClosesIsPausedWithTheSameTimeAfterReopening() {
+        var now = 10.minutes
+        val durations = PhaseDurations.STANDARD
+        val first = OpenStore()
+        val session = TimerSession(durations, Clock { now }, PomodoroTimer.restore(null, durations), first.store::save)
+        session.toggle()
+        now += 3.minutes
+        session.tick()
+        session.onDreamStopped()
+        first.close()
+
+        now += 5.minutes
+        val second = OpenStore()
+        val restored = PomodoroTimer.restore(runBlocking { second.store.load() }, durations)
+        second.close()
+        assertEquals(TimerState(Phase.FIRST, TimerStatus.Paused(22.minutes)), restored)
+    }
+}

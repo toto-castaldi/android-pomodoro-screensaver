@@ -1,0 +1,82 @@
+package com.totocastaldi.android.pomodoro.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.totocastaldi.android.pomodoro.R
+import com.totocastaldi.android.pomodoro.TimerSession
+import com.totocastaldi.android.pomodoro.timer.Clock
+import com.totocastaldi.android.pomodoro.timer.PhaseDurations
+import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The screen of the screensaver (REQ-DREAM-001), driven by a session with a fake clock. */
+@RunWith(AndroidJUnit4::class)
+class PomodoroScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
+    private var now = Duration.ZERO
+    private val durations = PhaseDurations.STANDARD
+    private val session = TimerSession(durations, Clock { now }, PomodoroTimer.restore(null, durations)) {}
+
+    private fun text(id: Int, vararg args: Any) = resources.getString(id, *args)
+
+    private fun show() = compose.setContent {
+        PomodoroScreen(session.ui, onToggle = session::toggle, onConfirm = session::confirm)
+    }
+
+    @Test
+    fun theFirstOpeningShowsTheFirstPomodoroStoppedAt25Minutes() {
+        show()
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("25:00")
+        compose.onNodeWithText(text(R.string.phase_work), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.cycle_position, 1, 4), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.paused), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.action_start), useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun theButtonStartsPausesAndResumesAndShowsItsAction() {
+        show()
+        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        compose.onNodeWithText(text(R.string.action_pause), useUnmergedTree = true).assertIsDisplayed()
+        now += 90.seconds
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("23:30")
+        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        compose.onNodeWithText(text(R.string.action_start), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.paused), useUnmergedTree = true).assertIsDisplayed()
+        now += 5.minutes
+        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        now += 30.seconds
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("23:00")
+    }
+
+    @Test
+    fun aFinishedPhaseShowsTheNextOneAndATapStartsIt() {
+        show()
+        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        now += 25.minutes
+        session.tick()
+        val next = text(R.string.next_phase, text(R.string.phase_short_break))
+        compose.onNodeWithText(next, useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.tap_to_start), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).performClick()
+        compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.action_pause), useUnmergedTree = true).assertIsDisplayed()
+    }
+}

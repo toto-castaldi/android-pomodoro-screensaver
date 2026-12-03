@@ -1,0 +1,27 @@
+{
+  "id": "TEC-003",
+  "title": "APK release firmato, GitHub Releases e pre-release next",
+  "version": "v0.1.0",
+  "epic": "EPIC-001",
+  "type": "Task",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "TEC-002"
+  ],
+  "requirements": [
+    "REQ-NFR-005"
+  ],
+  "design_references": [
+    "design/configuration",
+    "design/security",
+    "process/release"
+  ],
+  "description": "Firma dell'APK release con una chiave fuori dal repository, R8, script di pubblicazione della release di versione e della pre-release next dell'ultimo main.",
+  "acceptance_criteria": [
+    "./gradlew assembleRelease produce un APK firmato e ottimizzato con R8 quando la configurazione di firma locale è presente; chiave, password e file di proprietà della firma sono ignorati da git e documentati in docs/design/configuration.md.",
+    "Uno script del repository pubblica su GitHub Releases l'APK release di una versione con le note della sua sezione di CHANGELOG.md, e la procedura è richiamata da docs/process/release.md tramite docs/design/configuration.md.",
+    "Lo script scripts/publish-prerelease.sh sostituisce la pre-release unica next con l'APK release firmato del main corrente, indicando il commit nelle note.",
+    "L'APK della pre-release si installa sul Pixel 11 Pro come app ufficiale e un APK successivo firmato con la stessa chiave si installa come aggiornamento (adb install -r) conservando lo stato."
+  ]
+}

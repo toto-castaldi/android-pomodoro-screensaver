@@ -1,0 +1,25 @@
+{
+  "id": "US-006",
+  "title": "Protezione dello schermo dal burn-in",
+  "version": "v0.1.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-001"
+  ],
+  "requirements": [
+    "REQ-DREAM-002"
+  ],
+  "design_references": [
+    "design/context"
+  ],
+  "description": "Come utente che lascia il salvaschermo acceso per ore, voglio che l'OLED del telefono non si segni con le cifre del timer.",
+  "acceptance_criteria": [
+    "Fuori dall'avviso il salvaschermo ha sfondo nero puro, contenuti in colori attenuati e luminosità ridotta (REQ-DREAM-002).",
+    "Un test verifica che la posizione dei contenuti cambia almeno una volta al minuto entro un margine di pochi pixel e che i contenuti restano interamente nell'area visibile, in verticale e in orizzontale.",
+    "Sul Pixel 11 Pro, osservando il salvaschermo per alcuni minuti, lo spostamento è graduale e i pulsanti restano utilizzabili."
+  ]
+}

@@ -12,9 +12,14 @@ Il salvaschermo è un solo `DreamService` interattivo del modulo `:app`, che osp
 
 ## Avvio e chiusura
 
-- All'avvio (`onDreamingStarted`) il Dream legge lo stato salvato e mostra la fase, in pausa se era in corso.
+- Alla creazione (`onCreate`) il Dream legge lo stato salvato (`TimerStore`, `data-model.md`) e crea la `TimerSession`; finché la lettura non finisce lo schermo è nero. Mostra la fase, in pausa se era in corso. Mentre il Dream è avviato (lifecycle `STARTED`) un ciclo chiama `tick` ogni 100 ms: il tempo viene dall'orologio, non dai tick.
 - Alla chiusura (`onDreamingStopped`, che arriva per Indietro, Home, tasto di accensione, sblocco, caricatore scollegato e `finish()`) la fase in corso va in pausa e lo stato si salva. `onWakeUp` non arriva in tutti i casi e non si usa come segnale.
-- La morte del processo non produce callback: lo stato si salva anche a ogni comando e transizione di fase.
+- La morte del processo non produce callback: lo stato si salva anche a ogni comando e transizione di fase e, mentre una fase scorre, a ogni secondo mostrato; dopo la morte del processo si riparte in pausa dall'ultimo secondo mostrato.
+
+## Interfaccia
+
+- Schermo nero con tipo di fase, tempo rimasto `mm:ss` (secondi arrotondati per eccesso: `00:00` solo a tempo scaduto), posizione «Pomodoro n di 4», «In pausa» quando il timer è fermo e il pulsante Avvia/Pausa con icona (play o pausa) ed etichetta dell'azione.
+- Una fase terminata mostra «Prossima: <fase>» con la durata piena della fase successiva e «Tocca per iniziare»; un tocco in qualunque punto dello schermo è la conferma e avvia la fase successiva.
 - L'overlay di SystemUI sopra il Dream intercetta lo scorrimento verso l'alto (bouncer, chiude il Dream) e verso il basso (area notifiche); i tocchi e gli altri gesti arrivano all'interfaccia. Le icone di stato dell'overlay restano visibili in alto anche a schermo intero.
 
 ## Manifest

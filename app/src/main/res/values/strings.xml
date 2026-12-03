@@ -3,6 +3,18 @@
     <!-- Name in Settings > Apps and in the list of screensavers. -->
     <string name="app_name">Pomodoro</string>
 
-    <!-- Placeholder screen of the scaffold (TEC-002), replaced by the timer screen. -->
-    <string name="placeholder_title">Pomodoro timer</string>
+    <!-- Phase types of the cycle. -->
+    <string name="phase_work">Work</string>
+    <string name="phase_short_break">Short break</string>
+    <string name="phase_long_break">Long break</string>
+    <!-- Shown while a finished phase waits for the tap; the argument is the phase type. -->
+    <string name="next_phase">Next: %1$s</string>
+    <!-- Position of the pomodoro in the cycle, e.g. "Pomodoro 2 of 4". -->
+    <string name="cycle_position">Pomodoro %1$d of %2$d</string>
+    <string name="paused">Paused</string>
+    <string name="tap_to_start">Tap to start</string>
+
+    <!-- Start/Pause button: the action it performs. -->
+    <string name="action_start">Start</string>
+    <string name="action_pause">Pause</string>
 </resources>

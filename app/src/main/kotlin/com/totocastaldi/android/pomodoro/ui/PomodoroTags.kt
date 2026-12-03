@@ -1,0 +1,8 @@
+package com.totocastaldi.android.pomodoro.ui
+
+/** Test tags of the screen. */
+object PomodoroTags {
+    const val REMAINING = "remaining"
+    const val TOGGLE = "toggle"
+    const val SCREEN = "screen"
+}

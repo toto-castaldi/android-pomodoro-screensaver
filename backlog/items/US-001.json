@@ -5,7 +5,7 @@
   "epic": "EPIC-002",
   "type": "User Story",
   "priority": "P1",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-001-ciclo-pomodoro-avvia-pausa",
   "dependencies": [
     "TEC-002"
@@ -28,5 +28,11 @@
     "Alla prima apertura il salvaschermo mostra il primo pomodoro fermo a 25:00; il pulsante Avvia/Pausa avvia, mette in pausa e riprende il timer e ne mostra l'azione; i tocchi non chiudono il salvaschermo (REQ-DREAM-001).",
     "Chiudendo il salvaschermo con una fase in corso e riaprendolo dopo almeno un minuto, la fase è in pausa con lo stesso tempo rimasto; lo stesso vale dopo aver forzato la chiusura del processo dell'app (REQ-TIMER-002), verificato con un test strumentale o sul Pixel 11 Pro.",
     "Il salvaschermo mostra tempo rimasto (mm:ss), tipo di fase e posizione nel ciclo, con testi nelle string resources in inglese e italiano; verificato sul Pixel 11 Pro in carica."
-  ]
+  ],
+  "outcome": "Macchina a stati pura in :timer (Phase, TimerState, PomodoroTimer con Clock iniettato: start/pause/confirm/tick/onDreamStopped, snapshot e restore) coperta da test JVM (PhaseTest, PomodoroTimerTest: sequenza 25'/5' x3, pausa lunga 15' dopo il 4°, ritorno a WORK(1); pausa e ripresa; tempo dipendente solo dall'orologio; fase FINISHED in attesa di confirm). In :app: persistenza con DataStore Preferences 1.3.0 (TimerStore, codec testato in JVM), TimerSession che salva a ogni comando, transizione e secondo mostrato, PomodoroScreen con mm:ss, tipo di fase, Pomodoro n di 4, In pausa, pulsante Avvia/Pausa con icona e tocco di conferma a fase terminata; testi en/it nelle string resources. Test strumentali sul Pixel 11 Pro (connectedDebugAndroidTest, 6/6: TimerStoreTest con salvataggio e rilettura da un nuovo DataStore, chiusura con fase in corso e riapertura in pausa; PomodoroScreenTest su avvio, pausa, ripresa e conferma). Una ripetizione finale dopo lo spezzamento di una riga di test ha passato i TimerStoreTest ma non ha potuto eseguire i PomodoroScreenTest perché il telefono era bloccato. Verifica manuale con il Dream reale dell'app di debug sul Pixel in carica via USB, in italiano: prima apertura su Lavoro 01:00 (durate di debug) Pomodoro 1 di 4 In pausa con Avvia; Avvia porta a Pausa e il tempo scorre, i tocchi non chiudono il Dream; dopo am force-stop e oltre un minuto il Dream riaperto è in pausa a 00:53 come al momento dell'uccisione; a zero mostra Prossima: Pausa breve e Tocca per iniziare, il tocco avvia subito la pausa; chiuso con Indietro durante la pausa a 00:16 e riaperto dopo oltre un minuto, è in pausa a 00:16. Impostazioni del salvaschermo del telefono ripristinate e app di debug lasciata installata. Gate di chiusura passato; nessun permesso INTERNET nel manifest unito; DataStore è Apache-2.0.",
+  "manual_checks": [
+    "Con la lingua del telefono in inglese, aprire il salvaschermo dell'app di debug: si leggono Work, Pomodoro 1 of 4, Paused e il pulsante Start, che dopo il tocco diventa Pause; a fine fase Next: Short break e Tap to start."
+  ],
+  "changelog": "Added: salvaschermo con timer Pomodoro (lavoro 25', pause 5' e 15') con Avvia/Pausa, in pausa e conservato alla chiusura",
+  "closed_at": "2026-12-03"
 }

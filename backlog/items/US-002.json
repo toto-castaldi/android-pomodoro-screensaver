@@ -1,0 +1,29 @@
+{
+  "id": "US-002",
+  "title": "Avviso di fine fase con lampeggio e suono opzionale",
+  "version": "v0.1.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "US-001"
+  ],
+  "requirements": [
+    "REQ-ALERT-001",
+    "REQ-ALERT-002"
+  ],
+  "design_references": [
+    "design/context",
+    "design/data-model"
+  ],
+  "description": "Come utente in ufficio, voglio che a fine fase lo schermo lampeggi finché lo tocco, con un suono solo se lo attivo, per accorgermi della fine del pomodoro senza disturbare i colleghi.",
+  "acceptance_criteria": [
+    "A fine lavoro e a fine pausa lo schermo lampeggia a schermo intero e a luminosità piena, a non più di tre lampi al secondo, e mostra la fase successiva; il lampeggio continua finché non si tocca lo schermo (REQ-ALERT-001).",
+    "Un tocco in qualunque punto durante il lampeggio lo ferma e avvia subito la fase successiva; chiudendo e riaprendo il salvaschermo durante il lampeggio, il lampeggio riprende.",
+    "Il pulsante Suono on/off mostra lo stato, è disattivato alla prima apertura e la scelta resta dopo la riapertura del salvaschermo e la chiusura del processo (REQ-ALERT-002).",
+    "Con il suono attivo, a fine fase suona una volta il suono di notifica predefinito; con il telefono in modalità silenziosa o Non disturbare non suona; con il suono disattivato non suona mai.",
+    "Il comportamento è verificato sul Pixel 11 Pro in carica, in una stanza illuminata, con fasi abbreviate solo nella build di debug."
+  ]
+}

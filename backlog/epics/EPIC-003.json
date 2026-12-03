@@ -1,0 +1,5 @@
+{
+  "id": "EPIC-003",
+  "title": "Salvaschermo e avvisi",
+  "scope": "Interfaccia del salvaschermo interattivo: pulsanti, avviso di fine fase con lampeggio e suono opzionale, animazioni, protezione dello schermo dal burn-in, icona dell'app."
+}

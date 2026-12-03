@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-007-icona-dell-app",
   "dependencies": [
     "TEC-002"
   ],
@@ -22,5 +23,12 @@
     "L'app di debug ha un'icona con lo stesso disegno su uno sfondo di un altro colore della palette.",
     "Sul Pixel 11 Pro l'icona è leggibile nelle impostazioni dell'app (l'app non ha una voce nel launcher) e le due app si distinguono.",
     "Il disegno sorgente dell'icona è nel repository in formato vettoriale."
-  ]
+  ],
+  "outcome": "Icona adattiva vettoriale (primo piano e sfondo, senza monocromatica): pomodoro corallo con picciolo ambra e quadrante chiaro con lancette scure, piatto, entro la zona sicura; sfondo #1A1230 nella release, #9C68D4 nella build debug (override in app/src/debug/res). Sorgente vettoriale: drawable/ic_launcher_foreground.xml; documentata in design/configuration. Verificata sul Pixel 11 Pro con installDebug: in Impostazioni › App › Pomodoro debug l'icona è leggibile su sfondo viola. L'app ufficiale non è stata sostituita (regola AGENTS.md §6): la sua icona scura resta da verificare dopo il merge con l'APK della pre-release next. Gate superato.",
+  "manual_checks": [
+    "Dopo il merge installare l'APK della pre-release next con adb install -r e verificare in Impostazioni › App che 'Pomodoro' abbia l'icona pomodoro/timer su sfondo scuro #1A1230, leggibile e distinta da quella viola di 'Pomodoro debug'"
+  ],
+  "manual_check_result": "Rinviata dall'utente a dopo il merge: l'app ufficiale non si sostituisce con una build di prova, quindi l'icona su sfondo #1A1230 si verifica con l'APK della pre-release next; prima del merge verificata solo l'icona di Pomodoro debug sul Pixel (worker). Un esito negativo diventa un nuovo Bug.",
+  "changelog": "Added: icona dell'app con pomodoro e timer, su sfondo scuro; l'app di debug ha lo stesso disegno su sfondo viola",
+  "closed_at": "2026-12-03"
 }

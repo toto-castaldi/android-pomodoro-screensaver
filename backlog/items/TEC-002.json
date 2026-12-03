@@ -5,7 +5,7 @@
   "epic": "EPIC-001",
   "type": "Task",
   "priority": "P0",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "task/TEC-002-scaffold-progetto-android",
   "dependencies": [
     "SPIKE-001"
@@ -35,5 +35,10 @@
     "Il manifest unito non dichiara il permesso INTERNET e non ci sono dipendenze di analisi o telemetria (REQ-NFR-003).",
     "Il repository contiene il file LICENSE Apache-2.0 e le licenze delle dipendenze di runtime sono registrate nel design (REQ-NFR-004).",
     "docs/design/configuration.md e docs/design/test-strategy.md descrivono toolchain, struttura Gradle, identificativi, runtime locale con adb e livelli di test."
-  ]
+  ],
+  "outcome": "Scaffold Gradle (wrapper 9.9.3 con distributionSha256Sum, version catalog con la toolchain di SPIKE-001: AGP 9.5.3, Kotlin 2.4.21, Compose BOM 2026.11.01, compile/min/targetSdk 37) con i moduli :app, :timer (Kotlin JVM, PhaseDurations come parametro) e :detekt-rules (regola HardcodedComposeText). PomodoroDream interattivo con schermata Compose segnaposto, nessuna Activity. Debug: applicationIdSuffix .debug, nome \"Pomodoro debug\", BuildConfig.SHORT_PHASES=true solo nel buildType debug (fasi di 60, 20 e 40 secondi), release 25'/5'/15'. Gate completo passato da un clone pulito (9 test JVM in :timer, :app e :detekt-rules); verificato a mano che detekt fallisce su Text(\"Hello there\") e lint su una stringa senza values-it (MissingTranslation). Manifest unito debug e release senza INTERNET; dipendenze di runtime tutte Apache-2.0, elencate in configuration.md; LICENSE Apache-2.0. Sul Pixel 11 Pro (API 37): app di debug installata con adb install -r, nessuna voce nel launcher (query-activities vuota), etichetta \"Pomodoro debug\" (aapt2, anche in it), Dream reale avviato col timeout dello schermo (dumpsys dreams: PomodoroDream, mIsPreviewMode=false) e screenshot con \"Timer Pomodoro\" e 01:00; impostazioni del telefono ripristinate, tranne screensaver_components che ora punta a PomodoroDream perché il prototipo dello spike è stato sostituito. Aggiornati REQ-NFR-007, REQ-NFR-006 (verifica senza launcher), design README, configuration.md, test-strategy.md, README e AGENTS.md §6. L'app ufficiale non è installata sul Pixel: la convivenza è garantita dagli applicationId diversi ma non provata con le due app installate.",
+  "manual_checks": [
+    "Sul Pixel: Impostazioni > App mostra Pomodoro debug e Impostazioni > Display > Salvaschermo elenca Pomodoro debug; scelto e avviato in carica mostra la schermata segnaposto (Timer Pomodoro, 01:00)."
+  ],
+  "closed_at": "2026-12-03"
 }

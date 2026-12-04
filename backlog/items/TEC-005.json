@@ -1,0 +1,19 @@
+{
+  "id": "TEC-005",
+  "title": "Documentazione della Modalità Luce scarsa che sostituisce il salvaschermo",
+  "version": "v0.1.0",
+  "epic": "EPIC-001",
+  "type": "Task",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [],
+  "design_references": [
+    "design/dream-service"
+  ],
+  "description": "Esito di SPIKE-002 (docs/spikes/SPIKE-002-orologio-poca-luce.md): con la Modalità Luce scarsa del Pixel attiva, in poca luce SystemUI sostituisce il Dream Pomodoro con l'orologio notturno (LowLightClockDreamService) e la fase va in pausa; l'app non può evitarlo con API pubbliche. Si documenta il limite e come spegnere la modalità; nessun aggiramento nel codice.",
+  "acceptance_criteria": [
+    "Il README, nella parte di installazione e uso, spiega che in una stanza buia il sistema sostituisce il Pomodoro con l'orologio notturno e mette in pausa la fase, e indica come evitarlo spegnendo Impostazioni › Display e tocco › Salvaschermo › Modalità Luce scarsa (in inglese Screen saver › Low light mode).",
+    "docs/design/dream-service.md (Avvio e chiusura) descrive la sostituzione da parte di SystemUI con LowLightClockDreamService: la chiusura arriva come onDreamingStopped, la fase va in pausa e al ritorno della luce il sistema avvia una nuova istanza del Dream; rimanda al report di SPIKE-002.",
+    "Nessuna modifica al codice dell'app."
+  ]
+}

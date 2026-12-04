@@ -91,7 +91,69 @@ class TimerSessionTest {
         s.onDreamStopped()
         assertEquals(TimerUi.Status.FINISHED, session().ui.status)
         s.confirm()
-        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.RUNNING), s.ui)
+        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.RUNNING, true), s.ui)
+    }
+
+    private fun confirmedFirstPomodoro(): TimerSession {
+        val s = session()
+        s.toggle()
+        now += 25.minutes
+        s.tick()
+        now += 10.seconds
+        s.confirm()
+        return s
+    }
+
+    @Test
+    fun confirmingAPomodoroPlaysTheTransitionWhileTheBreakAlreadyRuns() {
+        val s = confirmedFirstPomodoro()
+        assertTrue(s.ui.transition)
+        now += TimerSession.TRANSITION_DURATION - 100.milliseconds
+        s.tick()
+        assertTrue(s.ui.transition)
+        now += 100.milliseconds
+        s.tick()
+        assertEquals(
+            TimerUi(
+                Phase(PhaseType.SHORT_BREAK, 1),
+                5.minutes - TimerSession.TRANSITION_DURATION,
+                TimerUi.Status.RUNNING
+            ),
+            s.ui
+        )
+    }
+
+    @Test
+    fun theTransitionLastsAtMostFiveSeconds() {
+        assertTrue(TimerSession.TRANSITION_DURATION <= 5.seconds)
+    }
+
+    @Test
+    fun aTapDuringTheTransitionShowsTheBreakAtOnce() {
+        val s = confirmedFirstPomodoro()
+        now += 1.seconds
+        s.confirm()
+        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 4.minutes + 59.seconds, TimerUi.Status.RUNNING), s.ui)
+    }
+
+    @Test
+    fun confirmingTheEndOfABreakPlaysNoTransition() {
+        val s = confirmedFirstPomodoro()
+        now += 5.minutes
+        s.tick()
+        assertEquals(TimerUi.Status.FINISHED, s.ui.status)
+        s.confirm()
+        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.RUNNING), s.ui)
+    }
+
+    @Test
+    fun closingTheScreensaverEndsTheTransition() {
+        val s = confirmedFirstPomodoro()
+        now += 1.seconds
+        s.onDreamStopped()
+        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 4.minutes + 59.seconds, TimerUi.Status.PAUSED), s.ui)
+        s.toggle()
+        assertFalse(s.ui.transition)
     }
 
     @Test

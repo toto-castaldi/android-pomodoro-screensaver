@@ -21,4 +21,8 @@
     <!-- Sound on/off button: the current state of the end-of-phase sound. -->
     <string name="sound_on">Sound on</string>
     <string name="sound_off">Sound off</string>
+
+    <!-- Transition animation after a confirmed pomodoro of work. -->
+    <string name="pomodoro_completed">Pomodoro completed</string>
+    <string name="break_started">Break started</string>
 </resources>

@@ -5,11 +5,13 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
-/** Keys of the timer state and of the preferences in the DataStore file (docs/design/data-model.md). */
+/** Keys of the timer state, of the daily count and of the preferences in the DataStore file (design/data-model). */
 internal object TimerKeys {
     val PHASE_TYPE = stringPreferencesKey("timer_phase_type")
     val CYCLE_POSITION = intPreferencesKey("timer_cycle_position")
     val STATUS = stringPreferencesKey("timer_status")
     val REMAINING_MS = longPreferencesKey("timer_remaining_ms")
+    val COUNT_DATE = stringPreferencesKey("count_date")
+    val COUNT_VALUE = intPreferencesKey("count_value")
     val SOUND_ENABLED = booleanPreferencesKey("pref_sound_enabled")
 }

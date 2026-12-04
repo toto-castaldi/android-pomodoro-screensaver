@@ -7,6 +7,12 @@
     <string name="phase_long_break">Pausa lunga</string>
     <string name="next_phase">Prossima: %1$s</string>
     <string name="cycle_position">Pomodoro %1$d di %2$d</string>
+    <string name="daily_count_number">× %1$d</string>
+    <plurals name="daily_count_description">
+        <item quantity="one">%1$d pomodoro completato oggi</item>
+        <item quantity="many">%1$d pomodori completati oggi</item>
+        <item quantity="other">%1$d pomodori completati oggi</item>
+    </plurals>
     <string name="paused">In pausa</string>
     <string name="tap_to_start">Tocca per iniziare</string>
 

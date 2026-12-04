@@ -6,7 +6,8 @@
   "module": "MOD-002",
   "type": "User Story",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-004-contatore-pomodori-giorno",
   "dependencies": [
     "US-001"
   ],
@@ -22,5 +23,12 @@
     "Test JVM di :timer, con orologio e fuso orario iniettati, verificano che il contatore aumenta solo quando una fase di lavoro arriva a zero, non per pomodori saltati né per pause (REQ-TIMER-004).",
     "Test JVM verificano l'azzeramento alla mezzanotte locale, anche con il timer in corso a cavallo della mezzanotte, e che un pomodoro conta nel giorno in cui è completato.",
     "Il salvaschermo mostra il contatore del giorno, che resta corretto dopo la chiusura del processo; verificato sul Pixel 11 Pro."
-  ]
+  ],
+  "outcome": "DailyCount in :timer: PomodoroTimer con calendario (java.time.Clock) iniettato aumenta il contatore solo quando una fase WORK arriva a zero, datandolo all'istante in cui è finita; completedToday vale zero in ogni altra data. Test JVM DailyCountTest (solo lavoro a zero, non pause né pause/chiusure, una volta sola, riapertura su fase finita, mezzanotte a schermo aperto, pomodoro a cavallo della mezzanotte, tick dopo la mezzanotte, fuso orario) e TimerSessionTest (mostrato, salvato e riletto, azzeramento a mezzanotte). Persistenza con count_date/count_value (TimerStateCodecTest; TimerStoreTest strumentale sul Pixel 11 Pro). Schermo: fila di icone pomodoro, oltre 8 un'icona e «× N», descrizione plurale EN/IT (PomodoroScreenTest strumentale). connectedDebugAndroidTest: 11/11 passati sul Pixel 11 Pro; app di debug installata. Gate verde.",
+  "manual_checks": [
+    "App di debug (fasi brevi: lavoro 60\") nel salvaschermo reale sul Pixel in carica: completare un pomodoro (60\") e vedere comparire un'icona pomodoro sotto «Pomodoro n di 4», anche durante il lampeggio; una pausa saltata/terminata non aggiunge icone. Chiudere il salvaschermo, forzare la chiusura del processo (adb shell am force-stop com.totocastaldi.android.pomodoro.debug) e riaprirlo: il contatore mostra ancora le stesse icone."
+  ],
+  "manual_check_result": "L'utente ha completato un pomodoro con l'app di debug nel salvaschermo reale sul Pixel 11 Pro e ha visto comparire l'icona pomodoro; una pausa terminata non aggiunge icone; dopo la chiusura del salvaschermo e il force-stop del processo il contatore mostra ancora le stesse icone.",
+  "changelog": "Added: contatore dei pomodori completati oggi, mostrato come fila di icone a forma di pomodoro, azzerato alla mezzanotte locale",
+  "closed_at": "2026-12-04"
 }

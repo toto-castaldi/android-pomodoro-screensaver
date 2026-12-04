@@ -2,10 +2,13 @@ package com.totocastaldi.android.pomodoro.persistence
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseType
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.timer.TimerStatus
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -40,6 +43,25 @@ fun Preferences.readTimerState(): TimerState? {
     }
     val phase = if (type != null && position != null && Phase.isValid(type, position)) Phase(type, position) else null
     return if (phase != null && status != null) TimerState(phase, status) else null
+}
+
+/** The saved daily count (REQ-TIMER-004), or none without a valid one. */
+fun Preferences.readDailyCount(): DailyCount {
+    val date = this[TimerKeys.COUNT_DATE]?.let {
+        try {
+            LocalDate.parse(it)
+        } catch (_: DateTimeParseException) {
+            null
+        }
+    }
+    val count = this[TimerKeys.COUNT_VALUE]
+    return if (date != null && count != null && count >= 0) DailyCount(date, count) else DailyCount.NONE
+}
+
+/** Writes the daily count: the local date as ISO-8601 (yyyy-MM-dd) and the pomodoros completed on it. */
+fun MutablePreferences.writeDailyCount(count: DailyCount) {
+    this[TimerKeys.COUNT_DATE] = count.date.toString()
+    this[TimerKeys.COUNT_VALUE] = count.count
 }
 
 /** The saved choice of the end-of-phase sound: off until the user turns it on (REQ-ALERT-002). */

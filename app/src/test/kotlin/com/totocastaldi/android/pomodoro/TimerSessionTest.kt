@@ -1,16 +1,21 @@
 package com.totocastaldi.android.pomodoro
 
 import com.totocastaldi.android.pomodoro.timer.Clock
+import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseDurations
 import com.totocastaldi.android.pomodoro.timer.PhaseType
 import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.timer.TimerStatus
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toJavaDuration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,6 +25,30 @@ class TimerSessionTest {
     private var now = Duration.ZERO
     private val saved = mutableListOf<TimerState>()
     private val durations = PhaseDurations.STANDARD
+
+    private val savedCounts = mutableListOf<DailyCount>()
+
+    /** The wall clock: 2026-12-04 23:00 in Rome when [now] is zero, moving with it. */
+    private val calendar = object : java.time.Clock() {
+        private val zone = ZoneId.of("Europe/Rome")
+
+        override fun getZone(): ZoneId = zone
+
+        override fun withZone(zone: ZoneId) = this
+
+        override fun instant(): Instant = Instant.parse("2026-12-04T22:00:00Z").plus(now.toJavaDuration())
+    }
+
+    private fun countingSession() = TimerSession(
+        durations,
+        Clock { now },
+        PomodoroTimer.restore(saved.lastOrNull(), durations),
+        count = DailyCountSetting(calendar, savedCounts.lastOrNull() ?: DailyCount.NONE) {
+            if (it != savedCounts.lastOrNull()) savedCounts += it
+        }
+    ) {
+        if (it != saved.lastOrNull()) saved += it
+    }
 
     private var plays = 0
     private val savedSound = mutableListOf<Boolean>()
@@ -85,13 +114,41 @@ class TimerSessionTest {
         s.toggle()
         now += 25.minutes
         s.tick()
-        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.FINISHED), s.ui)
+        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.FINISHED, 1), s.ui)
         assertEquals(TimerState(Phase.FIRST, TimerStatus.Finished), saved.last())
         now += 1.minutes
         s.onDreamStopped()
         assertEquals(TimerUi.Status.FINISHED, session().ui.status)
         s.confirm()
-        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.RUNNING), s.ui)
+        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.RUNNING, 1), s.ui)
+    }
+
+    @Test
+    fun aCompletedPomodoroIsShownAndSavedAndReadAgainAfterReopening() {
+        val s = countingSession()
+        assertEquals(0, s.ui.completedToday)
+        s.toggle()
+        now += 25.minutes
+        s.tick()
+        assertEquals(1, s.ui.completedToday)
+        assertEquals(DailyCount(LocalDate.of(2026, 12, 4), 1), savedCounts.last())
+        s.onDreamStopped()
+        assertEquals(1, countingSession().ui.completedToday)
+    }
+
+    @Test
+    fun theShownCountStartsAgainFromZeroAtMidnightWhileOpen() {
+        val s = countingSession()
+        s.toggle()
+        now += 25.minutes
+        s.tick()
+        s.confirm()
+        now += 34.minutes + 59.seconds
+        s.tick()
+        assertEquals(1, s.ui.completedToday)
+        now += 1.seconds
+        s.tick()
+        assertEquals(0, s.ui.completedToday)
     }
 
     @Test

@@ -1,18 +1,31 @@
 package com.totocastaldi.android.pomodoro.timer
 
+import java.time.LocalDate
 import kotlin.time.Duration
+import kotlin.time.toJavaDuration
 
 /**
  * The state machine of the Pomodoro cycle (docs/design/invariants.md). The time of a running phase comes only from
- * the injected [clock], never from the number of [tick] calls.
+ * the injected [clock], never from the number of [tick] calls. The [calendar] (wall clock and time zone) gives the
+ * local date of the daily count: a pomodoro counts on the date its time ran out (REQ-TIMER-004).
  */
 class PomodoroTimer(
     private val durations: PhaseDurations,
     private val clock: Clock,
-    initial: TimerState = TimerState.initial(durations)
+    initial: TimerState = TimerState.initial(durations),
+    private val calendar: java.time.Clock = java.time.Clock.systemDefaultZone(),
+    initialCount: DailyCount = DailyCount.NONE
 ) {
     var state: TimerState = initial
         private set
+
+    /** The pomodoros completed, as saved on disk. */
+    var dailyCount: DailyCount = initialCount
+        private set
+
+    /** The pomodoros completed today: zero again from the local midnight. */
+    val completedToday: Int
+        get() = dailyCount.on(LocalDate.now(calendar))
 
     /** The time left in the current phase, between zero and its duration; zero when the phase is finished. */
     val remaining: Duration
@@ -43,10 +56,19 @@ class PomodoroTimer(
         }
     }
 
-    /** Finishes a running phase whose time is over. A finished phase never moves on by itself. */
+    /**
+     * Finishes a running phase whose time is over; a work phase adds one to the count of the day it ran out on.
+     * A finished phase never moves on by itself.
+     */
     fun tick() {
-        if (state.status is TimerStatus.Running && remaining == Duration.ZERO) {
+        val status = state.status
+        if (status is TimerStatus.Running && remaining == Duration.ZERO) {
             state = state.copy(status = TimerStatus.Finished)
+            if (state.phase.type == PhaseType.WORK) {
+                val overrun = clock.now() - status.since - status.remainingAtSince
+                val ranOut = calendar.instant().minus(overrun.toJavaDuration())
+                dailyCount = dailyCount.plusOne(LocalDate.ofInstant(ranOut, calendar.zone))
+            }
         }
     }
 

@@ -7,4 +7,6 @@ object PomodoroTags {
     const val SCREEN = "screen"
     const val SOUND = "sound"
     const val ALERT = "alert"
+    const val DAILY_COUNT = "daily_count"
+    const val DAILY_COUNT_ICON = "daily_count_icon"
 }

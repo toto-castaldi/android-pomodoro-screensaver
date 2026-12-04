@@ -31,6 +31,7 @@
   "manual_checks": [
     "Con un suono di notifica predefinito impostato (Impostazioni > Suoni > Suono di notifica predefinito, non «Nessuno»), Suono on e suoneria normale, a fine fase si sente una volta quel suono; con suoneria silenziosa o vibrazione, con Non disturbare attivo, o con Suono off, nessun suono"
   ],
+  "manual_check_result": "Utente sul Pixel 11 Pro con app di debug: impostato un suono di notifica predefinito, con Suono on e suoneria normale a fine fase il suono si sente; con suoneria silenziosa e con Non disturbare attivo nessun suono. I casi Suono off e vibrazione non sono stati citati dall'utente: Suono off è coperto dal test JVM TimerSessionTest.withTheSoundOffAFinishedPhaseNeverPlaysIt, vibrazione da NotificationSoundTest.silentOrVibrateRingerMutesIt. Verifiche 1-3 passate in precedenza.",
   "changelog": "Added: a fine fase lo schermo lampeggia finché lo tocchi, con suono di notifica opzionale (pulsante Suono on/off)",
   "closed_at": "2026-12-04"
 }

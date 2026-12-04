@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
  * is read from disk when the service is created and saved at every change and when the screensaver closes
  * (REQ-TIMER-002), with the daily count (REQ-TIMER-004) and the choice of the end-of-phase sound (REQ-ALERT-002).
  * While a finished phase flashes, the window is at full brightness (REQ-ALERT-001); the transition animation after a
- * pomodoro is not (REQ-ALERT-003).
+ * pomodoro is not (REQ-ALERT-003). Outside the alert the screen is dimmed (REQ-DREAM-002).
  */
 class PomodoroDream :
     DreamService(),
@@ -92,6 +92,7 @@ class PomodoroDream :
         super.onAttachedToWindow()
         isInteractive = true
         isFullscreen = true
+        isScreenBright = false
         window.decorView.setViewTreeLifecycleOwner(this)
         window.decorView.setViewTreeSavedStateRegistryOwner(this)
         window.decorView.setViewTreeViewModelStoreOwner(this)
@@ -112,10 +113,11 @@ class PomodoroDream :
     }
 
     /**
-     * Full brightness while the alert flashes, the system one otherwise. DreamService does not pass on a change of
-     * the window attributes by itself (docs/design/dream-service.md).
+     * Full brightness while the alert flashes, a dimmed screen otherwise (REQ-DREAM-002). DreamService does not pass
+     * on a change of the window attributes by itself (docs/design/dream-service.md).
      */
     private fun setFullBrightness(full: Boolean) {
+        isScreenBright = full
         val attributes = window?.attributes ?: return
         attributes.screenBrightness = if (full) {
             WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL

@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-006-protezione-burn-in",
   "dependencies": [
     "US-001"
@@ -22,5 +22,11 @@
     "Fuori dall'avviso il salvaschermo ha sfondo nero puro, contenuti in colori attenuati e luminosità ridotta (REQ-DREAM-002).",
     "Un test verifica che la posizione dei contenuti cambia almeno una volta al minuto entro un margine di pochi pixel e che i contenuti restano interamente nell'area visibile, in verticale e in orizzontale.",
     "Sul Pixel 11 Pro, osservando il salvaschermo per alcuni minuti, lo spostamento è graduale e i pulsanti restano utilizzabili."
-  ]
+  ],
+  "outcome": "Fuori dall'avviso il blocco dei contenuti è su nero puro con opacità 0,6 (grigio ~60% del bianco) e isScreenBright=false (true durante il lampeggio); BurnInShift sposta il blocco ogni 60 s di un offset casuale entro ±8 dp, almeno 2 dp e in direzione diversa dalla precedente, animato in 2 s con un Modifier.offset senza toccare la disposizione interna. Verifiche: BurnInShiftTest (JVM), BurnInScreenTest strumentale sul Pixel 11 Pro (posizione cambia a ogni minuto entro 8 dp, contenuti interi nello schermo), 14/14 test strumentali e gate verdi.",
+  "manual_checks": [
+    "Sul Pixel 11 Pro in carica, aprire il salvaschermo (app di debug) e osservarlo per almeno 3 minuti: sfondo nero, contenuti in grigio chiaro, schermo attenuato; ogni minuto il blocco si sposta di pochi pixel in modo graduale (~2 s) e in direzione diversa; Avvia/Pausa e Suono restano utilizzabili; all'avviso di fine fase il lampeggio è a piena luminosità."
+  ],
+  "changelog": "Added: protezione dal burn-in: contenuti attenuati, schermo meno luminoso e spostamento graduale di pochi pixel ogni minuto",
+  "closed_at": "2026-12-04"
 }

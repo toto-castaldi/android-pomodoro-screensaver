@@ -1,0 +1,27 @@
+{
+  "id": "BUG-001",
+  "title": "Etichetta Salta fase a capo lettera per lettera in verticale",
+  "version": "v0.1.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "Bug",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-TIMER-003",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service"
+  ],
+  "found_in": "main d5d6f19 (v0.1.0 in sviluppo)",
+  "steps_to_reproduce": "Telefono in italiano, in verticale; avviare il salvaschermo dell'app di debug e guardare la riga dei pulsanti Avvia/Pausa, Suono e Salta fase.",
+  "expected": "L'etichetta Salta fase si legge per intero, su una riga o al più due a capo tra parole, come le altre etichette della riga.",
+  "actual": "L'etichetta Salta fase va a capo dopo ogni lettera e diventa una colonna di caratteri illeggibile (osservato dal worker di TEC-004 sul Pixel 11 Pro).",
+  "acceptance_criteria": [
+    "In verticale e in orizzontale, in italiano e in inglese, le etichette della riga dei pulsanti (Avvia/Pausa, Suono, Salta fase) non vanno mai a capo a metà parola.",
+    "Test di regressione strumentale (Compose) che, alla larghezza del Pixel 11 Pro in verticale con locale italiano, verifica che l'etichetta Salta fase stia su al più due righe.",
+    "Verificato sul Pixel 11 Pro in verticale con il salvaschermo reale in italiano."
+  ]
+}

@@ -26,7 +26,7 @@ Il salvaschermo è un solo `DreamService` interattivo del modulo `:app`, che osp
 
 - La scelta Suono on/off è una `SoundSetting` della `TimerSession` (predefinita off, salvata con `pref_sound_enabled`, `data-model.md`).
 - La `TimerSession` chiama il suono una sola volta, al passaggio di una fase a `FINISHED` durante l'apertura; una fase già terminata alla riapertura non suona di nuovo.
-- `NotificationSound` riproduce il suono di notifica predefinito (`RingtoneManager.TYPE_NOTIFICATION`) con `AudioAttributes` `USAGE_NOTIFICATION`, quindi sullo stream e al volume delle notifiche, solo se la suoneria è in modalità normale (`RINGER_MODE_NORMAL`) e Non disturbare lascia passare tutto (`INTERRUPTION_FILTER_ALL`); altrimenti non suona. Nessun permesso richiesto.
+- `NotificationSound` riproduce il suono di notifica predefinito (`RingtoneManager.TYPE_NOTIFICATION`) con `AudioAttributes` `USAGE_NOTIFICATION`, quindi sullo stream e al volume delle notifiche, solo se la suoneria è in modalità normale (`RINGER_MODE_NORMAL`) e Non disturbare lascia passare tutto (`INTERRUPTION_FILTER_ALL`); altrimenti non suona. Nessun permesso richiesto. Se il suono di notifica predefinito del telefono è «Nessuno» (`notification_sound` vuoto), il sistema non fa suonare le notifiche e neppure l'app suona: non c'è un suono di riserva.
 - L'overlay di SystemUI sopra il Dream intercetta lo scorrimento verso l'alto (bouncer, chiude il Dream) e verso il basso (area notifiche); i tocchi e gli altri gesti arrivano all'interfaccia. Le icone di stato dell'overlay restano visibili in alto anche a schermo intero.
 
 ## Manifest

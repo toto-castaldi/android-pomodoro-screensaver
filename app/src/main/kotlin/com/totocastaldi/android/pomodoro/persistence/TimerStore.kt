@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
+import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -19,9 +20,9 @@ import kotlinx.coroutines.sync.withLock
 private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "pomodoro")
 
 /**
- * Reads and writes the timer state and the choice of the end-of-phase sound on disk. Writes run in a scope of
- * their own, not in the screensaver's one, so the last state is written even when the screensaver closes and is
- * destroyed right after; they run one at a time in the order of the calls, so the last one wins.
+ * Reads and writes the timer state, the daily count and the choice of the end-of-phase sound on disk. Writes run in
+ * a scope of their own, not in the screensaver's one, so the last state is written even when the screensaver closes
+ * and is destroyed right after; they run one at a time in the order of the calls, so the last one wins.
  */
 class TimerStore(
     private val dataStore: DataStore<Preferences>,
@@ -29,6 +30,7 @@ class TimerStore(
 ) {
     private val writeLock = Mutex()
     private var lastSaved: TimerState? = null
+    private var lastSavedCount: DailyCount? = null
 
     /** The saved state, or null without a valid one. */
     suspend fun load(): TimerState? = dataStore.data.first().readTimerState().also { lastSaved = it }
@@ -39,6 +41,18 @@ class TimerStore(
         lastSaved = state
         writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
             writeLock.withLock { dataStore.edit { it.writeTimerState(state) } }
+        }
+    }
+
+    /** The saved daily count, none without one. */
+    suspend fun loadDailyCount(): DailyCount = dataStore.data.first().readDailyCount().also { lastSavedCount = it }
+
+    /** Saves [count] unless it is the one saved last; call it from the main thread. */
+    fun saveDailyCount(count: DailyCount) {
+        if (count == lastSavedCount) return
+        lastSavedCount = count
+        writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            writeLock.withLock { dataStore.edit { it.writeDailyCount(count) } }
         }
     }
 

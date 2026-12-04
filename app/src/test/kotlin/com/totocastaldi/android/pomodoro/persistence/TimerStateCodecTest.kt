@@ -1,10 +1,12 @@
 package com.totocastaldi.android.pomodoro.persistence
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseType
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.timer.TimerStatus
+import java.time.LocalDate
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
@@ -42,6 +44,23 @@ class TimerStateCodecTest {
             this[TimerKeys.PHASE_TYPE] = "NAP"
         }
         assertNull(unknownType.readTimerState())
+    }
+
+    @Test
+    fun theDailyCountIsReadAsWrittenAndNoneWithoutAValidOne() {
+        val count = DailyCount(LocalDate.of(2026, 12, 4), 7)
+        assertEquals(count, mutablePreferencesOf().apply { writeDailyCount(count) }.readDailyCount())
+        assertEquals(DailyCount.NONE, mutablePreferencesOf().readDailyCount())
+        val badDate = mutablePreferencesOf().apply {
+            writeDailyCount(count)
+            this[TimerKeys.COUNT_DATE] = "yesterday"
+        }
+        assertEquals(DailyCount.NONE, badDate.readDailyCount())
+        val negative = mutablePreferencesOf().apply {
+            writeDailyCount(count)
+            this[TimerKeys.COUNT_VALUE] = -1
+        }
+        assertEquals(DailyCount.NONE, negative.readDailyCount())
     }
 
     @Test

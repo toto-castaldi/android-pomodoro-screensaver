@@ -18,7 +18,7 @@ Il salvaschermo è un solo `DreamService` interattivo del modulo `:app`, che osp
 
 ## Interfaccia
 
-- Schermo nero con tipo di fase, tempo rimasto `mm:ss` (secondi arrotondati per eccesso: `00:00` solo a tempo scaduto), posizione «Pomodoro n di 4», «In pausa» quando il timer è fermo e, nella stessa riga, il pulsante Avvia/Pausa con icona (play o pausa) ed etichetta dell'azione e il pulsante Suono on/off con icona (altoparlante attivo o barrato) ed etichetta dello stato attuale.
+- Schermo nero con tipo di fase, tempo rimasto `mm:ss` (secondi arrotondati per eccesso: `00:00` solo a tempo scaduto), posizione «Pomodoro n di 4», il contatore del giorno (una fila di icone a forma di pomodoro, una per ogni pomodoro completato oggi; oltre 8 una sola icona seguita da «× N»; riga di altezza fissa anche vuota; descrizione di accessibilità «N pomodori completati oggi» da risorsa plurale), «In pausa» quando il timer è fermo e, nella stessa riga, il pulsante Avvia/Pausa con icona (play o pausa) ed etichetta dell'azione e il pulsante Suono on/off con icona (altoparlante attivo o barrato) ed etichetta dello stato attuale.
 - Una fase terminata mostra «Prossima: <fase>» con la durata piena della fase successiva e «Tocca per iniziare», senza pulsanti; un tocco in qualunque punto dello schermo è la conferma e avvia la fase successiva.
 - Avviso di fine fase: finché la fase è terminata, lo schermo intero alterna sfondo bianco pieno (testo nero) e nero normale (testo bianco), 500 ms ciascuno, cioè un lampo al secondo (`FLASH_HALF_PERIOD`). Lo stato `FINISHED` è salvato su disco, quindi alla riapertura il lampeggio riprende.
 

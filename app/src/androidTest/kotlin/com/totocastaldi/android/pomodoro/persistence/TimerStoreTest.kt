@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.totocastaldi.android.pomodoro.TimerSession
 import com.totocastaldi.android.pomodoro.timer.Clock
+import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseDurations
 import com.totocastaldi.android.pomodoro.timer.PhaseType
@@ -13,6 +14,7 @@ import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.timer.TimerStatus
 import java.io.File
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -29,7 +31,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The timer state and the choice of the sound on disk (REQ-TIMER-002, REQ-ALERT-002), in a test file of its own,
+ * The timer state, the daily count and the choice of the sound on disk (REQ-TIMER-002, REQ-TIMER-004,
+ * REQ-ALERT-002), in a test file of its own,
  * not in the app's one.
  */
 @RunWith(AndroidJUnit4::class)
@@ -101,6 +104,20 @@ class TimerStoreTest {
         val restored = PomodoroTimer.restore(runBlocking { second.store.load() }, durations)
         second.close()
         assertEquals(TimerState(Phase.FIRST, TimerStatus.Paused(22.minutes)), restored)
+    }
+
+    @Test
+    fun theDailyCountIsNoneAtFirstAndReadAgainByANewStore() {
+        val first = OpenStore()
+        assertEquals(DailyCount.NONE, runBlocking { first.store.loadDailyCount() })
+        val count = DailyCount(LocalDate.now(), 3)
+        first.store.saveDailyCount(count)
+        first.store.save(TimerState(Phase.FIRST, TimerStatus.Finished))
+        first.close()
+        val second = OpenStore()
+        assertEquals(count, runBlocking { second.store.loadDailyCount() })
+        assertEquals(TimerState(Phase.FIRST, TimerStatus.Finished), runBlocking { second.store.load() })
+        second.close()
     }
 
     @Test

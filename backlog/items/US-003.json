@@ -6,7 +6,8 @@
   "module": "MOD-002",
   "type": "User Story",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-003-salta-fase",
   "dependencies": [
     "US-001"
   ],
@@ -22,5 +23,8 @@
     "Test JVM di :timer verificano che Salta fase, da una fase in corso o in pausa, avvia subito la fase successiva con il tempo pieno e che dopo il quarto pomodoro, saltato o no, viene la pausa lunga (REQ-TIMER-003).",
     "Un test JVM verifica che un pomodoro di lavoro saltato non è contato come completato.",
     "Il pulsante Salta fase è visibile nel salvaschermo, non produce lampeggio né suono, e il suo effetto è verificato sul Pixel 11 Pro."
-  ]
+  ],
+  "outcome": "PomodoroTimer.skip e TimerSession.skip: da una fase in corso o in pausa avviano subito la successiva del ciclo in corso a tempo pieno, senza lampeggio, suono, animazione né conteggio; terzo pulsante Salta fase (icona skip next + etichetta EN/IT) nella riga di Avvia/Pausa e Suono, assente a fase terminata. Test JVM in PomodoroTimerTest (skip da RUNNING/PAUSED, ciclo con pausa lunga dopo il 4° saltato o no, pomodoro saltato non contato, fase finita resta in attesa) e TimerSessionTest (niente suono con suono on, niente transizione, stato salvato); test strumentali PomodoroScreenTest su Pixel 11 Pro (30/30). Verificato sul Pixel con il Dream reale (build debug, avvio via timeout come in configuration.md, tocchi adb e screenshot): i tre pulsanti stanno in una riga in orizzontale; da Lavoro in pausa Salta fase porta a Pausa breve in corso a tempo pieno senza lampeggio e col contatore invariato, un secondo tocco a Lavoro 2 di 4; impostazioni del telefono ripristinate. Gate verde.",
+  "changelog": "Added: pulsante Salta fase che termina la fase corrente e avvia subito la successiva, senza contare il pomodoro saltato",
+  "closed_at": "2026-12-04"
 }

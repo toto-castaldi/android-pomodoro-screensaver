@@ -137,6 +137,88 @@ class PomodoroTimerTest {
     }
 
     @Test
+    fun skipFromARunningPhaseStartsTheNextOneAtOnceWithItsFullTime() {
+        timer.start()
+        clock.advance(10.minutes)
+        timer.skip()
+        assertEquals(TimerState(Phase(SHORT_BREAK, 1), TimerStatus.Running(clock.time, 5.minutes)), timer.state)
+        clock.advance(1.minutes)
+        assertEquals(4.minutes, timer.remaining)
+    }
+
+    @Test
+    fun skipFromAPausedPhaseStartsTheNextOneAtOnceWithItsFullTime() {
+        timer.start()
+        clock.advance(3.minutes)
+        timer.pause()
+        clock.advance(20.minutes)
+        timer.skip()
+        assertEquals(TimerState(Phase(SHORT_BREAK, 1), TimerStatus.Running(clock.time, 5.minutes)), timer.state)
+
+        timer.pause()
+        timer.skip()
+        assertEquals(TimerState(Phase(WORK, 2), TimerStatus.Running(clock.time, 25.minutes)), timer.state)
+    }
+
+    @Test
+    fun skippedPhasesFollowTheCycleAndTheLongBreakComesAfterTheFourthPomodoroSkippedOrNot() {
+        timer.start()
+        val seen = mutableListOf(timer.state.phase)
+        repeat(8) {
+            timer.skip()
+            seen += timer.state.phase
+        }
+        val expected = listOf(
+            Phase(WORK, 1),
+            Phase(SHORT_BREAK, 1),
+            Phase(WORK, 2),
+            Phase(SHORT_BREAK, 2),
+            Phase(WORK, 3),
+            Phase(SHORT_BREAK, 3),
+            Phase(WORK, 4),
+            Phase(LONG_BREAK, 4),
+            Phase(WORK, 1)
+        )
+        assertEquals(expected, seen)
+
+        // A fourth pomodoro completed after three skipped ones is still followed by the long break.
+        repeat(6) { timer.skip() }
+        assertEquals(Phase(WORK, 4), timer.state.phase)
+        completePhase()
+        assertEquals(TimerState(Phase(LONG_BREAK, 4), TimerStatus.Running(clock.time, 15.minutes)), timer.state)
+    }
+
+    @Test
+    fun aSkippedPomodoroIsNotCountedAsCompleted() {
+        timer.start()
+        clock.advance(24.minutes + 59.seconds)
+        timer.skip()
+        assertEquals(DailyCount.NONE, timer.dailyCount)
+        assertEquals(0, timer.completedToday)
+
+        timer.skip()
+        timer.pause()
+        timer.skip()
+        assertEquals(Phase(SHORT_BREAK, 2), timer.state.phase)
+        assertEquals(0, timer.completedToday)
+
+        timer.skip()
+        completePhase()
+        assertEquals(1, timer.completedToday)
+    }
+
+    @Test
+    fun skipLeavesAFinishedPhaseWaitingForTheConfirmation() {
+        timer.start()
+        clock.advance(26.minutes)
+        timer.skip()
+        assertEquals(TimerState(Phase(WORK, 1), TimerStatus.Finished), timer.state)
+        assertEquals(1, timer.completedToday)
+        timer.skip()
+        assertEquals(TimerState(Phase(WORK, 1), TimerStatus.Finished), timer.state)
+    }
+
+    @Test
     fun restoreStartsFromTheInitialStateWithoutASavedOne() {
         assertEquals(
             TimerState.initial(PhaseDurations.STANDARD),

@@ -267,4 +267,30 @@ class TimerSessionTest {
         assertEquals(TimerUi.Status.FINISHED, s.ui.status)
         assertEquals(0, plays)
     }
+
+    @Test
+    fun skipStartsTheNextPhaseWithoutSoundAnimationOrCountAndSavesIt() {
+        val s = session(soundEnabled = true)
+        s.toggle()
+        now += 10.minutes
+        s.skip()
+        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.RUNNING), s.ui)
+        assertEquals(TimerState(Phase(PhaseType.SHORT_BREAK, 1), TimerStatus.Paused(5.minutes)), saved.last())
+
+        s.toggle()
+        s.skip()
+        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.RUNNING), s.ui)
+        assertEquals(0, plays)
+    }
+
+    @Test
+    fun aSkippedPomodoroIsNotShownInTheDailyCount() {
+        val s = countingSession()
+        s.toggle()
+        now += 24.minutes
+        s.skip()
+        assertEquals(0, s.ui.completedToday)
+        assertFalse(s.ui.transition)
+        assertEquals(DailyCount.NONE, savedCounts.lastOrNull() ?: DailyCount.NONE)
+    }
 }

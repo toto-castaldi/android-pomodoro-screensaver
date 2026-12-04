@@ -57,22 +57,18 @@ import kotlinx.coroutines.delay
 
 /**
  * The screensaver: remaining time, phase type, position in the cycle, the pomodoros completed today, the
- * Start/Pause button and the Sound on/off button (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002). A finished phase
- * flashes the whole screen, shows the next phase and waits for a tap anywhere, which [onConfirm] passes on
- * (REQ-ALERT-001). While [TimerUi.transition] is true the transition animation covers the running break, and a tap
- * anywhere calls [onConfirm] (REQ-ALERT-003). Before the saved state is read, [ui] is null and the screen is black.
- * Outside the alert and the animation, the content is dimmed and moves a few pixels every minute (REQ-DREAM-002).
+ * Start/Pause button, the Sound on/off button and the Skip phase button, hidden while a phase is finished
+ * (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002, REQ-TIMER-003). A finished phase
+ * flashes the whole screen, shows the next phase and waits for a tap anywhere, which [ScreenActions.onConfirm]
+ * passes on (REQ-ALERT-001). While [TimerUi.transition] is true the transition animation covers the running break,
+ * and a tap anywhere calls [ScreenActions.onConfirm] (REQ-ALERT-003). Before the saved state is read, [ui] is null
+ * and the screen is black. Outside the alert and the animation, the content is dimmed and moves a few pixels every
+ * minute, by offsets that [burnInRandom] chooses (REQ-DREAM-002).
  */
 @Composable
-fun PomodoroScreen(
-    ui: TimerUi?,
-    soundEnabled: Boolean,
-    onToggle: () -> Unit,
-    onToggleSound: () -> Unit,
-    onConfirm: () -> Unit
-) {
+fun PomodoroScreen(ui: TimerUi?, soundEnabled: Boolean, actions: ScreenActions, burnInRandom: Random = Random.Default) {
     val shift by produceState(Shift.CENTER) {
-        val burnIn = BurnInShift(Random.Default)
+        val burnIn = BurnInShift(burnInRandom)
         while (true) {
             delay(BURN_IN_INTERVAL)
             value = burnIn.next()
@@ -85,18 +81,21 @@ fun PomodoroScreen(
         Surface(modifier = Modifier.fillMaxSize().testTag(PomodoroTags.SCREEN)) {
             if (ui != null) {
                 if (ui.transition) {
-                    TransitionAnimation(onConfirm)
+                    TransitionAnimation(actions.onConfirm)
                 } else if (ui.status == TimerUi.Status.FINISHED) {
-                    FlashingAlert(onConfirm) { TimerContent(ui, soundEnabled, onToggle, onToggleSound) }
+                    FlashingAlert(actions.onConfirm) { TimerContent(ui, soundEnabled, actions) }
                 } else {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(BURN_IN_MARGIN),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Box(
                             modifier = Modifier
                                 .offset { IntOffset(shiftX.roundToPx(), shiftY.roundToPx()) }
                                 .graphicsLayer { alpha = DIMMED_CONTENT_ALPHA }
                                 .testTag(PomodoroTags.CONTENT)
                         ) {
-                            TimerContent(ui, soundEnabled, onToggle, onToggleSound)
+                            TimerContent(ui, soundEnabled, actions)
                         }
                     }
                 }
@@ -122,22 +121,43 @@ private fun FlashingAlert(onConfirm: () -> Unit, content: @Composable () -> Unit
             .fillMaxSize()
             .background(if (white) Color.White else Color.Black)
             .clickable(onClick = onConfirm)
-            .testTag(PomodoroTags.ALERT),
+            .testTag(PomodoroTags.ALERT)
+            .padding(BURN_IN_MARGIN),
         contentAlignment = Alignment.Center
     ) {
         CompositionLocalProvider(LocalContentColor provides if (white) Color.Black else Color.White) { content() }
     }
 }
 
+/**
+ * The space around the content block that its anti burn-in movement can take: the block is at most as large as the
+ * screen minus this margin on each side, so every offset keeps it entirely on the screen (REQ-DREAM-002).
+ */
+private val BURN_IN_MARGIN = MAX_BURN_IN_SHIFT_DP.dp
+
+/** The space between the edges of the screen and the content at rest, margin of the movement included. */
+private val CONTENT_PADDING = 24.dp
+
 /** Half the period of the flash: white then black, one flash a second, below three a second (REQ-ALERT-001). */
 val FLASH_HALF_PERIOD = 500.milliseconds
 
+/**
+ * What the user can do on the screen: the Start/Pause button, the Sound on/off button, a tap that confirms a finished
+ * phase or ends the transition animation, and the Skip phase button.
+ */
+class ScreenActions(
+    val onToggle: () -> Unit,
+    val onToggleSound: () -> Unit,
+    val onConfirm: () -> Unit,
+    val onSkip: () -> Unit
+)
+
 @Composable
-private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, onToggle: () -> Unit, onToggleSound: () -> Unit) {
+private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActions) {
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(24.dp)
+        modifier = Modifier.padding(CONTENT_PADDING - BURN_IN_MARGIN)
     ) {
         val phase = stringResource(phaseName(ui.phase.type))
         Text(
@@ -167,9 +187,10 @@ private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, onToggle: () -> Uni
                 modifier = Modifier.alpha(if (running) 0f else 1f)
             )
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                ToggleButton(running, onToggle)
-                SoundButton(soundEnabled, onToggleSound)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ToggleButton(running, actions.onToggle)
+                SoundButton(soundEnabled, actions.onToggleSound)
+                SkipButton(actions.onSkip)
             }
         }
     }
@@ -236,6 +257,16 @@ private fun SoundButton(enabled: Boolean, onToggleSound: () -> Unit) {
     }
 }
 
+/** The Skip phase button: ends the current phase and starts the next one (REQ-TIMER-003). */
+@Composable
+private fun SkipButton(onSkip: () -> Unit) {
+    OutlinedButton(onClick = onSkip, modifier = Modifier.testTag(PomodoroTags.SKIP)) {
+        Icon(painterResource(R.drawable.ic_skip_next), contentDescription = null, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.action_skip))
+    }
+}
+
 private fun phaseName(type: PhaseType) = when (type) {
     PhaseType.WORK -> R.string.phase_work
     PhaseType.SHORT_BREAK -> R.string.phase_short_break
@@ -253,8 +284,6 @@ private fun PomodoroScreenPreview() {
     PomodoroScreen(
         TimerUi(Phase.FIRST, 25.minutes, TimerUi.Status.PAUSED, completedToday = 3),
         soundEnabled = false,
-        onToggle = {},
-        onToggleSound = {},
-        onConfirm = {}
+        actions = ScreenActions(onToggle = {}, onToggleSound = {}, onConfirm = {}, onSkip = {})
     )
 }

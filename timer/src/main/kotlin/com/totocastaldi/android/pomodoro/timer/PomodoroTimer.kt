@@ -57,6 +57,20 @@ class PomodoroTimer(
     }
 
     /**
+     * Skip phase (REQ-TIMER-003): ends a running or paused phase at once, without the end-of-phase alert, and starts
+     * the next phase of the cycle with its full time. A skipped pomodoro keeps its place in the cycle but is not
+     * completed, so it is not counted. A running phase whose time is already over finishes first, as with [tick], and
+     * is then left waiting for [confirm] like any finished phase.
+     */
+    fun skip() {
+        tick()
+        if (state.status != TimerStatus.Finished) {
+            val next = state.nextPhase
+            state = TimerState(next, TimerStatus.Running(clock.now(), durations.of(next.type)))
+        }
+    }
+
+    /**
      * Finishes a running phase whose time is over; a work phase adds one to the count of the day it ran out on.
      * A finished phase never moves on by itself.
      */

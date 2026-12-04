@@ -1,0 +1,28 @@
+{
+  "id": "US-008",
+  "title": "Disposizione del salvaschermo in orizzontale",
+  "version": "v0.1.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-003",
+    "US-004",
+    "US-005"
+  ],
+  "requirements": [
+    "REQ-DREAM-003"
+  ],
+  "design_references": [
+    "design/context",
+    "design/dream-service"
+  ],
+  "description": "Come utente con il telefono in carica appoggiato in orizzontale sulla scrivania, voglio che il salvaschermo usi bene lo schermo largo, per leggere il tempo da lontano e avere tutti i controlli a portata.",
+  "acceptance_criteria": [
+    "In orizzontale il tempo rimasto occupa la parte alta dello schermo, il più grande possibile nella larghezza disponibile, e sotto una sola riga mostra tipo di fase, posizione nel ciclo, contatore del giorno e pulsanti; in verticale resta la colonna centrata (REQ-DREAM-003).",
+    "Test Compose strumentali, in verticale e in orizzontale, verificano che tutti gli elementi sono visibili per intero e non si sovrappongono, anche con il contatore oltre 8 pomodori e con i testi italiani.",
+    "Ruotare il telefono con una fase in corso non cambia il tempo rimasto né lo stato del timer, e l'avviso di fine fase e l'animazione di transizione coprono tutto lo schermo in entrambi gli orientamenti; verificato sul Pixel 11 Pro."
+  ]
+}

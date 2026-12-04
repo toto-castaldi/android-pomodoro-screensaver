@@ -41,3 +41,11 @@ fun Preferences.readTimerState(): TimerState? {
     val phase = if (type != null && position != null && Phase.isValid(type, position)) Phase(type, position) else null
     return if (phase != null && status != null) TimerState(phase, status) else null
 }
+
+/** The saved choice of the end-of-phase sound: off until the user turns it on (REQ-ALERT-002). */
+fun Preferences.readSoundEnabled(): Boolean = this[TimerKeys.SOUND_ENABLED] ?: false
+
+/** Writes the choice of the end-of-phase sound. */
+fun MutablePreferences.writeSoundEnabled(enabled: Boolean) {
+    this[TimerKeys.SOUND_ENABLED] = enabled
+}

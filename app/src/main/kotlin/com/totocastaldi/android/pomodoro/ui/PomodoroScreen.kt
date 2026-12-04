@@ -1,9 +1,11 @@
 package com.totocastaldi.android.pomodoro.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -12,11 +14,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -33,34 +40,68 @@ import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseType
 import java.util.Locale
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.delay
 
 /**
- * The screensaver: remaining time, phase type, position in the cycle and the Start/Pause button (REQ-DREAM-001).
- * A finished phase shows the next one and waits for a tap anywhere, which [onConfirm] passes on. Before the saved
- * state is read, [ui] is null and the screen is black.
+ * The screensaver: remaining time, phase type, position in the cycle, the Start/Pause button and the Sound on/off
+ * button (REQ-DREAM-001, REQ-ALERT-002). A finished phase flashes the whole screen, shows the next phase and waits
+ * for a tap anywhere, which [onConfirm] passes on (REQ-ALERT-001). Before the saved state is read, [ui] is null
+ * and the screen is black.
  */
 @Composable
-fun PomodoroScreen(ui: TimerUi?, onToggle: () -> Unit, onConfirm: () -> Unit) {
+fun PomodoroScreen(
+    ui: TimerUi?,
+    soundEnabled: Boolean,
+    onToggle: () -> Unit,
+    onToggleSound: () -> Unit,
+    onConfirm: () -> Unit
+) {
     MaterialTheme(colorScheme = darkColorScheme(background = Color.Black, surface = Color.Black)) {
         Surface(modifier = Modifier.fillMaxSize().testTag(PomodoroTags.SCREEN)) {
             if (ui != null) {
-                val finished = ui.status == TimerUi.Status.FINISHED
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(if (finished) Modifier.clickable(onClick = onConfirm) else Modifier),
-                    contentAlignment = Alignment.Center
-                ) {
-                    TimerContent(ui, onToggle)
+                if (ui.status == TimerUi.Status.FINISHED) {
+                    FlashingAlert(onConfirm) { TimerContent(ui, soundEnabled, onToggle, onToggleSound) }
+                } else {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        TimerContent(ui, soundEnabled, onToggle, onToggleSound)
+                    }
                 }
             }
         }
     }
 }
 
+/**
+ * The end-of-phase alert: the whole screen alternates white and black, one flash a second, until a tap anywhere
+ * calls [onConfirm]. The text is black on white.
+ */
 @Composable
-private fun TimerContent(ui: TimerUi, onToggle: () -> Unit) {
+private fun FlashingAlert(onConfirm: () -> Unit, content: @Composable () -> Unit) {
+    val white by produceState(initialValue = true) {
+        while (true) {
+            delay(FLASH_HALF_PERIOD)
+            value = !value
+        }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (white) Color.White else Color.Black)
+            .clickable(onClick = onConfirm)
+            .testTag(PomodoroTags.ALERT),
+        contentAlignment = Alignment.Center
+    ) {
+        CompositionLocalProvider(LocalContentColor provides if (white) Color.Black else Color.White) { content() }
+    }
+}
+
+/** Half the period of the flash: white then black, one flash a second, below three a second (REQ-ALERT-001). */
+val FLASH_HALF_PERIOD = 500.milliseconds
+
+@Composable
+private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, onToggle: () -> Unit, onToggleSound: () -> Unit) {
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -92,7 +133,10 @@ private fun TimerContent(ui: TimerUi, onToggle: () -> Unit) {
                 modifier = Modifier.alpha(if (running) 0f else 1f)
             )
             Spacer(Modifier.height(16.dp))
-            ToggleButton(running, onToggle)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                ToggleButton(running, onToggle)
+                SoundButton(soundEnabled, onToggleSound)
+            }
         }
     }
 }
@@ -111,6 +155,20 @@ private fun ToggleButton(running: Boolean, onToggle: () -> Unit) {
     }
 }
 
+/** The Sound on/off button: label and icon say the current state of the end-of-phase sound. */
+@Composable
+private fun SoundButton(enabled: Boolean, onToggleSound: () -> Unit) {
+    OutlinedButton(onClick = onToggleSound, modifier = Modifier.testTag(PomodoroTags.SOUND)) {
+        Icon(
+            painterResource(if (enabled) R.drawable.ic_volume_up else R.drawable.ic_volume_off),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(if (enabled) R.string.sound_on else R.string.sound_off))
+    }
+}
+
 private fun phaseName(type: PhaseType) = when (type) {
     PhaseType.WORK -> R.string.phase_work
     PhaseType.SHORT_BREAK -> R.string.phase_short_break
@@ -125,5 +183,11 @@ fun formatMinutesSeconds(duration: Duration): String = duration.roundUpToSeconds
 @Preview
 @Composable
 private fun PomodoroScreenPreview() {
-    PomodoroScreen(TimerUi(Phase.FIRST, 25.minutes, TimerUi.Status.PAUSED), onToggle = {}, onConfirm = {})
+    PomodoroScreen(
+        TimerUi(Phase.FIRST, 25.minutes, TimerUi.Status.PAUSED),
+        soundEnabled = false,
+        onToggle = {},
+        onToggleSound = {},
+        onConfirm = {}
+    )
 }

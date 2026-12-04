@@ -17,4 +17,8 @@
     <!-- Start/Pause button: the action it performs. -->
     <string name="action_start">Start</string>
     <string name="action_pause">Pause</string>
+
+    <!-- Sound on/off button: the current state of the end-of-phase sound. -->
+    <string name="sound_on">Sound on</string>
+    <string name="sound_off">Sound off</string>
 </resources>

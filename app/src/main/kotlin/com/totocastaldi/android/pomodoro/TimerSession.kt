@@ -19,14 +19,40 @@ data class TimerUi(val phase: Phase, val remaining: Duration, val status: Status
 }
 
 /**
+ * The end-of-phase sound (REQ-ALERT-002): the user's choice, off until turned on and passed to [save] when it
+ * changes, and [play], called once when a phase finishes while the sound is on.
+ */
+class SoundSetting(
+    enabled: Boolean = false,
+    private val save: (Boolean) -> Unit = {},
+    private val play: () -> Unit = {}
+) {
+    var enabled by mutableStateOf(enabled)
+        private set
+
+    /** The Sound on/off button. */
+    fun toggle() {
+        enabled = !enabled
+        save(enabled)
+    }
+
+    internal fun onPhaseFinished() {
+        if (enabled) play()
+    }
+}
+
+/**
  * The timer of one opening of the screensaver: it forwards the commands to [PomodoroTimer], publishes [ui] and
  * passes the state to [save] after every command and phase transition and, while a phase runs, at every second
- * shown, so a killed process loses less than a second (docs/design/dream-service.md).
+ * shown, so a killed process loses less than a second (docs/design/dream-service.md). When a phase finishes it
+ * tells [sound], which plays only if the user turned it on; a phase already finished when the session opens does
+ * not play it again.
  */
 class TimerSession(
     private val durations: PhaseDurations,
     clock: Clock,
     initial: TimerState,
+    val sound: SoundSetting = SoundSetting(),
     private val save: (TimerState) -> Unit
 ) {
     private val timer = PomodoroTimer(durations, clock, initial)
@@ -58,7 +84,9 @@ class TimerSession(
     }
 
     private fun update() {
+        val wasFinished = ui.status == TimerUi.Status.FINISHED
         ui = uiOf()
+        if (!wasFinished && ui.status == TimerUi.Status.FINISHED) sound.onPhaseFinished()
         val snapshot = timer.snapshot()
         // While a phase runs, the saved time is the one on screen, whole seconds rounded up: it changes once a
         // second and the store skips a state equal to the last one.

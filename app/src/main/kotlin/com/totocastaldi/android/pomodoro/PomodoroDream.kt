@@ -2,9 +2,11 @@ package com.totocastaldi.android.pomodoro
 
 import android.os.SystemClock
 import android.service.dreams.DreamService
+import android.view.WindowManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -24,14 +26,17 @@ import com.totocastaldi.android.pomodoro.timer.Clock
 import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import com.totocastaldi.android.pomodoro.ui.PomodoroScreen
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /**
  * The interactive screensaver hosting the Compose interface (docs/design/dream-service.md). DreamService provides
  * no lifecycle, saved state or ViewModel store, which ComposeView requires: the service owns them. The timer state
  * is read from disk when the service is created and saved at every change and when the screensaver closes
- * (REQ-TIMER-002).
+ * (REQ-TIMER-002), with the choice of the end-of-phase sound (REQ-ALERT-002). While a finished phase flashes, the
+ * window is at full brightness (REQ-ALERT-001).
  */
 class PomodoroDream :
     DreamService(),
@@ -60,11 +65,20 @@ class PomodoroDream :
         store = TimerStore.of(this)
         lifecycleScope.launch {
             val restored = PomodoroTimer.restore(store.load(), durations)
-            session = TimerSession(durations, clock, restored, store::save)
+            val notificationSound = NotificationSound(this@PomodoroDream)
+            val sound = SoundSetting(store.loadSoundEnabled(), store::saveSoundEnabled, notificationSound::play)
+            session = TimerSession(durations, clock, restored, sound, store::save)
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    session?.tick()
-                    delay(TICK_INTERVAL)
+                coroutineScope {
+                    launch {
+                        snapshotFlow { session?.ui?.status == TimerUi.Status.FINISHED }
+                            .distinctUntilChanged()
+                            .collect(::setFullBrightness)
+                    }
+                    while (true) {
+                        session?.tick()
+                        delay(TICK_INTERVAL)
+                    }
                 }
             }
         }
@@ -83,12 +97,29 @@ class PomodoroDream :
                     val current = session
                     PomodoroScreen(
                         ui = current?.ui,
+                        soundEnabled = current?.sound?.enabled ?: false,
                         onToggle = { current?.toggle() },
+                        onToggleSound = { current?.sound?.toggle() },
                         onConfirm = { current?.confirm() }
                     )
                 }
             }
         )
+    }
+
+    /**
+     * Full brightness while the alert flashes, the system one otherwise. DreamService does not pass on a change of
+     * the window attributes by itself (docs/design/dream-service.md).
+     */
+    private fun setFullBrightness(full: Boolean) {
+        val attributes = window?.attributes ?: return
+        attributes.screenBrightness = if (full) {
+            WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
+        } else {
+            WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
+        window.attributes = attributes
+        if (window.decorView.isAttachedToWindow) window.windowManager.updateViewLayout(window.decorView, attributes)
     }
 
     override fun onDreamingStarted() {

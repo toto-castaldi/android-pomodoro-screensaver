@@ -20,7 +20,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The screen of the screensaver (REQ-DREAM-001), driven by a session with a fake clock. */
+/**
+ * The screen of the screensaver (REQ-DREAM-001, REQ-ALERT-001, REQ-ALERT-002), driven by a session with a fake
+ * clock.
+ */
 @RunWith(AndroidJUnit4::class)
 class PomodoroScreenTest {
     @get:Rule
@@ -34,7 +37,13 @@ class PomodoroScreenTest {
     private fun text(id: Int, vararg args: Any) = resources.getString(id, *args)
 
     private fun show() = compose.setContent {
-        PomodoroScreen(session.ui, onToggle = session::toggle, onConfirm = session::confirm)
+        PomodoroScreen(
+            session.ui,
+            soundEnabled = session.sound.enabled,
+            onToggle = session::toggle,
+            onToggleSound = session.sound::toggle,
+            onConfirm = session::confirm
+        )
     }
 
     @Test
@@ -71,12 +80,24 @@ class PomodoroScreenTest {
         compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
         now += 25.minutes
         session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
         val next = text(R.string.next_phase, text(R.string.phase_short_break))
         compose.onNodeWithText(next, useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.tap_to_start), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).performClick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.action_pause), useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun theSoundButtonIsOffAtFirstAndShowsItsState() {
+        show()
+        compose.onNodeWithText(text(R.string.sound_off), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.SOUND).performClick()
+        compose.onNodeWithText(text(R.string.sound_on), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.SOUND).performClick()
+        compose.onNodeWithText(text(R.string.sound_off), useUnmergedTree = true).assertIsDisplayed()
     }
 }

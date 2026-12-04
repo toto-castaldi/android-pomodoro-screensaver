@@ -5,7 +5,7 @@
   "epic": "EPIC-001",
   "type": "Spike",
   "priority": "P1",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "spike/SPIKE-002-sostituzione-salvaschermo-orologio-poca-luce",
   "dependencies": [],
   "design_references": [
@@ -18,5 +18,10 @@
     "Il report dice se l'utente può disattivare la sostituzione dalle impostazioni del Pixel e come (percorso esatto e chiave di impostazione, se esiste).",
     "Il report dice se l'app può evitare o ritardare la sostituzione con API pubbliche e senza permessi aggiuntivi (per esempio attributi del DreamService, luminosità dello schermo, flag di finestra), con un prototipo provato sull'app di debug.",
     "Il report propone il comportamento da adottare e gli aggiornamenti a requisiti, design e backlog (per esempio istruzioni nel README o un nuovo item), da concordare con l'utente."
-  ]
+  ],
+  "outcome": "Report docs/spikes/SPIKE-002-orologio-poca-luce.md (Partial). Sostituzione riprodotta sul Pixel 11 Pro con l'app di debug forzando la poca luce (adb shell cmd statusbar low-light enable): log DreamController 'playlist changed'/'stop previous dream' e dumpsys dreams; al ritorno della luce nuova istanza del Dream in pausa. Causa: Modalita' Luce scarsa di SystemUI (LowLightBehaviorCoreStartable, sensore Auto Brightness, schermo acceso, in carica, inattivo). Disattivabile da Impostazioni > Display e tocco > Salvaschermo > Modalita' Luce scarsa (chiave Settings.Secure low_light_display_behavior_enabled=0, verificata). Nessuna API pubblica per evitarla: prototipo = lampeggio a piena luminosita' dell'app di debug, sensore invariato (32-43 lux) e Dream sostituito comunque. DozeService non riprodotto con la poca luce forzata in 5 minuti. Proposta: istruzioni nel README e nota nel design, da concordare. Gate: ktlintCheck, detekt, lintDebug, compileDebugKotlin, testDebugUnitTest, assembleDebug passati.",
+  "manual_checks": [
+    "Al buio reale: con Pomodoro debug come salvaschermo, telefono in carica e la Modalita' Luce scarsa attiva, spegnere la luce della stanza e lasciare partire il salvaschermo (timeout 60 s) per alcuni minuti, poi riaccendere: il Pomodoro viene sostituito dall'orologio notturno; dire se e dopo quanto compare il doze (schermo spento/always-on) e a che ora, cosi' il worker legge i log gia' in cattura."
+  ],
+  "closed_at": "2026-12-04"
 }

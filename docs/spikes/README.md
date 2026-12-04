@@ -10,3 +10,4 @@ A spike is a backlog item of type `Spike` (`SPIKE-NNN`) that answers explicit qu
 | Spike | Title | Outcome |
 | ----- | ----- | ------- |
 | [SPIKE-001](SPIKE-001-compose-dreamservice.md) | Compose in un DreamService interattivo su API 37 | Positive |
+| [SPIKE-002](SPIKE-002-orologio-poca-luce.md) | Sostituzione del salvaschermo con l'orologio di sistema in poca luce | Partial |

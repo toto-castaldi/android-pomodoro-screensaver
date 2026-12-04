@@ -1,0 +1,21 @@
+{
+  "id": "SPIKE-002",
+  "title": "Sostituzione del salvaschermo con l'orologio di sistema in poca luce",
+  "version": "v0.1.0",
+  "epic": "EPIC-001",
+  "type": "Spike",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [],
+  "design_references": [
+    "design/dream-service",
+    "design/context"
+  ],
+  "description": "Sul Pixel 11 Pro in carica, con poca luce ambientale la SystemUI sostituisce il salvaschermo scelto (Pomodoro) con il proprio orologio per ambienti bui (LowLightClockDreamService, reason 'playlist changed' nei log di DreamController) dopo circa mezzo secondo, e poi passa a DozeService: il timer sparisce e, chiuso il Dream, la fase va in pausa. Osservato il 2026-12-04 con l'app di debug.",
+  "acceptance_criteria": [
+    "Il report docs/spikes/SPIKE-NNN-*.md spiega, con prove sul Pixel 11 Pro (log di DreamController e dumpsys dreams), in quali condizioni il sistema sostituisce il salvaschermo Pomodoro con LowLightClockDreamService e poi con DozeService.",
+    "Il report dice se l'utente può disattivare la sostituzione dalle impostazioni del Pixel e come (percorso esatto e chiave di impostazione, se esiste).",
+    "Il report dice se l'app può evitare o ritardare la sostituzione con API pubbliche e senza permessi aggiuntivi (per esempio attributi del DreamService, luminosità dello schermo, flag di finestra), con un prototipo provato sull'app di debug.",
+    "Il report propone il comportamento da adottare e gli aggiornamenti a requisiti, design e backlog (per esempio istruzioni nel README o un nuovo item), da concordare con l'utente."
+  ]
+}

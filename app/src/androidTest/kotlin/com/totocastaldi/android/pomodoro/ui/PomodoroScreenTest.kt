@@ -93,8 +93,42 @@ class PomodoroScreenTest {
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).performClick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.pomodoro_completed), useUnmergedTree = true).assertExists()
+        now += TimerSession.TRANSITION_DURATION
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.action_pause), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("04:56")
+    }
+
+    @Test
+    fun aTapDuringTheTransitionShowsTheBreakAtOnce() {
+        show()
+        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        now += 25.minutes
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).performClick()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
+    }
+
+    @Test
+    fun theEndOfABreakPlaysNoTransition() {
+        show()
+        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        now += 25.minutes
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).performClick()
+        now += 5.minutes
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.phase_work), useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.totocastaldi.android.pomodoro.timer.Clock
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseDurations
+import com.totocastaldi.android.pomodoro.timer.PhaseType
 import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.timer.TimerStatus
@@ -14,8 +15,18 @@ import com.totocastaldi.android.pomodoro.timer.of
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** What the screen shows. */
-data class TimerUi(val phase: Phase, val remaining: Duration, val status: Status, val completedToday: Int = 0) {
+/**
+ * What the screen shows. [completedToday] is the number of pomodoros completed today (REQ-TIMER-004); [transition]
+ * is true while the transition animation after a confirmed pomodoro plays over the break, which already runs
+ * (REQ-ALERT-003).
+ */
+data class TimerUi(
+    val phase: Phase,
+    val remaining: Duration,
+    val status: Status,
+    val completedToday: Int = 0,
+    val transition: Boolean = false
+) {
     enum class Status { RUNNING, PAUSED, FINISHED }
 }
 
@@ -58,17 +69,22 @@ class DailyCountSetting(
  * shown, so a killed process loses less than a second (docs/design/dream-service.md). When a phase finishes it
  * tells [sound], which plays only if the user turned it on; a phase already finished when the session opens does
  * not play it again. [ui] shows the pomodoros completed today, zero again from the local midnight, and the daily
- * count goes to [count] to be saved (REQ-TIMER-004).
+ * count goes to [count] to be saved (REQ-TIMER-004). Confirming a finished pomodoro of work starts the break at
+ * once and opens the transition animation for [TRANSITION_DURATION] of [clock] time, or until the next tap
+ * (REQ-ALERT-003).
  */
 class TimerSession(
     private val durations: PhaseDurations,
-    clock: Clock,
+    private val clock: Clock,
     initial: TimerState,
     val sound: SoundSetting = SoundSetting(),
     private val count: DailyCountSetting = DailyCountSetting(),
     private val save: (TimerState) -> Unit
 ) {
     private val timer = PomodoroTimer(durations, clock, initial, count.calendar, count.initial)
+
+    /** The clock time when the transition animation ends; null when none plays. */
+    private var transitionEnd: Duration? = null
     var ui by mutableStateOf(uiOf())
         private set
 
@@ -78,9 +94,18 @@ class TimerSession(
         update()
     }
 
-    /** A tap on the screen while a phase is finished: starts the next phase. */
+    /**
+     * A tap on the screen: while a phase is finished it starts the next phase, during the transition animation it
+     * ends the animation and shows the break at once.
+     */
     fun confirm() {
-        timer.confirm()
+        if (transitionEnd != null) {
+            transitionEnd = null
+        } else {
+            val finishedWork = timer.state.status == TimerStatus.Finished && timer.state.phase.type == PhaseType.WORK
+            timer.confirm()
+            if (finishedWork) transitionEnd = clock.now() + TRANSITION_DURATION
+        }
         update()
     }
 
@@ -92,12 +117,14 @@ class TimerSession(
 
     /** The screensaver closed: pauses the running phase and saves. */
     fun onDreamStopped() {
+        transitionEnd = null
         timer.onDreamStopped()
         update()
     }
 
     private fun update() {
         val wasFinished = ui.status == TimerUi.Status.FINISHED
+        if (transitionEnd?.let { clock.now() >= it } == true) transitionEnd = null
         ui = uiOf()
         if (!wasFinished && ui.status == TimerUi.Status.FINISHED) sound.onPhaseFinished()
         count.save(timer.dailyCount)
@@ -116,7 +143,13 @@ class TimerSession(
     private fun uiOf(): TimerUi {
         val today = timer.completedToday
         return when (timer.state.status) {
-            is TimerStatus.Running -> TimerUi(timer.state.phase, timer.remaining, TimerUi.Status.RUNNING, today)
+            is TimerStatus.Running -> TimerUi(
+                timer.state.phase,
+                timer.remaining,
+                TimerUi.Status.RUNNING,
+                today,
+                transition = transitionEnd != null
+            )
 
             is TimerStatus.Paused -> TimerUi(timer.state.phase, timer.remaining, TimerUi.Status.PAUSED, today)
 
@@ -124,6 +157,11 @@ class TimerSession(
                 TimerUi(it, durations.of(it.type), TimerUi.Status.FINISHED, today)
             }
         }
+    }
+
+    companion object {
+        /** How long the transition animation after a confirmed pomodoro lasts, at most five seconds (REQ-ALERT-003). */
+        val TRANSITION_DURATION = 4.seconds
     }
 }
 

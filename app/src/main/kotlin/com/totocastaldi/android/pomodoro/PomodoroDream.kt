@@ -38,7 +38,8 @@ import kotlinx.coroutines.launch
  * no lifecycle, saved state or ViewModel store, which ComposeView requires: the service owns them. The timer state
  * is read from disk when the service is created and saved at every change and when the screensaver closes
  * (REQ-TIMER-002), with the daily count (REQ-TIMER-004) and the choice of the end-of-phase sound (REQ-ALERT-002).
- * While a finished phase flashes, the window is at full brightness (REQ-ALERT-001).
+ * While a finished phase flashes, the window is at full brightness (REQ-ALERT-001); the transition animation after a
+ * pomodoro is not (REQ-ALERT-003).
  */
 class PomodoroDream :
     DreamService(),

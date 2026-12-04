@@ -52,7 +52,8 @@ import kotlinx.coroutines.delay
  * The screensaver: remaining time, phase type, position in the cycle, the pomodoros completed today, the
  * Start/Pause button and the Sound on/off button (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002). A finished phase
  * flashes the whole screen, shows the next phase and waits for a tap anywhere, which [onConfirm] passes on
- * (REQ-ALERT-001). Before the saved state is read, [ui] is null and the screen is black.
+ * (REQ-ALERT-001). While [TimerUi.transition] is true the transition animation covers the running break, and a tap
+ * anywhere calls [onConfirm] (REQ-ALERT-003). Before the saved state is read, [ui] is null and the screen is black.
  */
 @Composable
 fun PomodoroScreen(
@@ -65,7 +66,9 @@ fun PomodoroScreen(
     MaterialTheme(colorScheme = darkColorScheme(background = Color.Black, surface = Color.Black)) {
         Surface(modifier = Modifier.fillMaxSize().testTag(PomodoroTags.SCREEN)) {
             if (ui != null) {
-                if (ui.status == TimerUi.Status.FINISHED) {
+                if (ui.transition) {
+                    TransitionAnimation(onConfirm)
+                } else if (ui.status == TimerUi.Status.FINISHED) {
                     FlashingAlert(onConfirm) { TimerContent(ui, soundEnabled, onToggle, onToggleSound) }
                 } else {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

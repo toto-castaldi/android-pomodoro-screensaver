@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-005-animazione-transizione-fine-pomodoro",
   "dependencies": [
     "US-002"
   ],
@@ -21,5 +22,14 @@
     "Confermando con un tocco la fine di un pomodoro di lavoro parte un'animazione di al massimo cinque secondi, che non lampeggia e non suona, poi si vede la pausa in corso; alla fine di una pausa non c'è animazione (REQ-ALERT-003).",
     "Il tempo della pausa parte con la conferma: al termine dell'animazione il tempo rimasto della pausa è già diminuito della durata dell'animazione.",
     "Un tocco durante l'animazione la interrompe e mostra subito la pausa; verificato sul Pixel 11 Pro."
-  ]
+  ],
+  "outcome": "La conferma di un pomodoro di lavoro avvia subito la pausa e mostra per 4 s (orologio iniettato) TransitionAnimation: anelli rosso pomodoro che crescono dal centro oltre gli angoli e testo «Pomodoro completato / Pausa avviata» che sale dal bordo inferiore al superiore, a dissolvenza continua, senza lampi né suono; un tocco la interrompe, la fine di una pausa non la mostra, la chiusura del Dream la chiude. Verificato con test JVM in TimerSessionTest (pausa diminuita della durata dell'animazione, durata <= 5 s, tocco, fine pausa, chiusura), con PomodoroScreenTest in connectedDebugAndroidTest sul Pixel 11 Pro (20 test, 0 falliti) e con il closing gate; aspetto e interruzione col tocco sul salvaschermo reale da verificare a mano.",
+  "manual_checks": [
+    "Sul Pixel in carica con il salvaschermo «Pomodoro debug» (fasi brevi: lavoro 60\", pausa breve 20\"): avviare il pomodoro, lasciarlo arrivare a 00:00 e toccare lo schermo: per circa 4 s si vede l'animazione (anelli rossi che si allargano oltre i bordi, «Pomodoro completato» che sale dal basso in alto), senza lampi né suono, poi la pausa breve con il tempo già sceso a circa 00:16; l'aspetto è gradito.",
+    "Ripetere con il pomodoro successivo e toccare durante l'animazione: si interrompe e compare subito la pausa in corso.",
+    "A fine pausa breve, toccare per confermare: parte il pomodoro di lavoro senza animazione."
+  ],
+  "manual_check_result": "L'utente ha provato l'app di debug del branch sul Pixel 11 Pro: animazione a fine pomodoro, tocco durante l'animazione che mostra subito la pausa e nessuna animazione a fine pausa; verifiche superate.",
+  "changelog": "Added: breve animazione di transizione quando si conferma la fine di un pomodoro, interrompibile con un tocco",
+  "closed_at": "2026-12-04"
 }

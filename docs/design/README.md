@@ -26,7 +26,6 @@ Decisions still to be closed and the backlog items that will close them:
 
 - Formato e meccanismo di persistenza dello stato del timer e del contatore (DataStore o SharedPreferences, serializzazione) e frequenza dei salvataggi mentre una fase è in corso — `US-001`.
 - Colori, frequenza e luminosità del lampeggio — `US-002`.
-- Disegno dell'animazione di transizione — `US-005`.
 - Comportamento quando il sistema sostituisce il salvaschermo con l'orologio per ambienti bui (`LowLightClockDreamService`) — `SPIKE-002`.
 - Ampiezza, periodo e forma dello spostamento anti burn-in, livello di attenuazione — `US-006`.
 - Firma della release, conservazione della chiave e script di pubblicazione — `TEC-003`.

@@ -25,6 +25,7 @@ import com.totocastaldi.android.pomodoro.persistence.TimerStore
 import com.totocastaldi.android.pomodoro.timer.Clock
 import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import com.totocastaldi.android.pomodoro.ui.PomodoroScreen
+import com.totocastaldi.android.pomodoro.ui.ScreenActions
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
@@ -102,9 +103,12 @@ class PomodoroDream :
                     PomodoroScreen(
                         ui = current?.ui,
                         soundEnabled = current?.sound?.enabled ?: false,
-                        onToggle = { current?.toggle() },
-                        onToggleSound = { current?.sound?.toggle() },
-                        onConfirm = { current?.confirm() }
+                        actions = ScreenActions(
+                            onToggle = { current?.toggle() },
+                            onToggleSound = { current?.sound?.toggle() },
+                            onConfirm = { current?.confirm() },
+                            onSkip = { current?.skip() }
+                        )
                     )
                 }
             }

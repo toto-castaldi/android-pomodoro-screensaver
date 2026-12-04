@@ -27,8 +27,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The screen of the screensaver (REQ-DREAM-001, REQ-ALERT-001, REQ-ALERT-002), driven by a session with a fake
- * clock.
+ * The screen of the screensaver (REQ-DREAM-001, REQ-ALERT-001, REQ-ALERT-002, REQ-TIMER-003), driven by a session
+ * with a fake clock.
  */
 @RunWith(AndroidJUnit4::class)
 class PomodoroScreenTest {
@@ -46,9 +46,7 @@ class PomodoroScreenTest {
         PomodoroScreen(
             session.ui,
             soundEnabled = session.sound.enabled,
-            onToggle = session::toggle,
-            onToggleSound = session.sound::toggle,
-            onConfirm = session::confirm
+            actions = ScreenActions(session::toggle, session.sound::toggle, session::confirm, session::skip)
         )
     }
 
@@ -138,9 +136,7 @@ class PomodoroScreenTest {
             PomodoroScreen(
                 session.ui.copy(completedToday = count),
                 soundEnabled = false,
-                onToggle = {},
-                onToggleSound = {},
-                onConfirm = {}
+                actions = ScreenActions(onToggle = {}, onToggleSound = {}, onConfirm = {}, onSkip = {})
             )
         }
         val countNode = dailyCount()
@@ -177,5 +173,28 @@ class PomodoroScreenTest {
         compose.onNodeWithText(text(R.string.sound_on), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag(PomodoroTags.SOUND).performClick()
         compose.onNodeWithText(text(R.string.sound_off), useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun skipStartsTheNextPhaseAtOnceWithoutAlertOrAnimation() {
+        show()
+        compose.onNodeWithText(text(R.string.action_skip), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.SKIP).performClick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.action_pause), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
+        dailyCount().assertContentDescriptionEquals(plural(0))
+    }
+
+    @Test
+    fun theSkipButtonIsHiddenWhileAPhaseIsFinished() {
+        show()
+        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        now += 25.minutes
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.SKIP).assertDoesNotExist()
     }
 }

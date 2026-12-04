@@ -71,7 +71,7 @@ class DailyCountSetting(
  * not play it again. [ui] shows the pomodoros completed today, zero again from the local midnight, and the daily
  * count goes to [count] to be saved (REQ-TIMER-004). Confirming a finished pomodoro of work starts the break at
  * once and opens the transition animation for [TRANSITION_DURATION] of [clock] time, or until the next tap
- * (REQ-ALERT-003).
+ * (REQ-ALERT-003). Skipping a phase starts the next one with neither sound nor animation (REQ-TIMER-003).
  */
 class TimerSession(
     private val durations: PhaseDurations,
@@ -106,6 +106,15 @@ class TimerSession(
             timer.confirm()
             if (finishedWork) transitionEnd = clock.now() + TRANSITION_DURATION
         }
+        update()
+    }
+
+    /**
+     * The Skip phase button (REQ-TIMER-003): a running or paused phase ends at once, without flash, sound or
+     * transition animation, and the next phase starts with its full time.
+     */
+    fun skip() {
+        timer.skip()
         update()
     }
 

@@ -1,45 +1,95 @@
-# Pomodoro Screensaver
+<p align="center">
+  <img src="docs/images/icon.svg" alt="Icona di Pomodoro Screensaver" width="128" height="128">
+</p>
 
-Un timer Pomodoro che vive nel salvaschermo di Android. Metti il telefono in carica sulla scrivania: il salvaschermo mostra il tempo rimasto, con i pulsanti Avvia/Pausa, Salta fase e Suono on/off. A fine fase lo schermo lampeggia finché non lo tocchi, senza fare rumore in ufficio.
+<h1 align="center">Pomodoro Screensaver</h1>
 
-- Ciclo classico: 25 minuti di lavoro, 5 di pausa breve, 15 di pausa lunga ogni 4 pomodori.
-- Avviso silenzioso a lampeggio, suono di notifica solo se lo attivi.
-- Contatore dei pomodori completati oggi.
+<p align="center">
+  Un timer Pomodoro che vive nel salvaschermo di Android: metti il telefono in carica sulla scrivania e lavori a cicli di 25 minuti, con un avviso che lampeggia invece di suonare.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/toto-castaldi/android-pomodoro-screensaver" alt="Licenza Apache-2.0"></a>
+  <a href="https://github.com/toto-castaldi/android-pomodoro-screensaver/releases/latest"><img src="https://img.shields.io/github/v/release/toto-castaldi/android-pomodoro-screensaver?sort=semver" alt="Ultima release"></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/cycle.gif" alt="Fine di un pomodoro: lo schermo lampeggia, un tocco avvia la pausa breve" width="640">
+</p>
+
+## Cosa fa
+
+Il salvaschermo mostra la fase in corso, il tempo rimasto e i pulsanti Avvia/Pausa, Suono on/off e Salta fase. A fine fase lo schermo lampeggia finché non lo tocchi, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
+
+- Ciclo classico: 25 minuti di lavoro, 5 di pausa breve, 15 di pausa lunga dopo il quarto pomodoro.
+- Avviso silenzioso a lampeggio (al massimo tre lampi al secondo); suono di notifica solo se lo attivi, mai quando il telefono è silenziato.
+- Contatore dei pomodori completati oggi, che riparte a mezzanotte.
 - Sfondo nero e contenuti in lento movimento per proteggere lo schermo OLED.
+- A salvaschermo chiuso il timer è in pausa: nessun servizio in background, nessuna notifica.
 - Nessuna rete, nessuna telemetria. Interfaccia in inglese e italiano.
 
-## Stato
+| In corso | In pausa | Fine fase (lampeggio) |
+| --- | --- | --- |
+| ![Pomodoro di lavoro in corso](docs/images/running.png) | ![Pomodoro di lavoro in pausa](docs/images/paused.png) | ![Fine del pomodoro: lo schermo lampeggia in attesa di un tocco](docs/images/flashing.png) |
 
-In sviluppo verso la prima versione, v0.1.0: il progetto è definito (requisiti in [`docs/requirements/`](docs/requirements/), design in [`docs/design/`](docs/design/)), c'è lo scaffold dell'app con un salvaschermo segnaposto. Le modifiche per versione sono in [`CHANGELOG.md`](CHANGELOG.md).
+Screenshot e animazione sono catturati da un Pixel 11 Pro, il dispositivo di riferimento.
 
-Dispositivo di riferimento: Pixel 11 Pro. L'app è distribuita come APK firmato su [GitHub Releases](https://github.com/toto-castaldi/android-pomodoro-screensaver/releases), non negli store: la pre-release `next` contiene sempre l'APK dell'ultimo `main` e si installa con `adb install -r`.
+## Installazione
+
+L'app non è negli store: è distribuita come APK firmato su [GitHub Releases](https://github.com/toto-castaldi/android-pomodoro-screensaver/releases).
+
+- **[Ultima release](https://github.com/toto-castaldi/android-pomodoro-screensaver/releases/latest):** la versione stabile più recente.
+- **[Pre-release `next`](https://github.com/toto-castaldi/android-pomodoro-screensaver/releases/tag/next):** l'APK dell'ultimo `main`, aggiornato a ogni modifica; si installa sopra l'ultima release.
+
+Scarica il file `android-pomodoro-screensaver-<versione>.apk` e installalo in uno dei due modi:
+
+- sul telefono, aprendo l'APK scaricato e consentendo l'installazione da origini sconosciute quando Android lo chiede;
+- dal computer, con il debug USB attivo: `adb install -r android-pomodoro-screensaver-<versione>.apk` (`-r` aggiorna l'app conservando lo stato).
+
+Le novità di ogni versione sono in [`CHANGELOG.md`](CHANGELOG.md).
+
+### Impostare il salvaschermo
+
+L'app non ha una voce nel launcher: è un salvaschermo.
+
+1. Apri **Impostazioni › Display › Salvaschermo** e attiva **Usa il salvaschermo**.
+2. In **Scegli un salvaschermo** seleziona **Pomodoro**.
+3. In **Mostra quando** scegli **Durante la ricarica** (su alcuni Pixel il salvaschermo parte solo in carica wireless finché non si cambia questa opzione).
+4. Metti il telefono in carica e lascia scadere il timeout dello schermo, oppure avvia l'anteprima dalle stesse impostazioni.
+
+Tocca **Avvia** per far partire il primo pomodoro. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca **Avvia** per riprendere.
 
 ## Sviluppo
 
-Prerequisiti: JDK 21, Android SDK con `ANDROID_HOME` impostato, `adb` e un telefono con il debug USB per le prove sul dispositivo. Il backlog del progetto si consulta con Python 3.10+:
+Prerequisiti: JDK 21, Android SDK con `ANDROID_HOME` impostato (o `sdk.dir` in `local.properties`) e la piattaforma Android 37, `adb` e un telefono con il debug USB per le prove sul dispositivo. Gradle si usa solo tramite il wrapper, che lo scarica al primo avvio insieme alle dipendenze. Dettagli in [`docs/design/configuration.md`](docs/design/configuration.md).
 
-```bash
-python3 .agents/tools/backlog.py status
-```
-
-Build e verifiche, solo tramite il Gradle wrapper:
+Verifiche (quality gate):
 
 ```bash
 ./gradlew ktlintCheck detekt :app:lintDebug   # stile, analisi statica, testi e traduzioni
+./gradlew compileDebugKotlin                  # compilazione
 ./gradlew testDebugUnitTest                   # test unitari JVM
 ./gradlew assembleDebug                       # APK di debug in app/build/outputs/apk/debug/
+```
+
+Test strumentali sul telefono collegato e installazione dell'app di debug:
+
+```bash
+./gradlew connectedDebugAndroidTest
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-APK release firmato e ottimizzato, con la chiave del progetto configurata nella proprietà Gradle `pomodoro.signing` (vedi [`docs/design/configuration.md`](docs/design/configuration.md)):
+L'app di debug (`com.totocastaldi.android.pomodoro.debug`, "Pomodoro debug") si installa accanto all'app ufficiale e ha fasi abbreviate per le prove.
+
+APK release firmato e ottimizzato, con la chiave del progetto configurata nella proprietà Gradle `pomodoro.signing`:
 
 ```bash
 ./gradlew assembleRelease                     # app/build/outputs/apk/release/app-release.apk
 scripts/publish-prerelease.sh                 # pre-release "next" con l'APK dell'ultimo main
-scripts/publish-release.sh v0.1.0             # release di una versione chiusa, note da CHANGELOG.md
+scripts/publish-release.sh v0.1.0             # release di una versione, note da CHANGELOG.md
 ```
 
-L'app di debug (`com.totocastaldi.android.pomodoro.debug`, "Pomodoro debug") si installa accanto all'app ufficiale e ha fasi abbreviate per le prove. L'app non ha una voce nel launcher: il salvaschermo si sceglie in Impostazioni › Display › Salvaschermo.
+Requisiti e design sono in [`docs/requirements/`](docs/requirements/) e [`docs/design/`](docs/design/).
 
 ## Licenza
 

@@ -5,7 +5,8 @@
   "epic": "EPIC-001",
   "type": "Task",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "task/TEC-004-readme-presentazione",
   "dependencies": [
     "US-002",
     "US-003",
@@ -24,5 +25,11 @@
     "README.md contiene screenshot reali dal Pixel 11 Pro del salvaschermo in corso, in pausa e durante il lampeggio (immagini nel repository, ottimizzate per il web), e un'animazione GIF breve del ciclo.",
     "README.md spiega come installare l'APK da GitHub Releases (versione e pre-release next) e come impostare il salvaschermo sul telefono, e collega CHANGELOG.md.",
     "README.md riporta prerequisiti e comandi di sviluppo del quality gate, la licenza Apache-2.0 e nessuna regola di processo."
-  ]
+  ],
+  "outcome": "README.md riscritto come homepage: in apertura icona (docs/images/icon.svg, resa dal vector drawable della release), nome, frase e badge shields.io di licenza e ultima release; GIF del ciclo (docs/images/cycle.gif, 15 s, 640 px, 664 KB: fine pomodoro, lampeggio, tocco, animazione, pausa breve) e screenshot in corso/in pausa/lampeggio (running.png, paused.png, flashing.png, 1200 px, ~8 KB) catturati via adb screencap/screenrecord dal salvaschermo reale dell'app di debug sul Pixel 11 Pro in orizzontale (in corso/pausa con una build debug locale a durate standard non committata, lampeggio e GIF con le fasi brevi), poi impostazioni del Pixel ripristinate; installazione da GitHub Releases (latest e pre-release next, APK sul telefono o adb install -r), impostazione del salvaschermo, link a CHANGELOG.md, prerequisiti e comandi del quality gate, licenza Apache-2.0, nessuna regola di processo. Gate passato.",
+  "manual_checks": [
+    "Aprire README.md del branch task/TEC-004-readme-presentazione su GitHub e controllare che icona, badge, GIF e i tre screenshot si vedano e che la pagina sia una buona presentazione"
+  ],
+  "manual_check_result": "L'utente ha aperto il README del branch su GitHub: icona, badge, GIF e i tre screenshot orizzontali si vedono e la pagina è una buona presentazione.",
+  "closed_at": "2026-12-04"
 }

@@ -27,6 +27,7 @@
   "manual_checks": [
     "Sul Pixel 11 Pro in carica, aprire il salvaschermo (app di debug) e osservarlo per almeno 3 minuti: sfondo nero, contenuti in grigio chiaro, schermo attenuato; ogni minuto il blocco si sposta di pochi pixel in modo graduale (~2 s) e in direzione diversa; Avvia/Pausa e Suono restano utilizzabili; all'avviso di fine fase il lampeggio è a piena luminosità."
   ],
+  "manual_check_result": "Sul Pixel 11 Pro con la build di debug di US-006 l'utente ha osservato il salvaschermo per alcuni minuti: sfondo nero, contenuti grigio chiaro attenuati, schermo attenuato, spostamento graduale di pochi pixel ogni minuto in direzione diversa, Avvia/Pausa e Suono utilizzabili, piena luminosità al lampeggio di fine fase.",
   "changelog": "Added: protezione dal burn-in: contenuti attenuati, schermo meno luminoso e spostamento graduale di pochi pixel ogni minuto",
   "closed_at": "2026-12-04"
 }

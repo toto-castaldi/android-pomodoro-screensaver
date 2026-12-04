@@ -25,9 +25,9 @@
   ],
   "outcome": "La conferma di un pomodoro di lavoro avvia subito la pausa e mostra per 4 s (orologio iniettato) TransitionAnimation: anelli rosso pomodoro che crescono dal centro oltre gli angoli e testo «Pomodoro completato / Pausa avviata» che sale dal bordo inferiore al superiore, a dissolvenza continua, senza lampi né suono; un tocco la interrompe, la fine di una pausa non la mostra, la chiusura del Dream la chiude. Verificato con test JVM in TimerSessionTest (pausa diminuita della durata dell'animazione, durata <= 5 s, tocco, fine pausa, chiusura), con PomodoroScreenTest in connectedDebugAndroidTest sul Pixel 11 Pro (20 test, 0 falliti) e con il closing gate; aspetto e interruzione col tocco sul salvaschermo reale da verificare a mano.",
   "manual_checks": [
-    "Sul Pixel in carica con il salvaschermo «Pomodoro debug»: a fine pomodoro di lavoro (anche dopo averlo lasciato scorrere fino a 00:00) toccare lo schermo: si vede per circa 4 s l'animazione (anelli rossi che si allargano oltre i bordi, testo «Pomodoro completato» che sale), senza lampi né suono, poi la pausa breve con il tempo già sceso a circa 04:56; l'aspetto è gradito.",
-    "Ripetere e toccare durante l'animazione: si interrompe e compare subito la pausa in corso.",
-    "A fine pausa, toccare per confermare: parte il pomodoro di lavoro senza animazione."
+    "Sul Pixel in carica con il salvaschermo «Pomodoro debug» (fasi brevi: lavoro 60\", pausa breve 20\"): avviare il pomodoro, lasciarlo arrivare a 00:00 e toccare lo schermo: per circa 4 s si vede l'animazione (anelli rossi che si allargano oltre i bordi, «Pomodoro completato» che sale dal basso in alto), senza lampi né suono, poi la pausa breve con il tempo già sceso a circa 00:16; l'aspetto è gradito.",
+    "Ripetere con il pomodoro successivo e toccare durante l'animazione: si interrompe e compare subito la pausa in corso.",
+    "A fine pausa breve, toccare per confermare: parte il pomodoro di lavoro senza animazione."
   ],
   "changelog": "Added: breve animazione di transizione quando si conferma la fine di un pomodoro, interrompibile con un tocco",
   "closed_at": "2026-12-04"

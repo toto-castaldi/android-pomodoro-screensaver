@@ -24,6 +24,13 @@ Il salvaschermo è un solo `DreamService` interattivo del modulo `:app`, che osp
 - Avviso di fine fase: finché la fase è terminata, lo schermo intero alterna sfondo bianco pieno (testo nero) e nero normale (testo bianco), 500 ms ciascuno, cioè un lampo al secondo (`FLASH_HALF_PERIOD`). Lo stato `FINISHED` è salvato su disco, quindi alla riapertura il lampeggio riprende.
 - Animazione di transizione (`REQ-ALERT-003`): il tocco che conferma la fine di un pomodoro di lavoro avvia subito la pausa e apre nella `TimerSession` una transizione che dura `TRANSITION_DURATION` (4 s) dell'orologio iniettato; `TimerUi.transition` è vero finché l'orologio non la supera (controllato a ogni `tick`) o finché un nuovo tocco (`confirm`) non la chiude, mostrando subito la pausa. La conferma della fine di una pausa non apre transizioni; la chiusura del Dream la chiude e non è salvata su disco. Durante la transizione `TransitionAnimation` copre lo schermo nero: tre anelli rosso pomodoro crescono dal centro fino oltre gli angoli, sfalsati, con opacità che sale e scende in modo continuo (al massimo 0,6), mentre l'icona di spunta, «Pomodoro completato» e «Pausa avviata» salgono dal bordo inferiore a quello superiore con dissolvenza in entrata e in uscita: i pixel accesi si spostano su tutto lo schermo, senza lampi né suono e senza luminosità forzata.
 
+## Protezione dal burn-in
+
+- Fuori dall'avviso e dall'animazione di transizione (`REQ-DREAM-002`), il blocco dei contenuti sta su nero puro con opacità `DIMMED_CONTENT_ALPHA` (0,6: grigio chiaro, circa il 60% del bianco, pulsanti compresi) e si sposta con un `Modifier.offset` sul blocco intero, senza cambiare la disposizione interna.
+- `BurnInShift` sceglie ogni `BURN_IN_INTERVAL` (60 s) un offset casuale entro ±`MAX_BURN_IN_SHIFT_DP` (8 dp) su ciascun asse, distante almeno `MIN_BURN_IN_STEP_DP` (2 dp) dal precedente e in una direzione (uno di otto settori da 45°) diversa da quella dello spostamento precedente. Lo spostamento è animato in `BURN_IN_MOVE_DURATION` (2 s). Il generatore casuale è un parametro di `PomodoroScreen` (`burnInRandom`), così i test usano un seme fisso.
+- Il blocco resta interamente nello schermo a ogni offset: il contenitore che lo centra ha un margine `BURN_IN_MARGIN` pari allo spostamento massimo (8 dp) su ogni lato, quindi il blocco non è mai più largo o più alto dello schermo meno 16 dp, nemmeno quando la riga dei comandi con tre pulsanti lo allarga fino al limite in verticale. Il margine interno della colonna è 16 dp, così la distanza a riposo dai bordi resta 24 dp (`CONTENT_PADDING`); lo stesso margine vale per l'avviso di fine fase, che ha la stessa disposizione.
+- L'offset vive nella composizione del `PomodoroScreen`: a ogni apertura del salvaschermo riparte dal centro.
+
 ## Suono
 
 - La scelta Suono on/off è una `SoundSetting` della `TimerSession` (predefinita off, salvata con `pref_sound_enabled`, `data-model.md`).
@@ -37,5 +44,5 @@ Servizio con `android:permission="android.permission.BIND_DREAM_SERVICE"`, `andr
 
 ## Luminosità
 
-- Fuori dall'avviso la luminosità dipende da `isScreenBright`: `true` mantiene la luminosità del sistema, `false` attenua lo schermo.
+- Fuori dall'avviso `isScreenBright = false` (impostato in `onAttachedToWindow`) attenua lo schermo (`REQ-DREAM-002`); durante il lampeggio `isScreenBright = true`, insieme alla luminosità forzata.
 - Durante il lampeggio (stato `FINISHED`, osservato con `snapshotFlow` mentre il Dream è avviato) la finestra del Dream imposta `screenBrightness = BRIGHTNESS_OVERRIDE_FULL`, e alla fine `BRIGHTNESS_OVERRIDE_NONE`. Dopo aver assegnato `window.attributes` si chiama `window.windowManager.updateViewLayout(window.decorView, attributes)`, perché `DreamService` non inoltra da solo la modifica degli attributi della finestra.

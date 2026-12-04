@@ -1,5 +1,7 @@
 package com.totocastaldi.android.pomodoro.ui
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -36,6 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.totocastaldi.android.pomodoro.R
 import com.totocastaldi.android.pomodoro.TimerUi
@@ -43,6 +49,7 @@ import com.totocastaldi.android.pomodoro.roundUpToSeconds
 import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseType
 import java.util.Locale
+import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -55,10 +62,21 @@ import kotlinx.coroutines.delay
  * flashes the whole screen, shows the next phase and waits for a tap anywhere, which [ScreenActions.onConfirm]
  * passes on (REQ-ALERT-001). While [TimerUi.transition] is true the transition animation covers the running break,
  * and a tap anywhere calls [ScreenActions.onConfirm] (REQ-ALERT-003). Before the saved state is read, [ui] is null
- * and the screen is black.
+ * and the screen is black. Outside the alert and the animation, the content is dimmed and moves a few pixels every
+ * minute, by offsets that [burnInRandom] chooses (REQ-DREAM-002).
  */
 @Composable
-fun PomodoroScreen(ui: TimerUi?, soundEnabled: Boolean, actions: ScreenActions) {
+fun PomodoroScreen(ui: TimerUi?, soundEnabled: Boolean, actions: ScreenActions, burnInRandom: Random = Random.Default) {
+    val shift by produceState(Shift.CENTER) {
+        val burnIn = BurnInShift(burnInRandom)
+        while (true) {
+            delay(BURN_IN_INTERVAL)
+            value = burnIn.next()
+        }
+    }
+    val move = tween<Dp>(BURN_IN_MOVE_DURATION.inWholeMilliseconds.toInt())
+    val shiftX by animateDpAsState(shift.x.dp, move)
+    val shiftY by animateDpAsState(shift.y.dp, move)
     MaterialTheme(colorScheme = darkColorScheme(background = Color.Black, surface = Color.Black)) {
         Surface(modifier = Modifier.fillMaxSize().testTag(PomodoroTags.SCREEN)) {
             if (ui != null) {
@@ -67,8 +85,18 @@ fun PomodoroScreen(ui: TimerUi?, soundEnabled: Boolean, actions: ScreenActions) 
                 } else if (ui.status == TimerUi.Status.FINISHED) {
                     FlashingAlert(actions.onConfirm) { TimerContent(ui, soundEnabled, actions) }
                 } else {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        TimerContent(ui, soundEnabled, actions)
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(BURN_IN_MARGIN),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .offset { IntOffset(shiftX.roundToPx(), shiftY.roundToPx()) }
+                                .graphicsLayer { alpha = DIMMED_CONTENT_ALPHA }
+                                .testTag(PomodoroTags.CONTENT)
+                        ) {
+                            TimerContent(ui, soundEnabled, actions)
+                        }
                     }
                 }
             }
@@ -93,12 +121,22 @@ private fun FlashingAlert(onConfirm: () -> Unit, content: @Composable () -> Unit
             .fillMaxSize()
             .background(if (white) Color.White else Color.Black)
             .clickable(onClick = onConfirm)
-            .testTag(PomodoroTags.ALERT),
+            .testTag(PomodoroTags.ALERT)
+            .padding(BURN_IN_MARGIN),
         contentAlignment = Alignment.Center
     ) {
         CompositionLocalProvider(LocalContentColor provides if (white) Color.Black else Color.White) { content() }
     }
 }
+
+/**
+ * The space around the content block that its anti burn-in movement can take: the block is at most as large as the
+ * screen minus this margin on each side, so every offset keeps it entirely on the screen (REQ-DREAM-002).
+ */
+private val BURN_IN_MARGIN = MAX_BURN_IN_SHIFT_DP.dp
+
+/** The space between the edges of the screen and the content at rest, margin of the movement included. */
+private val CONTENT_PADDING = 24.dp
 
 /** Half the period of the flash: white then black, one flash a second, below three a second (REQ-ALERT-001). */
 val FLASH_HALF_PERIOD = 500.milliseconds
@@ -119,7 +157,7 @@ private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActi
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(24.dp)
+        modifier = Modifier.padding(CONTENT_PADDING - BURN_IN_MARGIN)
     ) {
         val phase = stringResource(phaseName(ui.phase.type))
         Text(

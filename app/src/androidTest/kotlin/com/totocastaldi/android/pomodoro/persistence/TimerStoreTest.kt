@@ -23,11 +23,15 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The timer state on disk (REQ-TIMER-002), in a test file of its own, not in the app's one. */
+/**
+ * The timer state and the choice of the sound on disk (REQ-TIMER-002, REQ-ALERT-002), in a test file of its own,
+ * not in the app's one.
+ */
 @RunWith(AndroidJUnit4::class)
 class TimerStoreTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -84,7 +88,8 @@ class TimerStoreTest {
         var now = 10.minutes
         val durations = PhaseDurations.STANDARD
         val first = OpenStore()
-        val session = TimerSession(durations, Clock { now }, PomodoroTimer.restore(null, durations), first.store::save)
+        val initial = PomodoroTimer.restore(null, durations)
+        val session = TimerSession(durations, Clock { now }, initial, save = first.store::save)
         session.toggle()
         now += 3.minutes
         session.tick()
@@ -96,5 +101,18 @@ class TimerStoreTest {
         val restored = PomodoroTimer.restore(runBlocking { second.store.load() }, durations)
         second.close()
         assertEquals(TimerState(Phase.FIRST, TimerStatus.Paused(22.minutes)), restored)
+    }
+
+    @Test
+    fun theSoundIsOffAtFirstAndItsChoiceIsReadAgainByANewStore() {
+        val first = OpenStore()
+        assertFalse(runBlocking { first.store.loadSoundEnabled() })
+        first.store.save(TimerState(Phase.FIRST, TimerStatus.Paused(1.minutes)))
+        first.store.saveSoundEnabled(true)
+        first.close()
+        val second = OpenStore()
+        assertEquals(true, runBlocking { second.store.loadSoundEnabled() })
+        assertEquals(TimerState(Phase.FIRST, TimerStatus.Paused(1.minutes)), runBlocking { second.store.load() })
+        second.close()
     }
 }

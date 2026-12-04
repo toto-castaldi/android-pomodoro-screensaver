@@ -8,6 +8,7 @@ import com.totocastaldi.android.pomodoro.timer.TimerStatus
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -41,5 +42,12 @@ class TimerStateCodecTest {
             this[TimerKeys.PHASE_TYPE] = "NAP"
         }
         assertNull(unknownType.readTimerState())
+    }
+
+    @Test
+    fun theSoundIsOffWithoutASavedChoiceAndReadAsWritten() {
+        assertFalse(mutablePreferencesOf().readSoundEnabled())
+        assertEquals(true, mutablePreferencesOf().apply { writeSoundEnabled(true) }.readSoundEnabled())
+        assertEquals(false, mutablePreferencesOf().apply { writeSoundEnabled(false) }.readSoundEnabled())
     }
 }

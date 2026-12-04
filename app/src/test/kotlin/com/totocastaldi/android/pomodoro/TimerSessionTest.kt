@@ -12,6 +12,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimerSessionTest {
@@ -19,11 +21,16 @@ class TimerSessionTest {
     private val saved = mutableListOf<TimerState>()
     private val durations = PhaseDurations.STANDARD
 
-    private fun session(initial: TimerState = PomodoroTimer.restore(saved.lastOrNull(), durations)) =
-        TimerSession(durations, Clock { now }, initial) {
-            // As TimerStore, a state equal to the last saved one is not written again.
-            if (it != saved.lastOrNull()) saved += it
-        }
+    private var plays = 0
+    private val savedSound = mutableListOf<Boolean>()
+
+    private fun session(
+        initial: TimerState = PomodoroTimer.restore(saved.lastOrNull(), durations),
+        soundEnabled: Boolean = false
+    ) = TimerSession(durations, Clock { now }, initial, SoundSetting(soundEnabled, { savedSound += it }, { plays++ })) {
+        // As TimerStore, a state equal to the last saved one is not written again.
+        if (it != saved.lastOrNull()) saved += it
+    }
 
     @Test
     fun theFirstOpeningShowsTheFirstPomodoroStoppedAt25Minutes() {
@@ -92,5 +99,49 @@ class TimerSessionTest {
         assertEquals(60.seconds, 59_001.milliseconds.roundUpToSeconds())
         assertEquals(59.seconds, 59.seconds.roundUpToSeconds())
         assertEquals(Duration.ZERO, Duration.ZERO.roundUpToSeconds())
+    }
+
+    @Test
+    fun theSoundIsOffAtFirstAndTheButtonSwitchesAndSavesIt() {
+        val s = session()
+        assertFalse(s.sound.enabled)
+        s.sound.toggle()
+        assertTrue(s.sound.enabled)
+        s.sound.toggle()
+        assertFalse(s.sound.enabled)
+        assertEquals(listOf(true, false), savedSound)
+    }
+
+    @Test
+    fun withTheSoundOnAFinishedPhasePlaysItOnce() {
+        val s = session(soundEnabled = true)
+        s.toggle()
+        now += 25.minutes
+        s.tick()
+        now += 1.seconds
+        s.tick()
+        assertEquals(1, plays)
+        s.confirm()
+        now += 5.minutes
+        s.tick()
+        assertEquals(2, plays)
+    }
+
+    @Test
+    fun withTheSoundOffAFinishedPhaseNeverPlaysIt() {
+        val s = session(soundEnabled = false)
+        s.toggle()
+        now += 25.minutes
+        s.tick()
+        assertEquals(0, plays)
+    }
+
+    @Test
+    fun reopeningOnAFinishedPhaseDoesNotPlayTheSoundAgain() {
+        val s = session(TimerState(Phase.FIRST, TimerStatus.Finished), soundEnabled = true)
+        s.tick()
+        s.onDreamStopped()
+        assertEquals(TimerUi.Status.FINISHED, s.ui.status)
+        assertEquals(0, plays)
     }
 }

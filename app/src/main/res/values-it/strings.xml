@@ -12,4 +12,7 @@
 
     <string name="action_start">Avvia</string>
     <string name="action_pause">Pausa</string>
+
+    <string name="sound_on">Suono on</string>
+    <string name="sound_off">Suono off</string>
 </resources>

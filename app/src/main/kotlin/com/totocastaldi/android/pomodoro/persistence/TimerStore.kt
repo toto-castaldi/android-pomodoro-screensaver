@@ -19,9 +19,9 @@ import kotlinx.coroutines.sync.withLock
 private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "pomodoro")
 
 /**
- * Reads and writes the timer state on disk. Writes run in a scope of their own, not in the screensaver's one, so
- * the last state is written even when the screensaver closes and is destroyed right after; they run one at a
- * time in the order of [save], so the last one wins.
+ * Reads and writes the timer state and the choice of the end-of-phase sound on disk. Writes run in a scope of
+ * their own, not in the screensaver's one, so the last state is written even when the screensaver closes and is
+ * destroyed right after; they run one at a time in the order of the calls, so the last one wins.
  */
 class TimerStore(
     private val dataStore: DataStore<Preferences>,
@@ -39,6 +39,16 @@ class TimerStore(
         lastSaved = state
         writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
             writeLock.withLock { dataStore.edit { it.writeTimerState(state) } }
+        }
+    }
+
+    /** The saved choice of the end-of-phase sound, off without one. */
+    suspend fun loadSoundEnabled(): Boolean = dataStore.data.first().readSoundEnabled()
+
+    /** Saves the choice of the end-of-phase sound; call it from the main thread. */
+    fun saveSoundEnabled(enabled: Boolean) {
+        writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            writeLock.withLock { dataStore.edit { it.writeSoundEnabled(enabled) } }
         }
     }
 

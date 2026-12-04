@@ -16,6 +16,7 @@ Lo stato salvato su disco comprende `TimerState`, `DailyCount` e `Preferences`; 
 
 - **DataStore Preferences** (`androidx.datastore:datastore-preferences`, Apache-2.0, nessuna rete), un solo file `pomodoro` nello storage privato dell'app (`files/datastore/pomodoro.preferences_pb`), aperto una volta per processo (`TimerStore.of`).
 - **Chiavi del timer:** `timer_phase_type` (nome di `PhaseType`), `timer_cycle_position` (intero), `timer_status` (`PAUSED` o `FINISHED`), `timer_remaining_ms` (tempo rimasto in millisecondi, 0 per `FINISHED`).
+- **Chiavi delle preferenze:** `pref_sound_enabled` (booleano; assente vale `false`), letta all'apertura del Dream (`TimerStore.loadSoundEnabled`) e scritta a ogni tocco del pulsante Suono on/off (`TimerStore.saveSoundEnabled`), con le stesse regole di scrittura del timer.
 - Su disco non c'è mai `RUNNING`: una fase in corso si salva come `PAUSED` con il tempo mostrato a schermo (secondi arrotondati per eccesso), così alla riapertura, anche dopo la morte del processo, è in pausa con il tempo rimasto.
 - Senza stato, o con uno stato non valido (tipo sconosciuto, posizione fuori dal ciclo), il timer parte da quello iniziale; un tempo rimasto oltre la durata della fase (durate diverse tra build) si riduce alla durata, un tempo zero è una fase `FINISHED`.
 - Scritture: `TimerStore.save` salta uno stato uguale all'ultimo salvato e scrive in uno scope proprio del processo, una scrittura alla volta nell'ordine delle chiamate, così l'ultima vince anche se il Dream è distrutto subito dopo la chiusura.

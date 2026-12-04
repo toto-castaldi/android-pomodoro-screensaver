@@ -1,8 +1,14 @@
 package com.totocastaldi.android.pomodoro.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -124,6 +130,44 @@ class PomodoroScreenTest {
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.phase_work), useUnmergedTree = true).assertIsDisplayed()
     }
+
+    @Test
+    fun theDailyCountShowsOneIconPerPomodoroAndANumberWhenTheyAreMany() {
+        var count by mutableIntStateOf(0)
+        compose.setContent {
+            PomodoroScreen(
+                session.ui.copy(completedToday = count),
+                soundEnabled = false,
+                onToggle = {},
+                onToggleSound = {},
+                onConfirm = {}
+            )
+        }
+        val countNode = dailyCount()
+        countNode.assertContentDescriptionEquals(plural(0))
+        count = 2
+        countNode.assertContentDescriptionEquals(plural(2))
+        compose.onAllNodesWithTag(PomodoroTags.DAILY_COUNT_ICON, useUnmergedTree = true).assertCountEquals(2)
+        count = MAX_DAILY_COUNT_ICONS + 4
+        countNode.assertContentDescriptionEquals(plural(MAX_DAILY_COUNT_ICONS + 4))
+        compose.onAllNodesWithTag(PomodoroTags.DAILY_COUNT_ICON, useUnmergedTree = true).assertCountEquals(1)
+        compose.onNodeWithText(text(R.string.daily_count_number, MAX_DAILY_COUNT_ICONS + 4), useUnmergedTree = true)
+            .assertExists()
+    }
+
+    @Test
+    fun aCompletedPomodoroAddsOneToTheDailyCount() {
+        show()
+        dailyCount().assertContentDescriptionEquals(plural(0))
+        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        now += 25.minutes
+        session.tick()
+        dailyCount().assertContentDescriptionEquals(plural(1))
+    }
+
+    private fun dailyCount() = compose.onNodeWithTag(PomodoroTags.DAILY_COUNT, useUnmergedTree = true)
+
+    private fun plural(count: Int) = resources.getQuantityString(R.plurals.daily_count_description, count, count)
 
     @Test
     fun theSoundButtonIsOffAtFirstAndShowsItsState() {

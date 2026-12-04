@@ -25,6 +25,8 @@ import com.totocastaldi.android.pomodoro.persistence.TimerStore
 import com.totocastaldi.android.pomodoro.timer.Clock
 import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import com.totocastaldi.android.pomodoro.ui.PomodoroScreen
+import java.time.Instant
+import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -35,8 +37,9 @@ import kotlinx.coroutines.launch
  * The interactive screensaver hosting the Compose interface (docs/design/dream-service.md). DreamService provides
  * no lifecycle, saved state or ViewModel store, which ComposeView requires: the service owns them. The timer state
  * is read from disk when the service is created and saved at every change and when the screensaver closes
- * (REQ-TIMER-002), with the choice of the end-of-phase sound (REQ-ALERT-002). While a finished phase flashes, the
- * window is at full brightness (REQ-ALERT-001); the transition animation after a pomodoro is not (REQ-ALERT-003).
+ * (REQ-TIMER-002), with the daily count (REQ-TIMER-004) and the choice of the end-of-phase sound (REQ-ALERT-002).
+ * While a finished phase flashes, the window is at full brightness (REQ-ALERT-001); the transition animation after a
+ * pomodoro is not (REQ-ALERT-003).
  */
 class PomodoroDream :
     DreamService(),
@@ -67,7 +70,8 @@ class PomodoroDream :
             val restored = PomodoroTimer.restore(store.load(), durations)
             val notificationSound = NotificationSound(this@PomodoroDream)
             val sound = SoundSetting(store.loadSoundEnabled(), store::saveSoundEnabled, notificationSound::play)
-            session = TimerSession(durations, clock, restored, sound, store::save)
+            val count = DailyCountSetting(SystemCalendar, store.loadDailyCount(), store::saveDailyCount)
+            session = TimerSession(durations, clock, restored, sound, count, store::save)
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 coroutineScope {
                     launch {
@@ -139,6 +143,18 @@ class PomodoroDream :
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         viewModelStore.clear()
         super.onDestroy()
+    }
+
+    /**
+     * The wall clock in the phone's current time zone, read at every call, so a change of time zone moves the
+     * local midnight of the daily count.
+     */
+    private object SystemCalendar : java.time.Clock() {
+        override fun getZone(): ZoneId = ZoneId.systemDefault()
+
+        override fun withZone(zone: ZoneId): java.time.Clock = system(zone)
+
+        override fun instant(): Instant = Instant.now()
     }
 
     private companion object {

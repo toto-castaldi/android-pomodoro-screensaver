@@ -11,6 +11,13 @@
     <string name="next_phase">Next: %1$s</string>
     <!-- Position of the pomodoro in the cycle, e.g. "Pomodoro 2 of 4". -->
     <string name="cycle_position">Pomodoro %1$d of %2$d</string>
+    <!-- Daily count: shown after the row of pomodoro icons when they are too many to draw one each, e.g. "× 12". -->
+    <string name="daily_count_number">× %1$d</string>
+    <!-- Accessibility description of the daily count. -->
+    <plurals name="daily_count_description">
+        <item quantity="one">%1$d pomodoro completed today</item>
+        <item quantity="other">%1$d pomodoros completed today</item>
+    </plurals>
     <string name="paused">Paused</string>
     <string name="tap_to_start">Tap to start</string>
 

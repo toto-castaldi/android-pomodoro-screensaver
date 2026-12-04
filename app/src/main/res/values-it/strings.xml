@@ -22,6 +22,8 @@
     <string name="sound_on">Suono on</string>
     <string name="sound_off">Suono off</string>
 
+    <string name="action_skip">Salta fase</string>
+
     <!-- Transition animation after a confirmed pomodoro of work. -->
     <string name="pomodoro_completed">Pomodoro completato</string>
     <string name="break_started">Pausa avviata</string>

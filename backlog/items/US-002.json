@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P1",
-  "status": "Done",
+  "status": "In Progress",
   "branch": "us/US-002-avviso-fine-fase-lampeggio-suono",
   "dependencies": [
     "US-001"
@@ -26,14 +26,5 @@
     "Il pulsante Suono on/off mostra lo stato, è disattivato alla prima apertura e la scelta resta dopo la riapertura del salvaschermo e la chiusura del processo (REQ-ALERT-002).",
     "Con il suono attivo, a fine fase suona una volta il suono di notifica predefinito; con il telefono in modalità silenziosa o Non disturbare non suona; con il suono disattivato non suona mai.",
     "Il comportamento è verificato sul Pixel 11 Pro in carica, in una stanza illuminata, con fasi abbreviate solo nella build di debug."
-  ],
-  "outcome": "Avviso di fine fase: lampeggio a schermo intero bianco/nero a 1 Hz con luminosità piena (BRIGHTNESS_OVERRIDE_FULL) finché un tocco avvia la fase successiva, ripreso alla riapertura perché FINISHED è salvato; pulsante Suono on/off (icona + etichetta di stato) nella riga di Avvia/Pausa, off di default e salvato in DataStore (pref_sound_enabled); a fine fase, se attivo, suona una volta il suono di notifica predefinito con USAGE_NOTIFICATION solo con suoneria normale e Non disturbare spento (notificationSoundAllowed). Verificato con test JVM (TimerSessionTest: suono una volta/mai se off/non ripetuto alla riapertura; NotificationSoundTest; TimerStateCodecTest) e con connectedDebugAndroidTest sul Pixel 11 Pro (8/8: PomodoroScreenTest con lampeggio e pulsante Suono, TimerStoreTest con scelta del suono letta da un nuovo store); gate verde. Lampeggio, luminosità e suono reali da verificare a mano sul Pixel.",
-  "manual_checks": [
-    "Pixel in carica, app di debug (fasi abbreviate) come salvaschermo, stanza illuminata: avvia un pomodoro e attendi 60\": lo schermo intero alterna bianco pieno e nero circa una volta al secondo a luminosità piena, mostra 'Prossima: Pausa breve'; un tocco ovunque ferma il lampeggio e la pausa parte subito",
-    "Durante il lampeggio chiudi il salvaschermo (es. tasto di accensione) e riaprilo: il lampeggio riprende",
-    "Il pulsante Suono mostra 'Sound off'/'Suono off' alla prima apertura; attivalo, chiudi il salvaschermo, forza l'arresto dell'app di debug e riapri: resta attivo",
-    "Con Suono on e suoneria normale, a fine fase si sente una volta il suono di notifica predefinito; con suoneria silenziosa o vibrazione, con Non disturbare attivo, o con Suono off, nessun suono"
-  ],
-  "changelog": "Added: a fine fase lo schermo lampeggia finché lo tocchi, con suono di notifica opzionale (pulsante Suono on/off)",
-  "closed_at": "2026-12-04"
+  ]
 }

@@ -1,0 +1,30 @@
+{
+  "id": "US-009",
+  "title": "Impostazioni dell'app da «Personalizza» nelle impostazioni del salvaschermo",
+  "version": "v0.1.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-DREAM-004",
+    "REQ-ALERT-002",
+    "REQ-NFR-001",
+    "REQ-NFR-003"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/data-model",
+    "design/modules"
+  ],
+  "description": "Come utente, voglio impostare le opzioni del salvaschermo Pomodoro da «Personalizza» nelle impostazioni del salvaschermo di Android, come per «Orologio», senza dover aprire il salvaschermo.",
+  "acceptance_criteria": [
+    "Con il salvaschermo dell'app selezionato in Impostazioni › Display › Salvaschermo, la scheda mostra il pulsante «Personalizza» e il tocco apre una schermata dell'app con le opzioni, che non mostra né avvia il timer (REQ-DREAM-004); verificato sul Pixel 11 Pro.",
+    "La schermata mostra l'opzione Suono on/off con lo stato attuale; cambiarla aggiorna la stessa preferenza del pulsante del salvaschermo, e la successiva apertura del salvaschermo mostra e usa la nuova scelta; vale anche il contrario (REQ-ALERT-002).",
+    "Il pulsante Suono on/off resta sul salvaschermo con lo stesso comportamento di prima.",
+    "I testi della schermata sono risorse localizzate in inglese e italiano, senza nuovi permessi né connessioni di rete (REQ-NFR-001, REQ-NFR-003).",
+    "Test strumentali sul dispositivo verificano che la schermata legge e scrive la preferenza condivisa con il salvaschermo."
+  ]
+}

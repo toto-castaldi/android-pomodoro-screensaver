@@ -21,7 +21,7 @@ Successo per v0.1.0: l'utente imposta il salvaschermo sul Pixel, completa una gi
 
 ## Actors
 
-- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono.
+- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza».
 - **Sistema Android:** avvia il salvaschermo quando il telefono è in carica e inattivo, e lo chiude quando l'utente sblocca il telefono, scollega il caricatore, preme Indietro o Home o arriva una chiamata.
 
 ## Scope
@@ -32,6 +32,7 @@ Successo per v0.1.0: l'utente imposta il salvaschermo sul Pixel, completa una gi
 - Disposizione adatta all'orientamento verticale e orizzontale (`REQ-DREAM-003`).
 - Ciclo Pomodoro fisso: lavoro 25', pausa breve 5', pausa lunga 15' dopo il quarto pomodoro (`REQ-TIMER-001`).
 - Pulsanti visibili Avvia/Pausa, Salta fase e Suono on/off (`REQ-DREAM-001`, `REQ-TIMER-003`, `REQ-ALERT-002`).
+- Schermata delle impostazioni dell'app aperta da «Personalizza» nelle impostazioni del salvaschermo di Android, con l'opzione Suono on/off (`REQ-DREAM-004`).
 - Pausa automatica alla chiusura del salvaschermo e stato persistente su disco (`REQ-TIMER-002`).
 - Avviso di fine fase con lampeggio dello schermo fino al tocco, suono di notifica opzionale e disattivato all'inizio (`REQ-ALERT-001`, `REQ-ALERT-002`).
 - Breve animazione di transizione alla conferma della fine di un pomodoro (`REQ-ALERT-003`).
@@ -44,7 +45,7 @@ Successo per v0.1.0: l'utente imposta il salvaschermo sul Pixel, completa una gi
 
 Do not introduce these without first updating the requirements and the backlog:
 
-- Durate delle fasi e numero di pomodori per ciclo configurabili; schermata di impostazioni.
+- Durate delle fasi e numero di pomodori per ciclo configurabili; opzioni diverse dal Suono on/off nella schermata delle impostazioni.
 - Avvio o uso del timer fuori dal salvaschermo (app, notifica, tile, widget, servizio in background): a salvaschermo chiuso il timer è in pausa.
 - Vibrazione a fine fase; suoni diversi dal suono di notifica predefinito.
 - Statistiche e storico dei pomodori oltre il contatore del giorno.

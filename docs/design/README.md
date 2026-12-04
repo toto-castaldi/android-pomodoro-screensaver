@@ -29,3 +29,4 @@ Decisions still to be closed and the backlog items that will close them:
 - Comportamento quando il sistema sostituisce il salvaschermo con l'orologio per ambienti bui (`LowLightClockDreamService`) — `SPIKE-002`.
 - Ampiezza, periodo e forma dello spostamento anti burn-in, livello di attenuazione — `US-006`.
 - Firma della release, conservazione della chiave e script di pubblicazione — `TEC-003`.
+- Schermata «Personalizza» (`android:settingsActivity` del Dream, Activity Compose o schermata di preferenze) e aggiornamento della scelta Suono on/off con il salvaschermo aperto — `US-009`.

@@ -23,5 +23,6 @@
   "manual_checks": [
     "Al buio reale: con Pomodoro debug come salvaschermo, telefono in carica e la Modalita' Luce scarsa attiva, spegnere la luce della stanza e lasciare partire il salvaschermo (timeout 60 s) per alcuni minuti, poi riaccendere: il Pomodoro viene sostituito dall'orologio notturno; dire se e dopo quanto compare il doze (schermo spento/always-on) e a che ora, cosi' il worker legge i log gia' in cattura."
   ],
+  "manual_check_result": "Verifica al buio reale passata (utente): alle 22:51 il salvaschermo Pomodoro debug è stato sostituito dall'orologio notturno dopo ~0,6 s (log DreamController 'playlist changed'); fino alle 23:05 orologio a schermo scuro ma acceso, nessun doze; alle 23:06 riaccesa la luce è tornato il Pomodoro in pausa. DozeService compare solo con lo spegnimento dello schermo (tasto di accensione, log 22:50:16); report aggiornato.",
   "closed_at": "2026-12-04"
 }

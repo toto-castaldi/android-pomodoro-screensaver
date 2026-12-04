@@ -49,7 +49,27 @@ Con il Dream di debug avviato dal timeout dello schermo (`reason='power manager 
 
 Il Pomodoro che torna è una nuova istanza: la fase che scorreva è «In pausa» (`onDreamingStopped` l'ha messa in pausa e salvata, come da design). La sostituzione avviene allo stesso modo con la fase in corso, in pausa e a fase terminata (lampeggio a piena luminosità).
 
-**Il passaggio a `DozeService`.** Non riprodotto con la poca luce forzata: con `low-light enable` e timeout dello schermo di 60 s, per 5 minuti `dumpsys dreams` ha mostrato sempre `LowLightClockDreamService` e `dumpsys power` `mWakefulness=Dreaming`, senza nessuna riga di `DozeService`. `DozeService` è il componente di doze del sistema (`getDozeComponent()` in `dumpsys dreams`), che parte quando il telefono passa allo stato `Dozing`; nel codice di SystemUI la condizione di poca luce richiede «non in doze», quindi il doze è un passo successivo della gestione di energia, non della modalità Luce scarsa. L'unico modo osservato di arrivarci è il comportamento `NO_DREAM` (`low_light_display_behavior=3`), in cui il sistema chiude il Dream e va in `Dozing` per timeout. Il passaggio osservato al buio reale è oggetto della verifica manuale dell'item (sotto, *Limits*).
+**Al buio reale.** Verifica manuale dell'utente con la luce della stanza spenta (Modalità Luce scarsa attiva, timeout 60 s), log catturati sul PC:
+
+```text
+22:51:18.090 DreamController: Starting dream: name=ComponentInfo{com.totocastaldi.android.pomodoro.debug/com.totocastaldi.android.pomodoro.PomodoroDream}, ... reason='power manager request'
+22:51:18.657 DreamPlaylistUpdater: ... DreamPlaylist{mDreams=[DreamItem[UI di sistema,{com.android.systemui/com.android.systemui.lowlightclock.LowLightClockDreamService}]], ...}
+22:51:18.658 DreamController: Starting dream: name=ComponentInfo{com.android.systemui/com.android.systemui.lowlightclock.LowLightClockDreamService}, ... reason='playlist changed'
+22:51:18.678 DreamController: Stopping dream: name=ComponentInfo{com.totocastaldi.android.pomodoro.debug/...PomodoroDream}, ... reason='stop previous dream'
+23:06:34.610 DreamController: Starting dream: name=ComponentInfo{com.totocastaldi.android.pomodoro.debug/...PomodoroDream}, ... reason='playlist changed'
+```
+
+Al buio il Pomodoro resta visibile circa 0,6 s, poi compare l'orologio notturno, con lo schermo scuro ma acceso; per 15 minuti non c'è stato alcun passaggio a doze. Riaccesa la luce, il Pomodoro è tornato in pausa.
+
+**Il passaggio a `DozeService`.** Non dipende dalla modalità Luce scarsa: è lo spegnimento dello schermo. `DozeService` è il componente di doze del sistema (`getDozeComponent()` in `dumpsys dreams`) e parte quando il telefono va a dormire, per esempio con il tasto di accensione:
+
+```text
+22:50:16.196 PowerManagerService: Going to sleep due to power_button (...)
+22:50:16.910 DreamController: Starting dream: name=ComponentInfo{com.android.systemui/com.android.systemui.doze.DozeService}, ... canDoze=true, ... reason='power manager request'
+22:50:16.953 DreamController: Stopping dream: name=ComponentInfo{com.totocastaldi.android.pomodoro.debug/...PomodoroDream}, ... reason='stop previous dream'
+```
+
+Né con la poca luce forzata (5 minuti) né al buio reale (15 minuti) l'orologio notturno è passato da solo a `DozeService`. L'altro modo osservato di arrivare a `Dozing` è il comportamento `NO_DREAM` (`low_light_display_behavior=3`), in cui il sistema chiude il Dream e lascia spegnere lo schermo per timeout. Il passaggio a `DozeService` dell'osservazione iniziale è quindi con ogni probabilità uno spegnimento dello schermo (tasto o timeout) dopo la sostituzione.
 
 ### 2. Disattivazione da parte dell'utente
 
@@ -77,7 +97,7 @@ No, con API pubbliche e senza permessi aggiuntivi l'app non può impedire né ri
 
 ## Limits, costs and risks
 
-- La poca luce reale non è stata prodotta da remoto: le prove usano `cmd statusbar low-light enable`, che salta solo il sensore e passa per la stessa azione (`LowLightClockDreamAction`) e per lo stesso log del caso osservato (`'playlist changed'`). La soglia in lux del modo `DARK` non è stata misurata.
+- Le prove automatiche usano `cmd statusbar low-light enable`, che salta solo il sensore; la prova al buio reale dell'utente ha dato gli stessi log. La soglia in lux del modo `DARK` non è stata misurata.
 - Il comportamento è di SystemUI Google su Android 17 (build `CD1A.261005.003`): può cambiare con gli aggiornamenti del Pixel, comprese le chiavi nascoste `low_light_display_behavior*`.
 - A ogni sostituzione la fase in corso va in pausa: con l'orologio notturno attivo, in una stanza buia il Pomodoro non è utilizzabile.
 

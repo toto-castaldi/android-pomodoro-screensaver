@@ -5,7 +5,6 @@ object PomodoroTags {
     const val REMAINING = "remaining"
     const val PHASE = "phase"
     const val CYCLE = "cycle"
-    const val STATE = "state"
     const val SCREEN = "screen"
     const val CONTENT = "content"
     const val SOUND = "sound"
@@ -16,5 +15,4 @@ object PomodoroTags {
     const val TRANSITION = "transition"
     const val WATER = "water"
     const val DAILY_COUNT = "daily_count"
-    const val DAILY_COUNT_ICON = "daily_count_icon"
 }

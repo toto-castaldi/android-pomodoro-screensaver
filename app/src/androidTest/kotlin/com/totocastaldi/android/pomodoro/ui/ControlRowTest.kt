@@ -43,7 +43,7 @@ import org.junit.runner.RunWith
 
 /**
  * The controls in both orientations and languages (REQ-DREAM-001, REQ-ALERT-002): icons without text, background or
- * border, with a description; the sound on the left, Start/Pause and Skip phase on the right; only the sound colored.
+ * border, with a description; the sound on the left, Skip phase on the right; only the sound colored.
  */
 @RunWith(AndroidJUnit4::class)
 class ControlRowTest {

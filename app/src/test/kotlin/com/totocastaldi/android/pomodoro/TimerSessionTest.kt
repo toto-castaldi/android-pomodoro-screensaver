@@ -67,6 +67,28 @@ class TimerSessionTest {
     }
 
     @Test
+    fun aPomodoroOfTheCycleIsPassedWhenItsTimeIsOverOrItIsSkipped() {
+        val session = session()
+        session.toggle()
+        assertEquals(0, session.ui.phase.passedPomodoros)
+        now += 25.minutes
+        session.tick()
+        assertEquals(TimerUi.Status.FINISHED, session.ui.status)
+        assertEquals(1, session.ui.phase.passedPomodoros)
+        // Break and transition, second pomodoro, skipped.
+        session.confirm()
+        session.skip()
+        assertEquals(1, session.ui.phase.passedPomodoros)
+        session.skip()
+        assertEquals(2, session.ui.phase.passedPomodoros)
+        repeat(4) { session.skip() }
+        assertEquals(PhaseType.LONG_BREAK, session.ui.phase.type)
+        assertEquals(4, session.ui.phase.passedPomodoros)
+        session.skip()
+        assertEquals(0, session.ui.phase.passedPomodoros)
+    }
+
+    @Test
     fun toggleStartsPausesAndResumes() {
         val s = session()
         s.toggle()

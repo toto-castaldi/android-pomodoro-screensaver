@@ -28,16 +28,13 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
-import com.totocastaldi.android.pomodoro.R
 import com.totocastaldi.android.pomodoro.TimerUi
-import com.totocastaldi.android.pomodoro.timer.Phase
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -80,26 +77,13 @@ private fun Modifier.phaseInfoPadding(controls: Boolean): Modifier {
     return padding(start = end + startMinusEnd, end = end)
 }
 
-/** The phase type and its state, the position in the cycle and the daily count, smaller if the space is not enough. */
+/** The icon of the phase, the pomodoros of the cycle and the daily count, smaller if the space is not enough. */
 @Composable
 private fun PhaseInfo(ui: TimerUi) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.shrinkToFitWidth()) {
-        Text(
-            phaseLine(ui),
-            style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
-            modifier = Modifier.testTag(PomodoroTags.PHASE)
-        )
+        PhaseIcon(ui)
         Spacer(Modifier.width(ROW_SPACING))
-        Text(
-            stringResource(R.string.cycle_position, ui.phase.cyclePosition, Phase.POMODOROS_PER_CYCLE),
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            modifier = Modifier.testTag(PomodoroTags.CYCLE)
-        )
-        // An empty count takes no space, so the rest stays at the center.
-        if (ui.completedToday > 0) Spacer(Modifier.width(ROW_SPACING))
-        DailyCountRow(ui.completedToday)
+        PomodoroCount(ui)
     }
 }
 
@@ -159,23 +143,6 @@ private fun LargeTime(time: String, modifier: Modifier, digitsModifier: Modifier
                         text.place(0, baseline - text[FirstBaseline])
                     }
                 }
-        )
-    }
-}
-
-/** The phase type and, unless it is running, its state: paused, or finished and waiting for the tap. */
-@Composable
-private fun phaseLine(ui: TimerUi): String {
-    val phase = stringResource(phaseName(ui.phase.type))
-    return when (ui.status) {
-        TimerUi.Status.RUNNING -> phase
-
-        TimerUi.Status.PAUSED -> stringResource(R.string.phase_and_state, phase, stringResource(R.string.paused))
-
-        TimerUi.Status.FINISHED -> stringResource(
-            R.string.phase_and_state,
-            stringResource(R.string.next_phase, phase),
-            stringResource(R.string.tap_to_start)
         )
     }
 }

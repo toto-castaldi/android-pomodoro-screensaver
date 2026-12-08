@@ -13,9 +13,10 @@
         <item quantity="many">%1$d pomodori completati oggi</item>
         <item quantity="other">%1$d pomodori completati oggi</item>
     </plurals>
-    <string name="phase_and_state">%1$s · %2$s</string>
-    <string name="paused">In pausa</string>
-    <string name="tap_to_start">Tocca per iniziare</string>
+    <string name="phase_and_state">%1$s, %2$s</string>
+    <string name="running">in corso</string>
+    <string name="paused">in pausa</string>
+    <string name="tap_to_start">tocca per iniziare</string>
 
     <string name="action_start">Avvia</string>
     <string name="action_pause">Pausa</string>

@@ -13,12 +13,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -78,13 +76,21 @@ class PomodoroScreenTest {
         compose.onNodeWithTag(PomodoroTags.REMAINING).assertIsDisplayed().assertHasClickLabel(text(action))
     }
 
+    private fun assertPhase(phase: Int, state: Int) = assertPhase(text(phase), state)
+
+    /** The icon of the phase is described by the phase and its state. */
+    private fun assertPhase(phase: String, state: Int) {
+        compose.onNodeWithTag(PomodoroTags.PHASE, useUnmergedTree = true).assertIsDisplayed()
+            .assertContentDescriptionEquals(text(R.string.phase_and_state, phase, text(state)))
+    }
+
     @Test
     fun theFirstOpeningShowsTheFirstPomodoroStoppedAt25Minutes() {
         show()
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("25:00")
-        compose.onNodeWithText(text(R.string.phase_work), useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.cycle_position, 1, 4), useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.paused), useUnmergedTree = true).assertIsDisplayed()
+        assertPhase(R.string.phase_work, R.string.paused)
+        compose.onNodeWithTag(PomodoroTags.CYCLE)
+            .assertIsDisplayed().assertContentDescriptionEquals(text(R.string.cycle_position, 1, 4))
         assertTimeAction(R.string.action_start)
     }
 
@@ -98,7 +104,7 @@ class PomodoroScreenTest {
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("23:30")
         tapTime()
         assertTimeAction(R.string.action_start)
-        compose.onNodeWithText(text(R.string.paused), useUnmergedTree = true).assertIsDisplayed()
+        assertPhase(R.string.phase_work, R.string.paused)
         now += 5.minutes
         tapTime()
         now += 30.seconds
@@ -114,8 +120,7 @@ class PomodoroScreenTest {
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
         val next = text(R.string.next_phase, text(R.string.phase_short_break))
-        compose.onNodeWithText(next, useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.tap_to_start), useUnmergedTree = true).assertIsDisplayed()
+        assertPhase(next, R.string.tap_to_start)
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).performClick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
@@ -124,7 +129,7 @@ class PomodoroScreenTest {
         now += TimerSession.TRANSITION_DURATION
         session.tick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
+        assertPhase(R.string.phase_short_break, R.string.running)
         assertTimeAction(R.string.action_pause)
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("04:56")
     }
@@ -138,7 +143,7 @@ class PomodoroScreenTest {
         compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).performClick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
+        assertPhase(R.string.phase_short_break, R.string.running)
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
     }
 
@@ -192,11 +197,11 @@ class PomodoroScreenTest {
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.phase_work), useUnmergedTree = true).assertIsDisplayed()
+        assertPhase(R.string.phase_work, R.string.running)
     }
 
     @Test
-    fun theDailyCountShowsOneIconPerPomodoroAndANumberWhenTheyAreMany() {
+    fun theDailyCountIsANumberAbsentAtZero() {
         var count by mutableIntStateOf(0)
         showScreen {
             PomodoroScreen(
@@ -205,22 +210,17 @@ class PomodoroScreenTest {
                 actions = ScreenActions(onToggle = {}, onToggleSound = {}, onConfirm = {}, onSkip = {})
             )
         }
-        val countNode = dailyCount()
-        countNode.assertContentDescriptionEquals(plural(0))
-        count = 2
-        countNode.assertContentDescriptionEquals(plural(2))
-        compose.onAllNodesWithTag(PomodoroTags.DAILY_COUNT_ICON, useUnmergedTree = true).assertCountEquals(2)
-        count = MAX_DAILY_COUNT_ICONS + 4
-        countNode.assertContentDescriptionEquals(plural(MAX_DAILY_COUNT_ICONS + 4))
-        compose.onAllNodesWithTag(PomodoroTags.DAILY_COUNT_ICON, useUnmergedTree = true).assertCountEquals(1)
-        compose.onNodeWithText(text(R.string.daily_count_number, MAX_DAILY_COUNT_ICONS + 4), useUnmergedTree = true)
-            .assertExists()
+        dailyCount().assertDoesNotExist()
+        listOf(1, 6, 12).forEach {
+            count = it
+            dailyCount().assertIsDisplayed().assertContentDescriptionEquals(plural(it))
+        }
     }
 
     @Test
     fun aCompletedPomodoroAddsOneToTheDailyCount() {
         show()
-        dailyCount().assertContentDescriptionEquals(plural(0))
+        dailyCount().assertDoesNotExist()
         tapTime()
         now += 25.minutes
         session.tick()
@@ -248,10 +248,10 @@ class PomodoroScreenTest {
         compose.onNodeWithTag(PomodoroTags.SKIP).performClick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
+        assertPhase(R.string.phase_short_break, R.string.running)
         assertTimeAction(R.string.action_pause)
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
-        dailyCount().assertContentDescriptionEquals(plural(0))
+        dailyCount().assertDoesNotExist()
     }
 
     @Test

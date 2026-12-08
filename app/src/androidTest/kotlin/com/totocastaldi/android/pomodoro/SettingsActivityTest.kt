@@ -1,0 +1,113 @@
+package com.totocastaldi.android.pomodoro
+
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.service.dreams.DreamService
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.totocastaldi.android.pomodoro.persistence.TimerStore
+import com.totocastaldi.android.pomodoro.ui.PomodoroTags
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The settings screen opened by "Customize" (REQ-DREAM-004) on the app's own preferences file, the one the
+ * screensaver reads; the choice found there is put back at the end.
+ */
+@RunWith(AndroidJUnit4::class)
+class SettingsActivityTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    /** A store opened as the screensaver opens its own. */
+    private val dreamStore = TimerStore.of(context)
+    private var original = false
+
+    @Before
+    fun readTheChoice() {
+        original = runBlocking { dreamStore.loadSoundEnabled() }
+    }
+
+    @After
+    fun restoreTheChoice() = save(original)
+
+    /** Saves the choice as the button of the screensaver does, and waits for the write. */
+    private fun save(enabled: Boolean) {
+        dreamStore.saveSoundEnabled(enabled)
+        waitForSaved(enabled)
+    }
+
+    private fun waitForSaved(enabled: Boolean) {
+        runBlocking { dreamStore.soundEnabled.first { it == enabled } }
+    }
+
+    private fun switch() = compose.onNodeWithTag(PomodoroTags.SETTINGS_SOUND)
+
+    private fun waitForSwitch(on: Boolean) = compose.waitUntil(TIMEOUT_MS) {
+        runCatching { if (on) switch().assertIsOn() else switch().assertIsOff() }.isSuccess
+    }
+
+    @Test
+    fun theScreenShowsTheSavedChoice() {
+        for (enabled in listOf(true, false)) {
+            save(enabled)
+            ActivityScenario.launch(SettingsActivity::class.java).use { waitForSwitch(enabled) }
+        }
+    }
+
+    @Test
+    fun aChangeOnTheScreenIsTheChoiceTheScreensaverReads() {
+        save(false)
+        ActivityScenario.launch(SettingsActivity::class.java).use {
+            waitForSwitch(false)
+            switch().performClick()
+            waitForSwitch(true)
+            waitForSaved(true)
+            assertEquals(true, runBlocking { TimerStore.of(context).loadSoundEnabled() })
+            switch().performClick()
+            waitForSwitch(false)
+            waitForSaved(false)
+        }
+    }
+
+    @Test
+    fun aChangeInTheScreensaverIsShownByTheOpenScreen() {
+        save(false)
+        ActivityScenario.launch(SettingsActivity::class.java).use {
+            waitForSwitch(false)
+            save(true)
+            waitForSwitch(true)
+        }
+    }
+
+    @Test
+    fun theScreensaverDeclaresTheScreenAsItsSettings() {
+        val service = context.packageManager.getServiceInfo(
+            ComponentName(context, PomodoroDream::class.java),
+            PackageManager.GET_META_DATA
+        )
+        val declared = service.loadXmlMetaData(context.packageManager, DreamService.DREAM_META_DATA).use { xml ->
+            while (xml.name != "dream") xml.next()
+            xml.getAttributeValue("http://schemas.android.com/apk/res/android", "settingsActivity")
+        }
+        assertEquals(SettingsActivity::class.java.name, declared)
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 5_000L
+    }
+}

@@ -29,6 +29,10 @@
     <string name="sound_on">Sound on</string>
     <string name="sound_off">Sound off</string>
 
+    <!-- Settings screen opened by "Customize" in the screensaver settings. -->
+    <string name="settings_sound_title">End-of-phase sound</string>
+    <string name="settings_sound_summary">Plays the phone\'s notification sound when a phase ends</string>
+
     <!-- Skip phase button: ends the current phase and starts the next one. -->
     <string name="action_skip">Skip phase</string>
 

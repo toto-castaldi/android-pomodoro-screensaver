@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-009-impostazioni-personalizza",
   "dependencies": [],
   "requirements": [
     "REQ-DREAM-004",
@@ -26,5 +27,12 @@
     "Il pulsante Suono on/off resta sul salvaschermo con lo stesso comportamento di prima.",
     "I testi della schermata sono risorse localizzate in inglese e italiano, senza nuovi permessi né connessioni di rete (REQ-NFR-001, REQ-NFR-003).",
     "Test strumentali sul dispositivo verificano che la schermata legge e scrive la preferenza condivisa con il salvaschermo."
-  ]
+  ],
+  "outcome": "«Personalizza» nelle impostazioni del salvaschermo apre SettingsActivity (Compose, senza timer), con l'interruttore Suono di fine fase sulla stessa preferenza pref_sound_enabled del pulsante del salvaschermo, che resta invariato; testi en/it, nessun nuovo permesso, nuova dipendenza esplicita androidx.activity-compose (Apache-2.0). Gate superato; 22 test strumentali sul Pixel 11 Pro superati, 4 nuovi (SettingsActivityTest: lettura, scrittura e aggiornamento dal salvaschermo). Sul Pixel con l'app di debug: pulsante «Personalizza» visibile, il tocco apre la schermata, suono attivato lì mostrato come «Suono on» nell'anteprima del salvaschermo. Il tocco sul pulsante del salvaschermo reale è nella verifica manuale.",
+  "manual_checks": [
+    "Con l'app di debug («Pomodoro debug» selezionata in Impostazioni › Display › Salvaschermo): tocca «Personalizza», attiva «Suono di fine fase» e fai partire il salvaschermo reale in carica: il pulsante mostra «Suono on» e a fine fase suona. Tocca il pulsante (diventa «Suono off»), chiudi il salvaschermo e riapri «Personalizza»: l'interruttore è spento."
+  ],
+  "manual_check_result": "L'utente ha eseguito la verifica manuale sul Pixel con l'app di debug e la dichiara superata («US-009 verificato»).",
+  "changelog": "Added: schermata delle impostazioni da «Personalizza» nel salvaschermo, con il suono di fine fase on/off",
+  "closed_at": "2026-12-08"
 }

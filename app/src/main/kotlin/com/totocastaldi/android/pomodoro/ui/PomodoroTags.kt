@@ -1,12 +1,13 @@
 package com.totocastaldi.android.pomodoro.ui
 
-/** Test tags of the screen. */
+/** Test tags of the screens. */
 object PomodoroTags {
     const val REMAINING = "remaining"
     const val TOGGLE = "toggle"
     const val SCREEN = "screen"
     const val CONTENT = "content"
     const val SOUND = "sound"
+    const val SETTINGS_SOUND = "settings_sound"
     const val SKIP = "skip"
     const val ALERT = "alert"
     const val TRANSITION = "transition"

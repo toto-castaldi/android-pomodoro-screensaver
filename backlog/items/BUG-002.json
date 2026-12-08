@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "Bug",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "fix/BUG-002-test-landscape-colors",
   "dependencies": [],
   "requirements": [
     "REQ-DREAM-001",
@@ -24,5 +25,7 @@
     "La causa è confermata e scritta nell'outcome, che dice anche se il difetto è solo del test o si vede nel salvaschermo reale in orizzontale; se si vede, è corretto anche lì.",
     "Regressione: ControlRowTest.landscapeColors passa sul Pixel di riferimento in orizzontale e in verticale, con la navigazione a 3 pulsanti, e continua a fallire se il colore di un comando è sbagliato.",
     "La suite strumentale intera passa sul Pixel di riferimento sbloccato sia in verticale sia in orizzontale."
-  ]
+  ],
+  "outcome": "Causa confermata: con la navigazione a 3 pulsanti la finestra dell'Activity di test disegna dietro la barra uno sfondo semitrasparente grigio chiaro (navigation bar contrast), che in orizzontale sta su un lato e copre Salta fase. Difetto solo del test: il salvaschermo reale in orizzontale con i 3 pulsanti (app ufficiale, main 1b0b55f, screenshot sul Pixel) non mostra né barra né sfondo. ControlRowTest toglie quello sfondo (isNavigationBarContrastEnforced = false); il codice dell'app non cambia. Sul Pixel 11 Pro in orizzontale: senza quella riga fallisce solo landscapeColors (grigio 0,78 al posto del nero), con la riga passa tutto ControlRowTest, in entrambi i versi; con il colore del suono o di Salta fase sbagliato i test dei colori falliscono ancora. Suite strumentale intera (67 test) verde in verticale e in orizzontale, gate verde.",
+  "closed_at": "2026-12-08"
 }

@@ -1,0 +1,23 @@
+{
+  "id": "TEC-006",
+  "title": "README con screenshot e animazione dell'interfaccia attuale",
+  "version": "v0.1.0",
+  "epic": "EPIC-001",
+  "type": "Task",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "US-008",
+    "US-010",
+    "BUG-001"
+  ],
+  "design_references": [
+    "design/configuration"
+  ],
+  "description": "Gli screenshot e l'animazione del README mostrano la vecchia interfaccia: la disposizione in orizzontale e i pulsanti in verticale sono cambiati. La homepage GitHub va allineata prima del rilascio di v0.1.0.",
+  "acceptance_criteria": [
+    "Screenshot (in corso, in pausa, lampeggio) e animazione GIF del ciclo in docs/images/ sono ricatturati dal salvaschermo reale sul Pixel 11 Pro in orizzontale con l'interfaccia attuale, con tempi delle durate vere negli screenshot in corso e in pausa, senza notifiche o dati personali visibili e ottimizzati per il web.",
+    "Il README mostra anche almeno uno screenshot in verticale con i pulsanti attuali.",
+    "Testi e didascalie del README corrispondono all'interfaccia attuale (orizzontale e verticale, «Personalizza», immagine nell'elenco dei salvaschermi); nessuna modifica al codice dell'app."
+  ]
+}

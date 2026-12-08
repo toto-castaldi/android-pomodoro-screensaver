@@ -4,6 +4,7 @@
   "state": "Open",
   "scope_changes": [
     "2026-12-04: Aggiunto US-009: impostazioni dell'app (Suono on/off) da «Personalizza» nelle impostazioni del salvaschermo di Android, richiesto dall'utente; il pulsante Suono on/off resta anche sul salvaschermo.",
-    "2026-12-08: Aggiunto US-010: immagine dell'app nell'elenco dei salvaschermi di Android, diversa tra app ufficiale e app di debug, richiesta dall'utente."
+    "2026-12-08: Aggiunto US-010: immagine dell'app nell'elenco dei salvaschermi di Android, diversa tra app ufficiale e app di debug, richiesta dall'utente.",
+    "2026-12-08: Aggiunto TEC-006: screenshot e animazione del README aggiornati all'interfaccia attuale prima del rilascio, richiesto dall'utente."
   ]
 }

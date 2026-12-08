@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.WindowInsets
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertTextEquals
@@ -73,19 +74,21 @@ class ControlRowTest {
     @Test
     fun landscapeColors() = checkColors(LANDSCAPE)
 
-    /** The time reads the action of a tap on it, besides the remaining time. */
-    private fun assertTime(action: String) {
+    /** The time and the icon of the phase read the action of a tap on them, besides the time and the phase. */
+    private fun assertStartPause(action: String) {
         compose.onNodeWithTag(PomodoroTags.REMAINING).assertTextEquals("25:00").assertHasClickLabel(action)
+        compose.onNodeWithTag(PomodoroTags.PHASE).assertHasClickLabel(action)
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))
     }
 
     /** [labels]: the action of the time and the controls, first paused without sound, then running with it. */
     private fun checkIcons(language: String, size: DpSize, labels: Pair<List<String>, List<String>>) {
         show(language, size)
-        assertTime(labels.first.first())
+        assertStartPause(labels.first.first())
         assertIcons(labels.first.drop(1))
         running = true
         sound = true
-        assertTime(labels.second.first())
+        assertStartPause(labels.second.first())
         assertIcons(labels.second.drop(1))
     }
 
@@ -128,13 +131,13 @@ class ControlRowTest {
     @Test
     fun landscapeTapsOutsideTheControls() = checkTapsOutsideTheControls(LANDSCAPE)
 
-    /** Taps on a grid of points of the screen: only those on the time and on the two controls do something. */
+    /** Taps on a grid of points: only those on the time, the phase icon and the two controls do something. */
     private fun checkTapsOutsideTheControls(size: DpSize) {
         show("en", size)
         val screen = compose.onNodeWithTag(PomodoroTags.SCREEN)
         val bounds = screen.fetchSemanticsNode().boundsInRoot
-        val areas = (CONTROLS + PomodoroTags.REMAINING)
-            .map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot.translate(-bounds.topLeft) }
+        val areas = (CONTROLS + PomodoroTags.REMAINING + PomodoroTags.PHASE)
+            .map { compose.onNodeWithTag(it).fetchSemanticsNode().touchBoundsInRoot.translate(-bounds.topLeft) }
         val outside = (1 until GRID).flatMap { x ->
             (1 until GRID).map { y -> Offset(bounds.width * x / GRID, bounds.height * y / GRID) }
         }.filterNot { point -> areas.any { it.inflate(2f).contains(point) } }

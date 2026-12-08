@@ -49,7 +49,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
 
 /**
- * The screensaver: remaining time, which is also the Start/Pause control, icon of the phase, pomodoros of the cycle,
+ * The screensaver: remaining time and icon of the phase, both also Start/Pause controls, pomodoros of the cycle,
  * number of those completed today, the Sound on/off button and the Skip phase button, hidden while a phase is finished
  * (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002, REQ-TIMER-003). A finished phase flashes the whole screen while
  * [TimerUi.flashing] is true, shows the next phase and waits for a tap anywhere, also after the flash, which
@@ -160,8 +160,8 @@ private val CONTENT_PADDING = 24.dp
 val FLASH_HALF_PERIOD = 500.milliseconds
 
 /**
- * What the user can do on the screen: a tap on the remaining time (Start/Pause), the Sound on/off button, a tap that
- * confirms a finished phase or ends the transition animation, and the Skip phase button.
+ * What the user can do on the screen: a tap on the remaining time or on the icon of the phase (Start/Pause), the Sound
+ * on/off button, a tap that confirms a finished phase or ends the transition animation, and the Skip phase button.
  */
 class ScreenActions(
     val onToggle: () -> Unit,
@@ -189,11 +189,11 @@ private fun PortraitContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenA
         modifier = modifier
     ) {
         // The space on the left is as wide as the icon of the paused state: the phase icon is centred.
-        PhaseIcon(ui, Modifier.padding(start = PAUSED_ICON_SIZE))
+        PhaseIcon(ui, actions, Modifier.padding(start = PAUSED_ICON_SIZE))
         Text(
             formatMinutesSeconds(ui.remaining),
             style = MaterialTheme.typography.displayLarge,
-            modifier = Modifier.testTag(PomodoroTags.REMAINING).timeControl(ui.status, actions)
+            modifier = Modifier.testTag(PomodoroTags.REMAINING).startPauseControl(ui.status, actions)
         )
         Spacer(Modifier.height(8.dp))
         PomodoroCount(ui)

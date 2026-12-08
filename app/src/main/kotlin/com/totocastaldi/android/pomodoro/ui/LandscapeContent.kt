@@ -49,14 +49,14 @@ internal fun LandscapeContent(ui: TimerUi, soundEnabled: Boolean, actions: Scree
         LargeTime(
             formatMinutesSeconds(ui.remaining),
             Modifier.weight(1f).fillMaxWidth(),
-            Modifier.timeControl(ui.status, actions)
+            Modifier.startPauseControl(ui.status, actions)
         )
         Spacer(Modifier.height(ROW_SPACING))
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().heightIn(min = CONTROL_SIZE)) {
             val controls = ui.status != TimerUi.Status.FINISHED
             if (controls) SoundControl(soundEnabled, actions, Modifier.align(Alignment.CenterStart))
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().phaseInfoPadding(controls)) {
-                PhaseInfo(ui)
+                PhaseInfo(ui, actions)
             }
             if (controls) SkipControl(actions, Modifier.align(Alignment.CenterEnd))
         }
@@ -79,9 +79,9 @@ private fun Modifier.phaseInfoPadding(controls: Boolean): Modifier {
 
 /** The icon of the phase, the pomodoros of the cycle and the daily count, smaller if the space is not enough. */
 @Composable
-private fun PhaseInfo(ui: TimerUi) {
+private fun PhaseInfo(ui: TimerUi, actions: ScreenActions) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.shrinkToFitWidth()) {
-        PhaseIcon(ui)
+        PhaseIcon(ui, actions)
         Spacer(Modifier.width(ROW_SPACING))
         PomodoroCount(ui)
     }

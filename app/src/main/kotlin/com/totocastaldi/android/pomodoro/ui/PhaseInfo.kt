@@ -29,17 +29,22 @@ import com.totocastaldi.android.pomodoro.timer.PhaseType
 
 /**
  * The icon of the phase (REQ-DREAM-001), gray while paused and then followed by the icon of the paused state, whose
- * space is always taken so that nothing moves. While a phase is finished the icon is the one of the next phase.
+ * space is always taken so that nothing moves. Icon and space are a Start/Pause control. While a phase is finished the
+ * icon is the one of the next phase and is not a control.
  */
 @Composable
-internal fun PhaseIcon(ui: TimerUi, modifier: Modifier = Modifier) {
+internal fun PhaseIcon(ui: TimerUi, actions: ScreenActions, modifier: Modifier = Modifier) {
     val description = phaseDescription(ui)
     val paused = ui.status == TimerUi.Status.PAUSED
     val color = if (paused) PAUSED_COLOR else LocalContentColor.current
     val icon = if (ui.phase.type == PhaseType.WORK) R.drawable.ic_phase_work else R.drawable.ic_phase_break
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.testTag(PomodoroTags.PHASE).clearAndSetSemantics { contentDescription = description }
+        // The control is outside clearAndSetSemantics, which would clear its action.
+        modifier = modifier
+            .testTag(PomodoroTags.PHASE)
+            .startPauseControl(ui.status, actions)
+            .clearAndSetSemantics { contentDescription = description }
     ) {
         Icon(painterResource(icon), null, Modifier.size(PHASE_ICON_SIZE), color)
         if (paused) {

@@ -9,12 +9,12 @@ import com.totocastaldi.android.pomodoro.R
 import com.totocastaldi.android.pomodoro.TimerUi
 
 /**
- * Makes the remaining time the Start/Pause control (REQ-DREAM-001), except while a phase is finished, when a tap
- * anywhere confirms it. The digits do not change, not even while pressed. For accessibility the label is the action,
- * not a content description: that would replace the time and change every second.
+ * Makes the remaining time or the icon of the phase a Start/Pause control (REQ-DREAM-001), except while a phase is
+ * finished, when a tap anywhere confirms it. The element does not change, not even while pressed. For accessibility
+ * the action is the label of the click, not a content description: that would replace the time or the phase.
  */
 @Composable
-internal fun Modifier.timeControl(status: TimerUi.Status, actions: ScreenActions): Modifier {
+internal fun Modifier.startPauseControl(status: TimerUi.Status, actions: ScreenActions): Modifier {
     val action = when (status) {
         TimerUi.Status.RUNNING -> R.string.action_pause
         TimerUi.Status.PAUSED -> R.string.action_start

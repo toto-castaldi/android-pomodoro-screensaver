@@ -18,14 +18,16 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * What the screen shows. [completedToday] is the number of pomodoros completed today (REQ-TIMER-004); [transition]
  * is true while the transition animation after a confirmed pomodoro plays over the break, which already runs
- * (REQ-ALERT-003).
+ * (REQ-ALERT-003); [flashing] is true while the alert of a finished phase flashes, false when the phase still waits
+ * for the tap after the time chosen for the flash (REQ-ALERT-001).
  */
 data class TimerUi(
     val phase: Phase,
     val remaining: Duration,
     val status: Status,
     val completedToday: Int = 0,
-    val transition: Boolean = false
+    val transition: Boolean = false,
+    val flashing: Boolean = status == Status.FINISHED
 ) {
     enum class Status { RUNNING, PAUSED, FINISHED }
 }
@@ -53,6 +55,9 @@ class SoundSetting(
     }
 }
 
+/** The end-of-phase alert: its [sound] (REQ-ALERT-002) and how long it flashes, [flash] (REQ-ALERT-001). */
+class AlertSetting(val sound: SoundSetting = SoundSetting(), val flash: FlashDuration = FlashDuration.DEFAULT)
+
 /**
  * The daily count (REQ-TIMER-004): the [calendar] (wall clock and time zone) that dates the completed pomodoros,
  * the count read from disk, [initial], and [save], which gets the count whenever it may have changed.
@@ -64,27 +69,35 @@ class DailyCountSetting(
 )
 
 /**
- * The timer of one opening of the screensaver: it forwards the commands to [PomodoroTimer], publishes [ui] and
- * passes the state to [save] after every command and phase transition and, while a phase runs, at every second
- * shown, so a killed process loses less than a second (docs/design/dream-service.md). When a phase finishes it
- * tells [sound], which plays only if the user turned it on; a phase already finished when the session opens does
- * not play it again. [ui] shows the pomodoros completed today, zero again from the local midnight, and the daily
- * count goes to [count] to be saved (REQ-TIMER-004). Confirming a finished pomodoro of work starts the break at
- * once and opens the transition animation for [TRANSITION_DURATION] of [clock] time, or until the next tap
- * (REQ-ALERT-003). Skipping a phase starts the next one with neither sound nor animation (REQ-TIMER-003).
+ * The timer of one opening of the screensaver: it forwards the commands to [PomodoroTimer], publishes [ui] and passes
+ * the state to [save] after every command and phase transition and, while a phase runs, at every second shown, so a
+ * killed process loses less than a second (docs/design/dream-service.md). When a phase finishes it tells the sound of
+ * [alert], which plays only if the user turned it on; a phase already finished when the session opens does not play it
+ * again. A finished phase flashes for the time of [alert], measured on [clock] from the first update that finds it
+ * finished in this session, then waits for the tap without flashing (REQ-ALERT-001). [ui] shows the pomodoros completed
+ * today, zero again from the local midnight, and the daily count goes to [count] to be saved (REQ-TIMER-004).
+ * Confirming a finished pomodoro of work starts the break at once and opens the transition animation for
+ * [TRANSITION_DURATION] of [clock] time, or until the next tap (REQ-ALERT-003). Skipping a phase starts the next one
+ * with neither sound nor animation (REQ-TIMER-003).
  */
 class TimerSession(
     private val durations: PhaseDurations,
     private val clock: Clock,
     initial: TimerState,
-    val sound: SoundSetting = SoundSetting(),
+    private val alert: AlertSetting = AlertSetting(),
     private val count: DailyCountSetting = DailyCountSetting(),
     private val save: (TimerState) -> Unit
 ) {
+    /** The end-of-phase sound. */
+    val sound: SoundSetting get() = alert.sound
+
     private val timer = PomodoroTimer(durations, clock, initial, count.calendar, count.initial)
 
     /** The clock time when the transition animation ends; null when none plays. */
     private var transitionEnd: Duration? = null
+
+    /** The clock time when the flash of the finished phase started; null until it does. */
+    private var flashStart: Duration? = null
     var ui by mutableStateOf(uiOf())
         private set
 
@@ -134,6 +147,7 @@ class TimerSession(
     private fun update() {
         val wasFinished = ui.status == TimerUi.Status.FINISHED
         if (transitionEnd?.let { clock.now() >= it } == true) transitionEnd = null
+        flashStart = if (timer.state.status == TimerStatus.Finished) flashStart ?: clock.now() else null
         ui = uiOf()
         if (!wasFinished && ui.status == TimerUi.Status.FINISHED) sound.onPhaseFinished()
         count.save(timer.dailyCount)
@@ -163,9 +177,16 @@ class TimerSession(
             is TimerStatus.Paused -> TimerUi(timer.state.phase, timer.remaining, TimerUi.Status.PAUSED, today)
 
             TimerStatus.Finished -> timer.state.nextPhase.let {
-                TimerUi(it, durations.of(it.type), TimerUi.Status.FINISHED, today)
+                TimerUi(it, durations.of(it.type), TimerUi.Status.FINISHED, today, flashing = isFlashing())
             }
         }
+    }
+
+    /** Whether the flash of the finished phase has not yet lasted the time the user chose. */
+    private fun isFlashing(): Boolean {
+        val start = flashStart
+        val limit = alert.flash.limit
+        return start == null || limit == null || clock.now() - start < limit
     }
 
     companion object {

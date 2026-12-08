@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -61,12 +62,12 @@ import kotlinx.coroutines.delay
 /**
  * The screensaver: remaining time, which is also the Start/Pause control, phase type, position in the cycle, the
  * pomodoros completed today, the Sound on/off button and the Skip phase button, hidden while a phase is finished
- * (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002, REQ-TIMER-003). A finished phase
- * flashes the whole screen, shows the next phase and waits for a tap anywhere, which [ScreenActions.onConfirm]
- * passes on (REQ-ALERT-001). While [TimerUi.transition] is true the transition [animation] covers the running break,
- * and a tap anywhere calls [ScreenActions.onConfirm] (REQ-ALERT-003). Before the saved state is read, [ui] is null
- * and the screen is black. Outside the alert and the animation, the content is dimmed and moves a few pixels every
- * minute, by offsets that [burnInRandom] chooses (REQ-DREAM-002).
+ * (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002, REQ-TIMER-003). A finished phase flashes the whole screen while
+ * [TimerUi.flashing] is true, shows the next phase and waits for a tap anywhere, also after the flash, which
+ * [ScreenActions.onConfirm] gets (REQ-ALERT-001). While [TimerUi.transition] is true the transition [animation]
+ * covers the running break, and a tap anywhere calls [ScreenActions.onConfirm] (REQ-ALERT-003). Before
+ * the saved state is read, [ui] is null and the screen is black. Outside the alert and the animation, the content is
+ * dimmed and moves a few pixels every minute, by offsets that [burnInRandom] chooses (REQ-DREAM-002).
  */
 @Composable
 fun PomodoroScreen(
@@ -91,24 +92,22 @@ fun PomodoroScreen(
             if (ui != null) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val landscape = maxWidth > maxHeight
+                    val content = @Composable { TimerContent(ui, soundEnabled, actions, landscape) }
+                    val offset: Density.() -> IntOffset = { IntOffset(shiftX.roundToPx(), shiftY.roundToPx()) }
                     if (ui.transition) {
                         TransitionAnimation(animation, actions.onConfirm)
                     } else if (ui.status == TimerUi.Status.FINISHED) {
-                        FlashingAlert(actions.onConfirm) { TimerContent(ui, soundEnabled, actions, landscape) }
-                    } else {
+                        // One touch area for the flash and the wait after it: a touch is not lost when the flash stops.
                         Box(
-                            modifier = Modifier.fillMaxSize().contentMargin(),
-                            contentAlignment = Alignment.Center
+                            Modifier
+                                .fillMaxSize()
+                                .clickable(onClick = actions.onConfirm)
+                                .testTag(if (ui.flashing) PomodoroTags.ALERT else PomodoroTags.WAITING)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .offset { IntOffset(shiftX.roundToPx(), shiftY.roundToPx()) }
-                                    .graphicsLayer { alpha = DIMMED_CONTENT_ALPHA }
-                                    .testTag(PomodoroTags.CONTENT)
-                            ) {
-                                TimerContent(ui, soundEnabled, actions, landscape)
-                            }
+                            if (ui.flashing) FlashingAlert(content) else DimmedContent(offset, content)
                         }
+                    } else {
+                        DimmedContent(offset, content)
                     }
                 }
             }
@@ -117,11 +116,26 @@ fun PomodoroScreen(
 }
 
 /**
- * The end-of-phase alert: the whole screen alternates white and black, one flash a second, until a tap anywhere
- * calls [onConfirm]. The text is black on white.
+ * The [content] outside the alert and the animation: dimmed on black, moved by the anti burn-in [offset]
+ * (REQ-DREAM-002).
  */
 @Composable
-private fun FlashingAlert(onConfirm: () -> Unit, content: @Composable () -> Unit) {
+private fun DimmedContent(offset: Density.() -> IntOffset, content: @Composable () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize().contentMargin(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .offset(offset)
+                .graphicsLayer { alpha = DIMMED_CONTENT_ALPHA }
+                .testTag(PomodoroTags.CONTENT)
+        ) {
+            content()
+        }
+    }
+}
+
+/** The flash of the end-of-phase alert: white with black text, then black, once a second over the whole screen. */
+@Composable
+private fun FlashingAlert(content: @Composable () -> Unit) {
     val white by produceState(initialValue = true) {
         while (true) {
             delay(FLASH_HALF_PERIOD)
@@ -132,8 +146,6 @@ private fun FlashingAlert(onConfirm: () -> Unit, content: @Composable () -> Unit
         modifier = Modifier
             .fillMaxSize()
             .background(if (white) Color.White else Color.Black)
-            .clickable(onClick = onConfirm)
-            .testTag(PomodoroTags.ALERT)
             .contentMargin(),
         contentAlignment = Alignment.Center
     ) {

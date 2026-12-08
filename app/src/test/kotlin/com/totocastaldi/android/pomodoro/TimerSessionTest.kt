@@ -12,6 +12,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -55,8 +56,14 @@ class TimerSessionTest {
 
     private fun session(
         initial: TimerState = PomodoroTimer.restore(saved.lastOrNull(), durations),
-        soundEnabled: Boolean = false
-    ) = TimerSession(durations, Clock { now }, initial, SoundSetting(soundEnabled, { savedSound += it }, { plays++ })) {
+        soundEnabled: Boolean = false,
+        flash: FlashDuration = FlashDuration.DEFAULT
+    ) = TimerSession(
+        durations,
+        Clock { now },
+        initial,
+        AlertSetting(SoundSetting(soundEnabled, { savedSound += it }, { plays++ }), flash)
+    ) {
         // As TimerStore, a state equal to the last saved one is not written again.
         if (it != saved.lastOrNull()) saved += it
     }
@@ -292,5 +299,106 @@ class TimerSessionTest {
         assertEquals(0, s.ui.completedToday)
         assertFalse(s.ui.transition)
         assertEquals(DailyCount.NONE, savedCounts.lastOrNull() ?: DailyCount.NONE)
+    }
+
+    private val timed = FlashDuration.entries.filter { it.limit != null }
+
+    private val finishedWork = TimerState(Phase.FIRST, TimerStatus.Finished)
+
+    @Test
+    fun withoutAChosenTimeTheFlashLastsUntilTheTap() {
+        val s = session()
+        s.toggle()
+        assertFalse(s.ui.flashing)
+        now += 25.minutes
+        s.tick()
+        now += 3.hours
+        s.tick()
+        assertTrue(s.ui.flashing)
+        s.confirm()
+        assertFalse(s.ui.flashing)
+    }
+
+    @Test
+    fun theFlashStopsAfterTheChosenTimeAndThePhaseStillWaitsForTheTap() {
+        for (flash in timed) {
+            saved.clear()
+            val s = session(flash = flash)
+            s.toggle()
+            now += 25.minutes
+            s.tick()
+            assertTrue(s.ui.flashing)
+            now += flash.limit!! - 1.milliseconds
+            s.tick()
+            assertTrue(s.ui.flashing)
+            now += 1.milliseconds
+            s.tick()
+            val waiting =
+                TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.FINISHED, 1, flashing = false)
+            assertEquals(waiting.copy(completedToday = s.ui.completedToday), s.ui)
+            now += 2.hours
+            s.tick()
+            assertEquals(TimerUi.Status.FINISHED, s.ui.status)
+            assertFalse(s.ui.flashing)
+            assertEquals(finishedWork, saved.last())
+            s.confirm()
+            assertEquals(TimerUi.Status.RUNNING, s.ui.status)
+            assertEquals(5.minutes, s.ui.remaining)
+            assertTrue(s.ui.transition)
+        }
+    }
+
+    @Test
+    fun theEndOfABreakFlashesForTheWholeTimeAgainAndThenATapStartsTheWorkWithoutTransition() {
+        val s = session(finishedWork, flash = FlashDuration.SECONDS_15)
+        s.tick()
+        now += 20.seconds
+        s.tick()
+        s.confirm()
+        now += 5.minutes
+        s.tick()
+        assertTrue(s.ui.flashing)
+        now += 15.seconds - 1.milliseconds
+        s.tick()
+        assertTrue(s.ui.flashing)
+        now += 1.milliseconds
+        s.tick()
+        assertFalse(s.ui.flashing)
+        s.confirm()
+        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.RUNNING), s.ui)
+    }
+
+    @Test
+    fun aTapBeforeTheChosenTimeConfirmsAsAlways() {
+        val s = session(flash = FlashDuration.SECONDS_30)
+        s.toggle()
+        now += 25.minutes
+        s.tick()
+        now += 10.seconds
+        s.confirm()
+        assertEquals(TimerUi.Status.RUNNING, s.ui.status)
+        assertTrue(s.ui.transition)
+    }
+
+    @Test
+    fun reopeningOnAFinishedPhaseFlashesForTheWholeTimeFromTheFirstTick() {
+        val first = session(finishedWork, flash = FlashDuration.SECONDS_5)
+        first.tick()
+        now += 5.seconds
+        first.tick()
+        assertFalse(first.ui.flashing)
+        first.onDreamStopped()
+        assertFalse(first.ui.flashing)
+        val reopened = session(flash = FlashDuration.SECONDS_5)
+        assertTrue(reopened.ui.flashing)
+        // The time before the screensaver starts does not count.
+        now += 10.seconds
+        reopened.tick()
+        now += 5.seconds - 1.milliseconds
+        reopened.tick()
+        assertTrue(reopened.ui.flashing)
+        now += 1.milliseconds
+        reopened.tick()
+        assertFalse(reopened.ui.flashing)
     }
 }

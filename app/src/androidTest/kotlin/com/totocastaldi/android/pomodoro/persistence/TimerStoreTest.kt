@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.totocastaldi.android.pomodoro.FlashDuration
 import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.TimerSession
 import com.totocastaldi.android.pomodoro.timer.Clock
@@ -142,6 +143,17 @@ class TimerStoreTest {
         first.close()
         val second = OpenStore()
         assertEquals(PomodoroAnimation.WATER, runBlocking { second.store.loadAnimation() })
+        second.close()
+    }
+
+    @Test
+    fun theFlashLastsUntilTheTapAtFirstAndItsChoiceIsReadAgainByANewStore() {
+        val first = OpenStore()
+        assertEquals(FlashDuration.UNTIL_TAP, runBlocking { first.store.loadFlashDuration() })
+        first.store.saveFlashDuration(FlashDuration.SECONDS_30)
+        first.close()
+        val second = OpenStore()
+        assertEquals(FlashDuration.SECONDS_30, runBlocking { second.store.loadFlashDuration() })
         second.close()
     }
 }

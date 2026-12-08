@@ -14,5 +14,6 @@ internal object TimerKeys {
     val COUNT_DATE = stringPreferencesKey("count_date")
     val COUNT_VALUE = intPreferencesKey("count_value")
     val SOUND_ENABLED = booleanPreferencesKey("pref_sound_enabled")
+    val FLASH_DURATION = stringPreferencesKey("pref_flash_duration")
     val ANIMATION = stringPreferencesKey("pref_pomodoro_animation")
 }

@@ -1,0 +1,35 @@
+{
+  "id": "US-018",
+  "title": "Icone al posto delle scritte nel salvaschermo",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "US-017"
+  ],
+  "requirements": [
+    "REQ-DREAM-001",
+    "REQ-DREAM-003",
+    "REQ-TIMER-004",
+    "REQ-TIMER-003",
+    "REQ-DREAM-002",
+    "REQ-ALERT-001",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service"
+  ],
+  "description": "Come utente, voglio vedere la fase e il punto del ciclo con icone invece che con scritte, così che lo schermo sia più essenziale e si legga a colpo d'occhio.",
+  "acceptance_criteria": [
+    "In verticale e in orizzontale il salvaschermo non mostra scritte: né il tipo di fase, né «Pomodoro X di 4», né «In pausa», né, a fase terminata, «Prossima: …» e «Tocca per iniziare»; restano solo tempo, icone e numero del contatore. L'animazione di transizione mantiene le sue scritte.",
+    "Al posto del tipo di fase c'è un'icona, una per il lavoro e una per la pausa (la stessa per breve e lunga), piena a fase in corso e grigia a timer fermo; a timer fermo ha accanto un'icona di pausa (due barre), che non è un comando, assente a fase in corso e terminata e senza spostare gli altri elementi quando appare; a fase terminata l'icona della fase è quella della fase successiva e un tocco in qualunque punto conferma come prima.",
+    "Al posto di «Pomodoro X di 4» ci sono quattro pomodori: colorati come quelli attuali i pomodori del ciclo già passati, anche saltati, grigi quello in corso e i successivi; un pomodoro arrivato a zero è colorato già in attesa di conferma, in pausa lunga sono tutti colorati e con il nuovo ciclo tutti grigi. La regola è coperta da test JVM.",
+    "Il contatore del giorno è un piccolo numero accanto ai quattro pomodori (per esempio «× 6»), assente a zero, al posto della fila di icone.",
+    "Icona della fase, pomodori del ciclo e contatore hanno descrizioni di accessibilità in inglese e italiano: tipo di fase e stato del timer (a fase terminata la fase successiva e l'invito a toccare), posizione nel ciclo, pomodori completati oggi.",
+    "Colorato e grigio si distinguono con i contenuti attenuati; le icone si vedono su entrambi gli sfondi del lampeggio e seguono lo spostamento anti burn-in.",
+    "I test strumentali dell'interfaccia sono aggiornati e passano, e il risultato è verificato sul Pixel di riferimento in verticale e in orizzontale; README, screenshot e animazione mostrano il nuovo aspetto."
+  ]
+}

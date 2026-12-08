@@ -6,7 +6,6 @@ object PomodoroTags {
     const val PHASE = "phase"
     const val CYCLE = "cycle"
     const val STATE = "state"
-    const val TOGGLE = "toggle"
     const val SCREEN = "screen"
     const val CONTENT = "content"
     const val SOUND = "sound"

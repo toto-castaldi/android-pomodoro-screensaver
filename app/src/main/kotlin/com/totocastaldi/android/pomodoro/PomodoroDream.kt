@@ -123,19 +123,18 @@ class PomodoroDream :
     }
 
     /**
-     * Full brightness while the alert flashes, a dimmed screen otherwise (REQ-DREAM-002). DreamService does not pass
-     * on a change of the window attributes by itself (docs/design/dream-service.md).
+     * Full brightness while the alert flashes, a dimmed screen otherwise (REQ-DREAM-002). Only the laid out window
+     * gets it, not its attributes: the overlay of the system copies them when the screensaver opens and would keep the
+     * brightness for the whole opening, if a finished phase were already flashing (docs/design/dream-service.md).
      */
     private fun setFullBrightness(full: Boolean) {
-        isScreenBright = full
-        val attributes = window?.attributes ?: return
-        attributes.screenBrightness = if (full) {
-            WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
-        } else {
-            WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        val decorView = window?.decorView?.takeIf { it.isAttachedToWindow } ?: return
+        val layout = WindowManager.LayoutParams().apply { copyFrom(window.attributes) }
+        if (full) {
+            layout.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
+            layout.flags = layout.flags or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         }
-        window.attributes = attributes
-        if (window.decorView.isAttachedToWindow) window.windowManager.updateViewLayout(window.decorView, attributes)
+        window.windowManager.updateViewLayout(decorView, layout)
     }
 
     override fun onDreamingStarted() {

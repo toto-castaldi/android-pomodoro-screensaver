@@ -59,5 +59,6 @@ Servizio con `android:permission="android.permission.BIND_DREAM_SERVICE"`, `andr
 
 ## Luminosità
 
-- Fuori dal lampeggio `isScreenBright = false` (impostato in `onAttachedToWindow`) attenua lo schermo (`REQ-DREAM-002`); durante il lampeggio `isScreenBright = true`, insieme alla luminosità forzata.
-- Durante il lampeggio (`TimerUi.flashing`, osservato con `snapshotFlow` mentre il Dream è avviato) la finestra del Dream imposta `screenBrightness = BRIGHTNESS_OVERRIDE_FULL`, e alla fine `BRIGHTNESS_OVERRIDE_NONE`. Dopo aver assegnato `window.attributes` si chiama `window.windowManager.updateViewLayout(window.decorView, attributes)`, perché `DreamService` non inoltra da solo la modifica degli attributi della finestra.
+- Fuori dal lampeggio `isScreenBright = false` (impostato in `onAttachedToWindow`) attenua lo schermo (`REQ-DREAM-002`).
+- Durante il lampeggio (`TimerUi.flashing`, osservato con `snapshotFlow` mentre il Dream è avviato) la finestra del Dream ha `screenBrightness = BRIGHTNESS_OVERRIDE_FULL` e `FLAG_KEEP_SCREEN_ON` (lo stesso flag di `isScreenBright = true`); alla fine torna ai suoi attributi.
+- I due valori si applicano a una copia di `window.attributes` passata a `window.windowManager.updateViewLayout(window.decorView, copia)`, mai a `window.attributes` né con `isScreenBright`: all'apertura del Dream l'overlay di SystemUI copia gli attributi della finestra nella propria e li tiene fino alla chiusura, quindi riaprendo su una fase terminata lo schermo resterebbe alla luminosità piena anche dopo il lampeggio.

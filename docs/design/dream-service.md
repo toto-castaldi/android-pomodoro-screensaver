@@ -14,6 +14,7 @@ Il salvaschermo è un solo `DreamService` interattivo del modulo `:app`, che osp
 
 - Alla creazione (`onCreate`) il Dream legge lo stato salvato (`TimerStore`, `data-model.md`) e crea la `TimerSession`; finché la lettura non finisce lo schermo è nero. Mostra la fase, in pausa se era in corso. Mentre il Dream è avviato (lifecycle `STARTED`) un ciclo chiama `tick` ogni 100 ms: il tempo viene dall'orologio, non dai tick.
 - Alla chiusura (`onDreamingStopped`, che arriva per Indietro, Home, tasto di accensione, sblocco, caricatore scollegato e `finish()`) la fase in corso va in pausa e lo stato si salva. `onWakeUp` non arriva in tutti i casi e non si usa come segnale.
+- Con la «Modalità Luce scarsa» del Pixel attiva (lo è per default), in poca luce SystemUI sostituisce il Dream con il proprio orologio notturno, `LowLightClockDreamService`. La chiusura arriva come `onDreamingStopped`, uguale alle altre: la fase in corso va in pausa e lo stato si salva. Al ritorno della luce il sistema avvia una nuova istanza del Dream, che mostra la fase in pausa. L'app non può impedirlo con API pubbliche e non lo aggira; il README dice all'utente come spegnere la modalità. Dettagli: [SPIKE-002](../spikes/SPIKE-002-orologio-poca-luce.md).
 - La morte del processo non produce callback: lo stato si salva anche a ogni comando e transizione di fase e, mentre una fase scorre, a ogni secondo mostrato; dopo la morte del processo si riparte in pausa dall'ultimo secondo mostrato.
 
 ## Interfaccia

@@ -52,12 +52,16 @@ Le novità di ogni versione sono in [`CHANGELOG.md`](CHANGELOG.md).
 
 L'app non ha una voce nel launcher: è un salvaschermo.
 
-1. Apri **Impostazioni › Display › Salvaschermo** e attiva **Usa il salvaschermo**.
+1. Apri **Impostazioni › Display e tocco › Salvaschermo** e attiva **Usa il salvaschermo**.
 2. In **Scegli un salvaschermo** seleziona **Pomodoro**.
 3. In **Mostra quando** scegli **Durante la ricarica** (su alcuni Pixel il salvaschermo parte solo in carica wireless finché non si cambia questa opzione).
 4. Metti il telefono in carica e lascia scadere il timeout dello schermo, oppure avvia l'anteprima dalle stesse impostazioni.
 
 Tocca **Avvia** per far partire il primo pomodoro. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca **Avvia** per riprendere.
+
+### Se la stanza è buia
+
+In una stanza buia il sistema sostituisce il Pomodoro con il proprio orologio notturno e la fase in corso va in pausa; quando torna la luce il Pomodoro ricompare, in pausa. L'app non può impedirlo: per evitarlo spegni **Impostazioni › Display e tocco › Salvaschermo › Modalità Luce scarsa** (in inglese **Screen saver › Low light mode**).
 
 ## Sviluppo
 

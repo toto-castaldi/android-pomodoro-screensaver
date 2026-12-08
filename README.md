@@ -19,7 +19,7 @@
 
 ## Cosa fa
 
-Il salvaschermo mostra la fase in corso, il tempo rimasto, la posizione nel ciclo e tre icone: Suono on/off a sinistra, ambra quando il suono è attivo, Avvia/Pausa e Salta fase a destra. Con il telefono in orizzontale il tempo è grande quanto lo schermo, leggibile da lontano; in verticale i contenuti sono in colonna. A fine fase lo schermo lampeggia finché non lo tocchi, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
+Il salvaschermo mostra la fase in corso, il tempo rimasto, la posizione nel ciclo e due icone: Suono on/off a sinistra, ambra quando il suono è attivo, e Salta fase a destra. Un tocco sulle cifre del tempo avvia la fase, la mette in pausa e la riprende. Con il telefono in orizzontale il tempo è grande quanto lo schermo, leggibile da lontano; in verticale i contenuti sono in colonna. A fine fase lo schermo lampeggia finché non lo tocchi, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
 
 - Ciclo classico: 25 minuti di lavoro, 5 di pausa breve, 15 di pausa lunga dopo il quarto pomodoro.
 - Avviso silenzioso a lampeggio (al massimo tre lampi al secondo); suono di notifica solo se lo attivi, mai quando il telefono è silenziato.
@@ -37,7 +37,7 @@ In orizzontale:
 In verticale:
 
 <p align="center">
-  <img src="docs/images/portrait.png" alt="Pomodoro di lavoro in corso, in verticale, con le icone del suono a sinistra, di Pausa e Salta fase a destra" width="300">
+  <img src="docs/images/portrait.png" alt="Pomodoro di lavoro in corso, in verticale, con le icone del suono a sinistra e di Salta fase a destra" width="300">
 </p>
 
 Screenshot e animazione sono catturati da un Pixel 11 Pro, il dispositivo di riferimento, e ritagliati sui contenuti.
@@ -67,7 +67,7 @@ L'app non ha una voce nel launcher: è un salvaschermo.
 
 Il suono di fine fase si attiva con l'icona dell'altoparlante nel salvaschermo oppure da **Personalizza**, nella stessa schermata delle impostazioni, con l'interruttore **Suono di fine fase**. Da **Personalizza** si sceglie anche l'**Animazione di fine pomodoro**: **Anelli** o **Bevi un bicchiere d'acqua**, dalla successiva apertura del salvaschermo.
 
-Tocca l'icona **Avvia** (▶) per far partire il primo pomodoro. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: toccala di nuovo per riprendere.
+Tocca le cifre del tempo per far partire il primo pomodoro e toccale di nuovo per metterlo in pausa. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca il tempo per riprendere.
 
 ### Se la stanza è buia
 

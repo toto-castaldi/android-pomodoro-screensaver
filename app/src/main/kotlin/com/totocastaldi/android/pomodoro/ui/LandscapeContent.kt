@@ -44,12 +44,16 @@ import kotlin.math.roundToInt
 
 /**
  * The content on a wide screen (REQ-DREAM-003): the remaining time, as large as the space allows, above one row with
- * the sound control, the information on the phase at the center of the screen, and the timer controls.
+ * the sound control, the information on the phase at the center of the screen, and the skip control.
  */
 @Composable
 internal fun LandscapeContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActions, modifier: Modifier) {
     Column(modifier.fillMaxSize()) {
-        LargeTime(formatMinutesSeconds(ui.remaining), Modifier.weight(1f).fillMaxWidth())
+        LargeTime(
+            formatMinutesSeconds(ui.remaining),
+            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.timeControl(ui.status, actions)
+        )
         Spacer(Modifier.height(ROW_SPACING))
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().heightIn(min = CONTROL_SIZE)) {
             val controls = ui.status != TimerUi.Status.FINISHED
@@ -57,13 +61,7 @@ internal fun LandscapeContent(ui: TimerUi, soundEnabled: Boolean, actions: Scree
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().phaseInfoPadding(controls)) {
                 PhaseInfo(ui)
             }
-            if (controls) {
-                TimerControls(
-                    ui.status == TimerUi.Status.RUNNING,
-                    actions,
-                    Modifier.align(Alignment.CenterEnd)
-                )
-            }
+            if (controls) SkipControl(actions, Modifier.align(Alignment.CenterEnd))
         }
     }
 }
@@ -77,9 +75,8 @@ private fun Modifier.phaseInfoPadding(controls: Boolean): Modifier {
     val cutout = WindowInsets.displayCutout.asPaddingValues()
     val direction = LocalLayoutDirection.current
     val startMinusEnd = cutout.calculateEndPadding(direction) - cutout.calculateStartPadding(direction)
-    val minStart = if (controls) CONTROL_SIZE + ROW_SPACING else 0.dp
-    val minEnd = if (controls) CONTROL_SIZE * 2 + ROW_SPACING else 0.dp
-    val end = max(minEnd, minStart - startMinusEnd)
+    val min = if (controls) CONTROL_SIZE + ROW_SPACING else 0.dp
+    val end = max(min, min - startMinusEnd)
     return padding(start = end + startMinusEnd, end = end)
 }
 
@@ -121,10 +118,11 @@ private fun Modifier.shrinkToFitWidth() = layout { measurable, constraints ->
 
 /**
  * The [time] on the largest size that fits. The text takes only the height of its digits, without the space that the
- * font reserves above and below them, so the height of the screen limits the size as little as possible.
+ * font reserves above and below them, so the height of the screen limits the size as little as possible;
+ * [digitsModifier] applies to that area.
  */
 @Composable
-private fun LargeTime(time: String, modifier: Modifier) {
+private fun LargeTime(time: String, modifier: Modifier, digitsModifier: Modifier) {
     val style = MaterialTheme.typography.displayLarge.copy(
         lineHeight = TextUnit.Unspecified,
         letterSpacing = 0.sp,
@@ -151,7 +149,7 @@ private fun LargeTime(time: String, modifier: Modifier) {
             style = style.copy(fontSize = fontSize),
             maxLines = 1,
             softWrap = false,
-            modifier = Modifier
+            modifier = digitsModifier
                 .testTag(PomodoroTags.REMAINING)
                 .layout { measurable, constraints ->
                     val text = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))

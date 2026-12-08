@@ -4,30 +4,40 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.totocastaldi.android.pomodoro.R
 import com.totocastaldi.android.pomodoro.TimerSession
+import com.totocastaldi.android.pomodoro.TimerUi
 import com.totocastaldi.android.pomodoro.timer.Clock
 import com.totocastaldi.android.pomodoro.timer.PhaseDurations
 import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,16 +58,24 @@ class PomodoroScreenTest {
 
     private fun text(id: Int, vararg args: Any) = resources.getString(id, *args)
 
-    private fun show() = showScreen {
-        PomodoroScreen(
-            session.ui,
-            soundEnabled = session.sound.enabled,
-            actions = ScreenActions(session::toggle, session.sound::toggle, session::confirm, session::skip)
-        )
+    private fun show() = showScreen { SessionScreen() }
+
+    @Composable
+    private fun SessionScreen() = PomodoroScreen(
+        session.ui,
+        soundEnabled = session.sound.enabled,
+        actions = ScreenActions(session::toggle, session.sound::toggle, session::confirm, session::skip)
+    )
+
+    private fun showScreen(size: DpSize = PORTRAIT, screen: @Composable () -> Unit) = compose.setContent {
+        DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size), screen)
     }
 
-    private fun showScreen(screen: @Composable () -> Unit) = compose.setContent {
-        DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 918.dp)), screen)
+    private fun tapTime() = compose.onNodeWithTag(PomodoroTags.REMAINING).performClick()
+
+    /** The time is read together with the action of a tap on it. */
+    private fun assertTimeAction(action: Int) {
+        compose.onNodeWithTag(PomodoroTags.REMAINING).assertIsDisplayed().assertHasClickLabel(text(action))
     }
 
     @Test
@@ -67,22 +85,22 @@ class PomodoroScreenTest {
         compose.onNodeWithText(text(R.string.phase_work), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.cycle_position, 1, 4), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.paused), useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithContentDescription(text(R.string.action_start)).assertIsDisplayed()
+        assertTimeAction(R.string.action_start)
     }
 
     @Test
-    fun theButtonStartsPausesAndResumesAndShowsItsAction() {
+    fun aTapOnTheTimeStartsPausesAndResumes() {
         show()
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
-        compose.onNodeWithContentDescription(text(R.string.action_pause)).assertIsDisplayed()
+        tapTime()
+        assertTimeAction(R.string.action_pause)
         now += 90.seconds
         session.tick()
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("23:30")
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
-        compose.onNodeWithContentDescription(text(R.string.action_start)).assertIsDisplayed()
+        tapTime()
+        assertTimeAction(R.string.action_start)
         compose.onNodeWithText(text(R.string.paused), useUnmergedTree = true).assertIsDisplayed()
         now += 5.minutes
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        tapTime()
         now += 30.seconds
         session.tick()
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("23:00")
@@ -91,7 +109,7 @@ class PomodoroScreenTest {
     @Test
     fun aFinishedPhaseShowsTheNextOneAndATapStartsIt() {
         show()
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        tapTime()
         now += 25.minutes
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
@@ -107,14 +125,14 @@ class PomodoroScreenTest {
         session.tick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithContentDescription(text(R.string.action_pause)).assertIsDisplayed()
+        assertTimeAction(R.string.action_pause)
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("04:56")
     }
 
     @Test
     fun aTapDuringTheTransitionShowsTheBreakAtOnce() {
         show()
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        tapTime()
         now += 25.minutes
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
@@ -125,13 +143,51 @@ class PomodoroScreenTest {
     }
 
     @Test
+    fun inPortraitATapOnTheDigitsConfirmsAndEndsTheTransition() = checkTapsOnTheDigits(PORTRAIT)
+
+    @Test
+    fun inLandscapeATapOnTheDigitsConfirmsAndEndsTheTransition() = checkTapsOnTheDigits(LANDSCAPE)
+
+    /** Taps on the same point of the screen, on the digits: they never pause the phase that they have started. */
+    private fun checkTapsOnTheDigits(size: DpSize) {
+        showScreen(size) { SessionScreen() }
+        val digits = compose.onNodeWithTag(PomodoroTags.REMAINING).fetchSemanticsNode().boundsInRoot.center
+        tapScreen(digits)
+        now += 25.minutes
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
+        tapScreen(digits)
+        assertRunning(transition = true)
+        tapScreen(digits)
+        assertRunning(transition = false)
+        now += 5.minutes
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
+        tapScreen(digits)
+        assertRunning(transition = false)
+    }
+
+    private fun assertRunning(transition: Boolean) {
+        assertEquals(TimerUi.Status.RUNNING, session.ui.status)
+        assertEquals(transition, session.ui.transition)
+    }
+
+    private fun tapScreen(point: Offset) {
+        val screen = compose.onNodeWithTag(PomodoroTags.SCREEN)
+        val origin = screen.fetchSemanticsNode().boundsInRoot.topLeft
+        screen.performTouchInput { click(point - origin) }
+        compose.waitForIdle()
+    }
+
+    @Test
     fun theEndOfABreakPlaysNoTransition() {
         show()
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        tapTime()
         now += 25.minutes
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).performClick()
+        assertEquals(TimerUi.Status.RUNNING, session.ui.status)
         now += 5.minutes
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
@@ -165,7 +221,7 @@ class PomodoroScreenTest {
     fun aCompletedPomodoroAddsOneToTheDailyCount() {
         show()
         dailyCount().assertContentDescriptionEquals(plural(0))
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        tapTime()
         now += 25.minutes
         session.tick()
         dailyCount().assertContentDescriptionEquals(plural(1))
@@ -193,7 +249,7 @@ class PomodoroScreenTest {
         compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithContentDescription(text(R.string.action_pause)).assertIsDisplayed()
+        assertTimeAction(R.string.action_pause)
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
         dailyCount().assertContentDescriptionEquals(plural(0))
     }
@@ -201,10 +257,20 @@ class PomodoroScreenTest {
     @Test
     fun theSkipButtonIsHiddenWhileAPhaseIsFinished() {
         show()
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        tapTime()
         now += 25.minutes
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
         compose.onNodeWithTag(PomodoroTags.SKIP).assertDoesNotExist()
     }
+
+    private companion object {
+        val PORTRAIT = DpSize(411.dp, 918.dp)
+        val LANDSCAPE = DpSize(918.dp, 411.dp)
+    }
 }
+
+/** The action that accessibility services read for a tap on the node. */
+internal fun SemanticsNodeInteraction.assertHasClickLabel(label: String) = assert(
+    SemanticsMatcher("the click label is $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
+)

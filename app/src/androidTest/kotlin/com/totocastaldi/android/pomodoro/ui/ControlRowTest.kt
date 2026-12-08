@@ -3,6 +3,7 @@ package com.totocastaldi.android.pomodoro.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -10,25 +11,31 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.WindowInsets
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.totocastaldi.android.pomodoro.TimerUi
 import com.totocastaldi.android.pomodoro.timer.Phase
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -45,6 +52,7 @@ class ControlRowTest {
 
     private var running by mutableStateOf(false)
     private var sound by mutableStateOf(false)
+    private var otherActions = 0
 
     @Test
     fun italianPortrait() = checkIcons("it", PORTRAIT, ITALIAN)
@@ -64,13 +72,20 @@ class ControlRowTest {
     @Test
     fun landscapeColors() = checkColors(LANDSCAPE)
 
-    /** [labels]: those of a paused phase with the sound off, then those of a running phase with the sound on. */
+    /** The time reads the action of a tap on it, besides the remaining time. */
+    private fun assertTime(action: String) {
+        compose.onNodeWithTag(PomodoroTags.REMAINING).assertTextEquals("25:00").assertHasClickLabel(action)
+    }
+
+    /** [labels]: the action of the time and the controls, first paused without sound, then running with it. */
     private fun checkIcons(language: String, size: DpSize, labels: Pair<List<String>, List<String>>) {
         show(language, size)
-        assertIcons(labels.first)
+        assertTime(labels.first.first())
+        assertIcons(labels.first.drop(1))
         running = true
         sound = true
-        assertIcons(labels.second)
+        assertTime(labels.second.first())
+        assertIcons(labels.second.drop(1))
     }
 
     private fun assertIcons(labels: List<String>) {
@@ -80,27 +95,58 @@ class ControlRowTest {
             val text = SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)
             compose.onNode(text and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).assertDoesNotExist()
         }
-        val (toggle, sound, skip) = CONTROLS.map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+        val (sound, skip) = CONTROLS.map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
         val middle = compose.onNodeWithTag(PomodoroTags.SCREEN).fetchSemanticsNode().boundsInRoot.center.x
-        assertTrue("$sound, $toggle, $skip", sound.right < middle && middle < toggle.left && toggle.right <= skip.left)
-        assertEquals(sound.center.y, toggle.center.y, 1f)
+        assertTrue("$sound, $skip", sound.right < middle && middle < skip.left)
         assertEquals(sound.center.y, skip.center.y, 1f)
     }
 
     private fun checkColors(size: DpSize) {
         show("en", size)
         val neutral = iconColor(PomodoroTags.SKIP)
-        assertSimilar(neutral, iconColor(PomodoroTags.TOGGLE))
+        val pausedTime = timePixels()
         assertSimilar(neutral, iconColor(PomodoroTags.SOUND))
         compose.onNodeWithTag(PomodoroTags.SOUND).performClick()
         assertTrue(sound)
         assertSimilar(dimmed(SOUND_ON_COLOR), iconColor(PomodoroTags.SOUND))
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        compose.onNodeWithTag(PomodoroTags.REMAINING).performClick()
         assertTrue(running)
-        assertSimilar(neutral, iconColor(PomodoroTags.TOGGLE))
+        assertTrue("the digits change when the phase starts", pausedTime.contentEquals(timePixels()))
         assertSimilar(neutral, iconColor(PomodoroTags.SKIP))
         compose.onNodeWithTag(PomodoroTags.SOUND).performClick()
         assertSimilar(neutral, iconColor(PomodoroTags.SOUND))
+    }
+
+    private fun timePixels(): IntArray = compose.onNodeWithTag(PomodoroTags.REMAINING).captureToImage().let { image ->
+        IntArray(image.width * image.height).also { image.readPixels(it) }
+    }
+
+    @Test
+    fun portraitTapsOutsideTheControls() = checkTapsOutsideTheControls(PORTRAIT)
+
+    @Test
+    fun landscapeTapsOutsideTheControls() = checkTapsOutsideTheControls(LANDSCAPE)
+
+    /** Taps on a grid of points of the screen: only those on the time and on the two controls do something. */
+    private fun checkTapsOutsideTheControls(size: DpSize) {
+        show("en", size)
+        val screen = compose.onNodeWithTag(PomodoroTags.SCREEN)
+        val bounds = screen.fetchSemanticsNode().boundsInRoot
+        val areas = (CONTROLS + PomodoroTags.REMAINING)
+            .map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot.translate(-bounds.topLeft) }
+        val outside = (1 until GRID).flatMap { x ->
+            (1 until GRID).map { y -> Offset(bounds.width * x / GRID, bounds.height * y / GRID) }
+        }.filterNot { point -> areas.any { it.inflate(2f).contains(point) } }
+        assertTrue("${outside.size} points", outside.size > GRID)
+        listOf(false, true).forEach { state ->
+            running = state
+            compose.waitForIdle()
+            outside.forEach { screen.performTouchInput { click(it) } }
+            compose.waitForIdle()
+            assertEquals(state, running)
+            assertFalse(sound)
+            assertEquals(0, otherActions)
+        }
     }
 
     /** The color of the icon: the brightest of its control, whose edges are checked to be black. */
@@ -129,7 +175,9 @@ class ControlRowTest {
 
     private fun show(language: String, size: DpSize) = compose.setContent {
         DeviceConfigurationOverride(
-            DeviceConfigurationOverride.ForcedSize(size) then
+            // Without the camera cutout of the phone, whose side depends on how the phone is turned.
+            DeviceConfigurationOverride.WindowInsets(WindowInsetsCompat.Builder().build()) then
+                DeviceConfigurationOverride.ForcedSize(size) then
                 DeviceConfigurationOverride.Locales(LocaleList(language))
         ) {
             val status = if (running) TimerUi.Status.RUNNING else TimerUi.Status.PAUSED
@@ -139,8 +187,8 @@ class ControlRowTest {
                 actions = ScreenActions(
                     onToggle = { running = !running },
                     onToggleSound = { sound = !sound },
-                    onConfirm = {},
-                    onSkip = {}
+                    onConfirm = { otherActions++ },
+                    onSkip = { otherActions++ }
                 )
             )
         }
@@ -151,12 +199,13 @@ class ControlRowTest {
         val PORTRAIT = DpSize(411.dp, 918.dp)
         val LANDSCAPE = DpSize(918.dp, 411.dp)
 
-        val CONTROLS = listOf(PomodoroTags.TOGGLE, PomodoroTags.SOUND, PomodoroTags.SKIP)
+        val CONTROLS = listOf(PomodoroTags.SOUND, PomodoroTags.SKIP)
         val ITALIAN = listOf("Avvia", "Suono off", "Salta fase") to listOf("Pausa", "Suono on", "Salta fase")
         val ENGLISH = listOf("Start", "Sound off", "Skip phase") to listOf("Pause", "Sound on", "Skip phase")
 
         /** More than the time the press highlight of a control takes to fade. */
         const val RIPPLE_MILLIS = 1000L
+        const val GRID = 12
         const val COLOR_TOLERANCE = 0.06f
     }
 }

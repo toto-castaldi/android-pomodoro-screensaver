@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-015-durata-lampeggio",
   "dependencies": [
     "US-011"
   ],
@@ -31,5 +32,8 @@
     "Fermato il lampeggio, la fase resta terminata in attesa di conferma: lo schermo mostra gli stessi contenuti fermi su nero, attenuati, con la luminosità ridotta e lo spostamento anti burn-in; un tocco in qualunque punto avvia la fase successiva, con l'animazione di fine pomodoro se era un pomodoro di lavoro.",
     "Se il salvaschermo si chiude con una fase terminata, alla riapertura il lampeggio riparte per l'intera durata scelta, anche se prima si era già fermato.",
     "Lampeggio a tempo e attesa dopo il lampeggio sono verificati sul Pixel di riferimento, in verticale e in orizzontale."
-  ]
+  ],
+  "outcome": "Durata del lampeggio di fine fase (FlashDuration, pref_flash_duration) scelta da «Personalizza», misurata dalla TimerSession con l'orologio iniettato; finito il tempo la fase attende il tocco con contenuti attenuati e anti burn-in. Corretta la luminosità, che riaprendo su una fase terminata restava piena perché l'overlay di SystemUI copiava gli attributi della finestra. Verifiche: gate; 57 test strumentali sul Pixel 11 Pro in verticale dopo l'integrazione di US-017; prima dell'integrazione, con l'app di debug e il salvaschermo reale avviato da adb, durata 15 s impostata nel file delle preferenze, in verticale e in orizzontale: lampeggio di 15 s a fine lavoro e a fine pausa, attesa con luminosità da 0,6 a 0,04 e poi attenuata, tocco che avvia la fase successiva; in verticale anche ripartenza del lampeggio alla riapertura e spostamento anti burn-in. Con il telefono in orizzontale ControlRowTest.landscapeColors fallisce, come su main senza US-015.",
+  "changelog": "Added: da «Personalizza» si sceglie la durata del lampeggio di fine fase: fino al tocco, 5, 15, 30 o 60 secondi",
+  "closed_at": "2026-12-08"
 }

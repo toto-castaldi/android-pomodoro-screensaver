@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -40,17 +41,20 @@ class SettingsActivityTest {
     private val dreamStore = TimerStore.of(context)
     private var original = false
     private var originalAnimation = PomodoroAnimation.DEFAULT
+    private var originalFlash = FlashDuration.DEFAULT
 
     @Before
     fun readTheChoice() {
         original = runBlocking { dreamStore.loadSoundEnabled() }
         originalAnimation = runBlocking { dreamStore.loadAnimation() }
+        originalFlash = runBlocking { dreamStore.loadFlashDuration() }
     }
 
     @After
     fun restoreTheChoice() {
         save(original)
         save(originalAnimation)
+        save(originalFlash)
     }
 
     private fun save(animation: PomodoroAnimation) {
@@ -83,6 +87,43 @@ class SettingsActivityTest {
                 option(animation).assertTextEquals(context.getString(animation.title)).performClick()
                 waitForAnimation(animation)
                 waitForSaved(animation)
+            }
+        }
+    }
+
+    private fun save(duration: FlashDuration) {
+        dreamStore.saveFlashDuration(duration)
+        waitForSaved(duration)
+    }
+
+    private fun waitForSaved(duration: FlashDuration) {
+        runBlocking { dreamStore.flashDuration.first { it == duration } }
+    }
+
+    private fun option(duration: FlashDuration) = compose.onNodeWithTag(PomodoroTags.SETTINGS_FLASH + duration.id)
+
+    /** Waits for the list of all the durations with only [chosen] selected. */
+    private fun waitForFlash(chosen: FlashDuration) = compose.waitUntil(TIMEOUT_MS) {
+        runCatching {
+            FlashDuration.entries.forEach {
+                if (it == chosen) option(it).assertIsSelected() else option(it).assertIsNotSelected()
+            }
+        }.isSuccess
+    }
+
+    private fun label(duration: FlashDuration) = duration.limit?.inWholeSeconds?.toInt()
+        ?.let { context.resources.getQuantityString(R.plurals.flash_seconds, it, it) }
+        ?: context.getString(R.string.flash_until_tap)
+
+    @Test
+    fun theScreenShowsTheSavedFlashDurationAndSavesTheOneTapped() {
+        save(FlashDuration.UNTIL_TAP)
+        ActivityScenario.launch(SettingsActivity::class.java).use {
+            waitForFlash(FlashDuration.UNTIL_TAP)
+            for (duration in FlashDuration.entries.reversed()) {
+                option(duration).performScrollTo().assertTextEquals(label(duration)).performClick()
+                waitForFlash(duration)
+                waitForSaved(duration)
             }
         }
     }

@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
+import com.totocastaldi.android.pomodoro.FlashDuration
 import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.TimerState
@@ -24,10 +25,10 @@ import kotlinx.coroutines.sync.withLock
 private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "pomodoro")
 
 /**
- * Reads and writes the timer state, the daily count and the choices of the end-of-phase sound and of the transition
- * animation on disk. Writes run in a scope of their own, not in the screensaver's one, so the last state is written
- * even when the screensaver closes and is destroyed right after; they run one at a time in the order of the calls, so
- * the last one wins.
+ * Reads and writes the timer state, the daily count and the choices of the end-of-phase sound, of the transition
+ * animation and of the duration of the flash on disk. Writes run in a scope of their own, not in the screensaver's
+ * one, so the last state is written even when the screensaver closes and is destroyed right after; they run one at a
+ * time in the order of the calls, so the last one wins.
  */
 class TimerStore(
     private val dataStore: DataStore<Preferences>,
@@ -84,6 +85,19 @@ class TimerStore(
     fun saveAnimation(animation: PomodoroAnimation) {
         writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
             writeLock.withLock { dataStore.edit { it.writeAnimation(animation) } }
+        }
+    }
+
+    /** The choice of how long the alert flashes, until the tap without a valid one, now and at every change. */
+    val flashDuration: Flow<FlashDuration> = dataStore.data.map { it.readFlashDuration() }.distinctUntilChanged()
+
+    /** The saved choice of how long the alert flashes. */
+    suspend fun loadFlashDuration(): FlashDuration = flashDuration.first()
+
+    /** Saves the choice of how long the alert flashes; call it from the main thread. */
+    fun saveFlashDuration(duration: FlashDuration) {
+        writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            writeLock.withLock { dataStore.edit { it.writeFlashDuration(duration) } }
         }
     }
 

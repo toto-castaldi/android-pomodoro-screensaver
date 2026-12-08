@@ -19,7 +19,7 @@
 
 ## Cosa fa
 
-Il salvaschermo mostra il tempo rimasto e, senza scritte, l'icona della fase (un computer portatile per il lavoro, una tazza di caffè per la pausa), grigia e con accanto due barre quando il timer è fermo, e i quattro pomodori del ciclo, colorati quelli già passati e grigi gli altri, con accanto il numero dei pomodori completati oggi. I comandi sono due icone: Suono on/off a sinistra, ambra quando il suono è attivo, e Salta fase a destra. Un tocco sulle cifre del tempo avvia la fase, la mette in pausa e la riprende. Con il telefono in orizzontale il tempo è grande quanto lo schermo, leggibile da lontano; in verticale i contenuti sono in colonna. A fine fase lo schermo lampeggia finché non lo tocchi, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
+Il salvaschermo mostra il tempo rimasto e, senza scritte, l'icona della fase (un computer portatile per il lavoro, una tazza di caffè per la pausa), grigia e con accanto due barre quando il timer è fermo, e i quattro pomodori del ciclo, colorati quelli già passati e grigi gli altri, con accanto il numero dei pomodori completati oggi. I comandi sono due icone: Suono on/off a sinistra, ambra quando il suono è attivo, e Salta fase a destra. Un tocco sulle cifre del tempo avvia la fase, la mette in pausa e la riprende. Con il telefono in orizzontale il tempo è grande quanto lo schermo, leggibile da lontano; in verticale i contenuti sono in colonna. A fine fase lo schermo lampeggia finché non lo tocchi, o per il tempo che scegli, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
 
 - Ciclo classico: 25 minuti di lavoro, 5 di pausa breve, 15 di pausa lunga dopo il quarto pomodoro.
 - Avviso silenzioso a lampeggio (al massimo tre lampi al secondo); suono di notifica solo se lo attivi, mai quando il telefono è silenziato.
@@ -65,7 +65,7 @@ L'app non ha una voce nel launcher: è un salvaschermo.
 3. In **Mostra quando** scegli **Durante la ricarica** (su alcuni Pixel il salvaschermo parte solo in carica wireless finché non si cambia questa opzione).
 4. Metti il telefono in carica e lascia scadere il timeout dello schermo, oppure avvia l'anteprima dalle stesse impostazioni.
 
-Il suono di fine fase si attiva con l'icona dell'altoparlante nel salvaschermo oppure da **Personalizza**, nella stessa schermata delle impostazioni, con l'interruttore **Suono di fine fase**. Da **Personalizza** si sceglie anche l'**Animazione di fine pomodoro**: **Anelli** o **Bevi un bicchiere d'acqua**, dalla successiva apertura del salvaschermo.
+Il suono di fine fase si attiva con l'icona dell'altoparlante nel salvaschermo oppure da **Personalizza**, nella stessa schermata delle impostazioni, con l'interruttore **Suono di fine fase**. Da **Personalizza** si sceglie anche l'**Animazione di fine pomodoro**: **Anelli** o **Bevi un bicchiere d'acqua**, e la **Durata del lampeggio di fine fase**: **Fino al tocco**, 5, 15, 30 o 60 secondi, dopo i quali lo schermo resta fermo in attesa del tocco. Le scelte valgono dalla successiva apertura del salvaschermo.
 
 Tocca le cifre del tempo per far partire il primo pomodoro e toccale di nuovo per metterlo in pausa. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca il tempo per riprendere.
 

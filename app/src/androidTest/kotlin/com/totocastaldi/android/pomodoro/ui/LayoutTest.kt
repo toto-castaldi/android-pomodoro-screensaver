@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.toSize
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.totocastaldi.android.pomodoro.AlertSetting
+import com.totocastaldi.android.pomodoro.FlashDuration
 import com.totocastaldi.android.pomodoro.TimerSession
 import com.totocastaldi.android.pomodoro.TimerUi
 import com.totocastaldi.android.pomodoro.timer.Clock
@@ -110,7 +112,8 @@ class LayoutTest {
     fun rotatingChangesNeitherTheTimeNorTheStateAndTheAlertAndTheTransitionCoverTheScreen() {
         var now = Duration.ZERO
         val durations = PhaseDurations.STANDARD
-        val session = TimerSession(durations, Clock { now }, PomodoroTimer.restore(null, durations)) {}
+        val alert = AlertSetting(flash = FlashDuration.SECONDS_5)
+        val session = TimerSession(durations, Clock { now }, PomodoroTimer.restore(null, durations), alert) {}
         val actions = ScreenActions(session::toggle, session.sound::toggle, session::confirm, session::skip)
         compose.setContent {
             Device("it", size) { PomodoroScreen(session.ui, session.sound.enabled, actions) }
@@ -128,7 +131,13 @@ class LayoutTest {
             assertEquals(TimerUi.Status.FINISHED, session.ui.status)
             assertCoversTheScreen(PomodoroTags.ALERT)
         }
-        compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
+        now += 5.seconds
+        session.tick()
+        inBothOrientations {
+            assertEquals(TimerUi.Status.FINISHED, session.ui.status)
+            assertCoversTheScreen(PomodoroTags.WAITING)
+        }
+        compose.onNodeWithTag(PomodoroTags.WAITING).performClick()
         inBothOrientations {
             assertTrue(session.ui.transition)
             assertCoversTheScreen(PomodoroTags.TRANSITION)
@@ -148,9 +157,10 @@ class LayoutTest {
         compose.setContent { Device(language, size, fontScale, cutout) { Screen(ui) } }
         val phases = listOf(Phase.FIRST, Phase(PhaseType.SHORT_BREAK, 1), Phase(PhaseType.LONG_BREAK, 4))
         for (phase in phases) {
-            for (status in TimerUi.Status.entries) {
+            // A finished phase is checked also after the flash, when it waits for the tap.
+            for ((status, flashing) in TimerUi.Status.entries.map { it to false } + (TimerUi.Status.FINISHED to true)) {
                 for (count in listOf(0, 6, 12)) {
-                    ui = TimerUi(phase, 25.minutes, status, completedToday = count)
+                    ui = TimerUi(phase, 25.minutes, status, completedToday = count, flashing = flashing)
                     compose.waitForIdle()
                     checkLayout("$ui", size.width > size.height, cutout)
                 }

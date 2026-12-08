@@ -2,6 +2,7 @@ package com.totocastaldi.android.pomodoro.persistence
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import com.totocastaldi.android.pomodoro.FlashDuration
 import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
@@ -79,4 +80,12 @@ fun Preferences.readAnimation(): PomodoroAnimation = PomodoroAnimation.ofId(this
 /** Writes the choice of the transition animation. */
 fun MutablePreferences.writeAnimation(animation: PomodoroAnimation) {
     this[TimerKeys.ANIMATION] = animation.id
+}
+
+/** The saved choice of how long the alert flashes: until the tap without a known one (REQ-ALERT-001). */
+fun Preferences.readFlashDuration(): FlashDuration = FlashDuration.ofId(this[TimerKeys.FLASH_DURATION])
+
+/** Writes the choice of how long the alert flashes. */
+fun MutablePreferences.writeFlashDuration(duration: FlashDuration) {
+    this[TimerKeys.FLASH_DURATION] = duration.id
 }

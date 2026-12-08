@@ -106,6 +106,19 @@ class PhaseInfoTest {
         assertEquals(setOf(Color.White, Color.Black), backgrounds.toSet())
     }
 
+    /** The wait after the flash: the icon of the next phase, dimmed and without the one of the paused state. */
+    @Test
+    fun theIconsAreDimmedAfterTheFlash() {
+        show("en", PORTRAIT)
+        val phase = Phase(PhaseType.SHORT_BREAK, 2)
+        show(phase, TimerUi.Status.RUNNING)
+        val running = pixels(PomodoroTags.PHASE)
+        show(phase, TimerUi.Status.FINISHED, flashing = false)
+        assertSimilar(running.brightest(), pixels(PomodoroTags.PHASE).brightest())
+        assertTrue(running.litColumns() == pixels(PomodoroTags.PHASE).litColumns())
+        assertEquals(listOf(true, true, false, false), coloredPomodoros())
+    }
+
     @Test
     fun englishDescriptions() = checkDescriptions(
         "en",
@@ -144,8 +157,10 @@ class PhaseInfoTest {
     @Test
     fun theOnlyTextIsTheTime() {
         show("en", PORTRAIT)
-        TimerUi.Status.entries.forEach {
-            show(Phase.FIRST, it)
+        // A finished phase is checked also after the flash, when it waits for the tap.
+        val states = TimerUi.Status.entries.map { it to false } + (TimerUi.Status.FINISHED to true)
+        states.forEach { (status, flashing) ->
+            show(Phase.FIRST, status, flashing)
             val text = SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)
             compose.onNode(text, useUnmergedTree = true).assertTextEquals("25:00")
         }
@@ -178,8 +193,8 @@ class PhaseInfoTest {
     private fun assertSimilar(expected: Color, actual: Color) =
         assertTrue("$actual instead of $expected", abs(expected.green - actual.green) < COLOR_TOLERANCE)
 
-    private fun show(phase: Phase, status: TimerUi.Status) {
-        ui = ui.copy(phase = phase, status = status)
+    private fun show(phase: Phase, status: TimerUi.Status, flashing: Boolean = status == TimerUi.Status.FINISHED) {
+        ui = ui.copy(phase = phase, status = status, flashing = flashing)
         compose.waitForIdle()
     }
 

@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.totocastaldi.android.pomodoro.AlertSetting
+import com.totocastaldi.android.pomodoro.FlashDuration
 import com.totocastaldi.android.pomodoro.R
 import com.totocastaldi.android.pomodoro.TimerSession
 import com.totocastaldi.android.pomodoro.TimerUi
@@ -56,10 +58,10 @@ class PomodoroScreenTest {
 
     private fun text(id: Int, vararg args: Any) = resources.getString(id, *args)
 
-    private fun show() = showScreen { SessionScreen() }
+    private fun show(session: TimerSession = this.session) = showScreen { SessionScreen(session) }
 
     @Composable
-    private fun SessionScreen() = PomodoroScreen(
+    private fun SessionScreen(session: TimerSession = this.session) = PomodoroScreen(
         session.ui,
         soundEnabled = session.sound.enabled,
         actions = ScreenActions(session::toggle, session.sound::toggle, session::confirm, session::skip)
@@ -132,6 +134,66 @@ class PomodoroScreenTest {
         assertPhase(R.string.phase_short_break, R.string.running)
         assertTimeAction(R.string.action_pause)
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("04:56")
+    }
+
+    @Test
+    fun afterTheChosenTimeTheFlashStopsAndATapAnywhereStartsTheNextPhase() {
+        val alert = AlertSetting(flash = FlashDuration.SECONDS_5)
+        val session = TimerSession(durations, Clock { now }, PomodoroTimer.restore(null, durations), alert) {}
+        show(session)
+        session.toggle()
+        now += 25.minutes
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
+        now += 5.seconds
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
+        // The block of the content that is dimmed and moves against the burn-in.
+        compose.onNodeWithTag(PomodoroTags.CONTENT, useUnmergedTree = true).assertIsDisplayed()
+        val next = text(R.string.next_phase, text(R.string.phase_short_break))
+        assertPhase(next, R.string.tap_to_start)
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
+        compose.onNodeWithTag(PomodoroTags.SKIP).assertDoesNotExist()
+        compose.onNodeWithTag(PomodoroTags.WAITING).performTouchInput { click(topLeft + percentOffset(0.02f, 0.02f)) }
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertIsDisplayed()
+        compose.runOnIdle { assertEquals(TimerUi.Status.RUNNING, session.ui.status) }
+    }
+
+    @Test
+    fun afterTheFlashATapOnTheTimeConfirmsInPortrait() = checkTapOnTheTimeAfterTheFlash(PORTRAIT)
+
+    @Test
+    fun afterTheFlashATapOnTheTimeConfirmsInLandscape() = checkTapOnTheTimeAfterTheFlash(LANDSCAPE)
+
+    private fun checkTapOnTheTimeAfterTheFlash(size: DpSize) {
+        val alert = AlertSetting(flash = FlashDuration.SECONDS_5)
+        val session = TimerSession(durations, Clock { now }, PomodoroTimer.restore(null, durations), alert) {}
+        showScreen(size) { SessionScreen(session) }
+        session.toggle()
+        now += 25.minutes
+        session.tick()
+        now += 5.seconds
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.WAITING).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).performClick()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertIsDisplayed()
+        compose.runOnIdle { assertEquals(TimerUi.Status.RUNNING, session.ui.status) }
+    }
+
+    /** A touch that begins on the flash and ends after it stopped is still a tap. */
+    @Test
+    fun aTouchHeldWhileTheFlashStopsConfirms() {
+        val alert = AlertSetting(flash = FlashDuration.SECONDS_5)
+        val session = TimerSession(durations, Clock { now }, PomodoroTimer.restore(null, durations), alert) {}
+        show(session)
+        session.toggle()
+        now += 25.minutes
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.ALERT).performTouchInput { down(center) }
+        now += 5.seconds
+        session.tick()
+        compose.onNodeWithTag(PomodoroTags.WAITING).performTouchInput { up() }
+        compose.runOnIdle { assertEquals(TimerUi.Status.RUNNING, session.ui.status) }
     }
 
     @Test

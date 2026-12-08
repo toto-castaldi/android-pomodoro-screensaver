@@ -5,7 +5,8 @@
   "epic": "EPIC-001",
   "type": "Task",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "task/TEC-008-pixel-non-si-blocca",
   "dependencies": [],
   "design_references": [
     "design/configuration",
@@ -16,5 +17,7 @@
     "AGENTS.md §6 dice che, durante test e prove sul Pixel, gli agenti tengono attivo «Resta attivo» (global stay_on_while_plugged_in = 7) e rimettono il valore originale a fine lavori; con il lavoro parallelo lo attiva e lo ripristina l'orchestratore, non i singoli worker.",
     "docs/design/configuration.md descrive i passi senza contraddire le istruzioni del salvaschermo reale, che richiedono stay_on_while_plugged_in = 0: il valore 0 vale solo per far partire il salvaschermo con il timeout, poi si torna a 7; i test strumentali si fanno prima delle prove con il salvaschermo, che si chiude appena finita la prova perché mentre è attivo il telefono si blocca.",
     "La documentazione dice che gli agenti non cambiano le impostazioni di sicurezza del blocco schermo: il ritardo del blocco lo imposta e lo ripristina l'utente nelle impostazioni di Android, e se il telefono risulta bloccato gli si chiede di sbloccarlo."
-  ]
+  ],
+  "outcome": "Regola scritta in AGENTS.md §6 e passi in docs/design/configuration.md: «Resta attivo» a 7 durante test e prove, 0 solo per avviare il salvaschermo reale, ripristino a fine lavori (dell'orchestratore nel lavoro parallelo), blocco schermo lasciato all'utente. Solo documentazione: gate verde, passi non provati sul Pixel.",
+  "closed_at": "2026-12-08"
 }

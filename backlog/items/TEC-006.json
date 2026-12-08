@@ -5,7 +5,8 @@
   "epic": "EPIC-001",
   "type": "Task",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "task/TEC-006-readme-screenshot-animazione",
   "dependencies": [
     "US-008",
     "US-010",
@@ -19,5 +20,11 @@
     "Screenshot (in corso, in pausa, lampeggio) e animazione GIF del ciclo in docs/images/ sono ricatturati dal salvaschermo reale sul Pixel 11 Pro in orizzontale con l'interfaccia attuale, con tempi delle durate vere negli screenshot in corso e in pausa, senza notifiche o dati personali visibili e ottimizzati per il web.",
     "Il README mostra anche almeno uno screenshot in verticale con i pulsanti attuali.",
     "Testi e didascalie del README corrispondono all'interfaccia attuale (orizzontale e verticale, «Personalizza», immagine nell'elenco dei salvaschermi); nessuna modifica al codice dell'app."
-  ]
+  ],
+  "outcome": "Screenshot in orizzontale (in corso e in pausa a 24:49, lampeggio) e GIF del ciclo ricatturati, e nuovo screenshot in verticale (portrait.png), dal salvaschermo reale sul Pixel 11 Pro con l'app di debug in build locali non committate (durate vere per in corso, in pausa e verticale; lavoro di 20 secondi e pause vere per lampeggio e GIF). Immagini ritagliate sui contenuti, così non compare l'icona di stato del sistema (Wi-Fi), e ottimizzate: PNG da 10-21 KB, GIF da circa 600 KB. README allineato all'interfaccia attuale: orizzontale e verticale, Personalizza, immagine nell'elenco dei salvaschermi. Nessuna modifica al codice; gate superato.",
+  "manual_checks": [
+    "Aprire su GitHub il README del branch task/TEC-006-readme-screenshot-animazione (https://github.com/toto-castaldi/android-pomodoro-screensaver/tree/task/TEC-006-readme-screenshot-animazione): la GIF in alto si anima (fine pomodoro, lampeggio, animazione, pausa breve), i tre screenshot in orizzontale e quello in verticale si vedono, sono nitidi e mostrano l'interfaccia attuale, senza notifiche o dati personali; testi e didascalie corrispondono."
+  ],
+  "manual_check_result": "L'utente ha verificato il README del branch su GitHub e dichiara superata la verifica («TEC-006 verificato»).",
+  "closed_at": "2026-12-08"
 }

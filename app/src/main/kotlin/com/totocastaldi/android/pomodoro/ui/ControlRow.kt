@@ -3,101 +3,89 @@ package com.totocastaldi.android.pomodoro.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.totocastaldi.android.pomodoro.R
 
-/**
- * The three buttons on one row, of the same width and height: Start/Pause, whose label and icon say the action it
- * performs; Sound on/off, whose label and icon say the current state of the end-of-phase sound; Skip phase, which
- * ends the current phase and starts the next one (REQ-TIMER-003).
- */
+/** The controls on one row: [SoundControl] on the left, [TimerControls] on the right (REQ-DREAM-003). */
 @Composable
 internal fun ControlRow(running: Boolean, soundEnabled: Boolean, actions: ScreenActions) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.widthIn(max = CONTROL_ROW_MAX_WIDTH).fillMaxWidth().height(IntrinsicSize.Min)
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.widthIn(max = CONTROL_ROW_MAX_WIDTH).fillMaxWidth()
     ) {
-        val button = Modifier.weight(1f).fillMaxHeight()
-        Button(
-            onClick = actions.onToggle,
-            shape = MaterialTheme.shapes.large,
-            contentPadding = CONTROL_PADDING,
-            modifier = button.testTag(PomodoroTags.TOGGLE)
-        ) {
-            ControlLabel(
-                toggleIcon(running),
-                stringResource(toggleLabel(running))
-            )
-        }
-        OutlinedButton(
-            onClick = actions.onToggleSound,
-            shape = MaterialTheme.shapes.large,
-            contentPadding = CONTROL_PADDING,
-            modifier = button.testTag(PomodoroTags.SOUND)
-        ) {
-            ControlLabel(
-                soundIcon(soundEnabled),
-                stringResource(soundLabel(soundEnabled))
-            )
-        }
-        OutlinedButton(
-            onClick = actions.onSkip,
-            shape = MaterialTheme.shapes.large,
-            contentPadding = CONTROL_PADDING,
-            modifier = button.testTag(PomodoroTags.SKIP)
-        ) {
-            ControlLabel(R.drawable.ic_skip_next, stringResource(R.string.action_skip))
-        }
+        SoundControl(soundEnabled, actions)
+        TimerControls(running, actions)
     }
 }
 
-/** The content of a control button: the icon above and the label below, on two lines at most. */
+/** Sound on/off: the icon says the state of the end-of-phase sound, and only here is colored (REQ-ALERT-002). */
 @Composable
-private fun ControlLabel(@DrawableRes icon: Int, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(label, textAlign = TextAlign.Center, maxLines = 2)
+internal fun SoundControl(enabled: Boolean, actions: ScreenActions, modifier: Modifier = Modifier) {
+    ControlIcon(
+        if (enabled) R.drawable.ic_volume_up else R.drawable.ic_volume_off,
+        if (enabled) R.string.sound_on else R.string.sound_off,
+        actions.onToggleSound,
+        modifier.testTag(PomodoroTags.SOUND),
+        tint = if (enabled) SOUND_ON_COLOR else LocalContentColor.current
+    )
+}
+
+/**
+ * Start/Pause, whose icon says the action it performs, and Skip phase, which ends the current phase and starts the
+ * next one (REQ-TIMER-003). Their color does not depend on the state of the timer.
+ */
+@Composable
+internal fun TimerControls(running: Boolean, actions: ScreenActions, modifier: Modifier = Modifier) {
+    Row(modifier) {
+        ControlIcon(
+            if (running) R.drawable.ic_pause else R.drawable.ic_play,
+            if (running) R.string.action_pause else R.string.action_start,
+            actions.onToggle,
+            Modifier.testTag(PomodoroTags.TOGGLE)
+        )
+        ControlIcon(
+            R.drawable.ic_skip_next,
+            R.string.action_skip,
+            actions.onSkip,
+            Modifier.testTag(PomodoroTags.SKIP)
+        )
     }
 }
 
-/** Keeps the buttons from stretching over a wide screen. */
+/** A control: an icon without background or border, whose label is its accessibility description. */
+@Composable
+private fun ControlIcon(
+    @DrawableRes icon: Int,
+    @StringRes label: Int,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    tint: Color = LocalContentColor.current
+) {
+    IconButton(onClick, modifier.size(CONTROL_SIZE)) {
+        Icon(painterResource(icon), stringResource(label), Modifier.size(CONTROL_ICON_SIZE), tint)
+    }
+}
+
+/** The touch area of a control. */
+internal val CONTROL_SIZE = 56.dp
+
+private val CONTROL_ICON_SIZE = 32.dp
+
+/** Keeps the controls near each other on a wide screen. */
 private val CONTROL_ROW_MAX_WIDTH = 400.dp
 
-/** Narrow sides, so the labels have almost the whole width of their button. */
-private val CONTROL_PADDING = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
-
-@DrawableRes
-internal fun toggleIcon(running: Boolean) = if (running) R.drawable.ic_pause else R.drawable.ic_play
-
-@StringRes
-internal fun toggleLabel(running: Boolean) = if (running) R.string.action_pause else R.string.action_start
-
-@DrawableRes
-internal fun soundIcon(enabled: Boolean) = if (enabled) R.drawable.ic_volume_up else R.drawable.ic_volume_off
-
-@StringRes
-internal fun soundLabel(enabled: Boolean) = if (enabled) R.string.sound_on else R.string.sound_off
+private const val AMBER = 0xFFFFA726
+internal val SOUND_ON_COLOR = Color(AMBER)

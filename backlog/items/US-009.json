@@ -32,6 +32,7 @@
   "manual_checks": [
     "Con l'app di debug («Pomodoro debug» selezionata in Impostazioni › Display › Salvaschermo): tocca «Personalizza», attiva «Suono di fine fase» e fai partire il salvaschermo reale in carica: il pulsante mostra «Suono on» e a fine fase suona. Tocca il pulsante (diventa «Suono off»), chiudi il salvaschermo e riapri «Personalizza»: l'interruttore è spento."
   ],
+  "manual_check_result": "L'utente ha eseguito la verifica manuale sul Pixel con l'app di debug e la dichiara superata («US-009 verificato»).",
   "changelog": "Added: schermata delle impostazioni da «Personalizza» nel salvaschermo, con il suono di fine fase on/off",
   "closed_at": "2026-12-08"
 }

@@ -25,5 +25,6 @@
   "manual_checks": [
     "Aprire su GitHub il README del branch task/TEC-006-readme-screenshot-animazione (https://github.com/toto-castaldi/android-pomodoro-screensaver/tree/task/TEC-006-readme-screenshot-animazione): la GIF in alto si anima (fine pomodoro, lampeggio, animazione, pausa breve), i tre screenshot in orizzontale e quello in verticale si vedono, sono nitidi e mostrano l'interfaccia attuale, senza notifiche o dati personali; testi e didascalie corrispondono."
   ],
+  "manual_check_result": "L'utente ha verificato il README del branch su GitHub e dichiara superata la verifica («TEC-006 verificato»).",
   "closed_at": "2026-12-08"
 }

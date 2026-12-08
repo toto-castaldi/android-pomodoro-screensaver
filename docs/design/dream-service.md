@@ -47,7 +47,7 @@ Il salvaschermo è un solo `DreamService` interattivo del modulo `:app`, che osp
 
 ## Manifest
 
-Servizio con `android:permission="android.permission.BIND_DREAM_SERVICE"`, `android:exported="true"`, intent filter `android.service.dreams.DreamService` (categoria `DEFAULT`) e metadati `android.service.dream` che puntano a un XML `<dream>` con `android:showClockAndComplications="false"` e `android:settingsActivity`. Il nome nell'elenco dei salvaschermi è l'`android:label` del servizio. `SettingsActivity` è esportata, senza intent filter (nessuna voce nel launcher).
+Servizio con `android:permission="android.permission.BIND_DREAM_SERVICE"`, `android:exported="true"`, intent filter `android.service.dreams.DreamService` (categoria `DEFAULT`) e metadati `android.service.dream` che puntano a un XML `<dream>` con `android:showClockAndComplications="false"`, `android:settingsActivity` e `android:previewImage`. Il nome nell'elenco dei salvaschermi è l'`android:label` del servizio. L'immagine nell'elenco (`REQ-DREAM-005`) è l'`android:previewImage`, `@drawable/dream_preview` (disegno e sfondi in `configuration.md`): l'elenco la mostra in un quadrato dagli angoli arrotondati, con il pulsante di anteprima nell'angolo in alto a destra e, sul salvaschermo selezionato, «Personalizza» tra il 64% e l'88% circa dell'altezza; pomodoro e tempo stanno fuori da queste aree. `SettingsActivity` è esportata, senza intent filter (nessuna voce nel launcher).
 
 ## Luminosità
 

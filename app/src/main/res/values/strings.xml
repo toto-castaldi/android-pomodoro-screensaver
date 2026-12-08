@@ -34,6 +34,7 @@
     <!-- Settings screen opened by "Customize" in the screensaver settings. -->
     <string name="settings_sound_title">End-of-phase sound</string>
     <string name="settings_sound_summary">Plays the phone\'s notification sound when a phase ends</string>
+    <string name="settings_animation_title">End-of-pomodoro animation</string>
 
     <!-- Skip phase button: ends the current phase and starts the next one. -->
     <string name="action_skip">Skip phase</string>
@@ -41,4 +42,8 @@
     <!-- Transition animation after a confirmed pomodoro of work. -->
     <string name="pomodoro_completed">Pomodoro completed</string>
     <string name="break_started">Break started</string>
+
+    <!-- Transition animations: the name in the settings screen; the water one is also its invitation to drink. -->
+    <string name="animation_rings">Rings</string>
+    <string name="animation_water">Drink a glass of water</string>
 </resources>

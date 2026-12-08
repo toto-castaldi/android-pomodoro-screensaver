@@ -45,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.R
 import com.totocastaldi.android.pomodoro.TimerUi
 import com.totocastaldi.android.pomodoro.roundUpToSeconds
@@ -62,13 +63,19 @@ import kotlinx.coroutines.delay
  * Start/Pause button, the Sound on/off button and the Skip phase button, hidden while a phase is finished
  * (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002, REQ-TIMER-003). A finished phase
  * flashes the whole screen, shows the next phase and waits for a tap anywhere, which [ScreenActions.onConfirm]
- * passes on (REQ-ALERT-001). While [TimerUi.transition] is true the transition animation covers the running break,
+ * passes on (REQ-ALERT-001). While [TimerUi.transition] is true the transition [animation] covers the running break,
  * and a tap anywhere calls [ScreenActions.onConfirm] (REQ-ALERT-003). Before the saved state is read, [ui] is null
  * and the screen is black. Outside the alert and the animation, the content is dimmed and moves a few pixels every
  * minute, by offsets that [burnInRandom] chooses (REQ-DREAM-002).
  */
 @Composable
-fun PomodoroScreen(ui: TimerUi?, soundEnabled: Boolean, actions: ScreenActions, burnInRandom: Random = Random.Default) {
+fun PomodoroScreen(
+    ui: TimerUi?,
+    soundEnabled: Boolean,
+    actions: ScreenActions,
+    animation: PomodoroAnimation = PomodoroAnimation.DEFAULT,
+    burnInRandom: Random = Random.Default
+) {
     val shift by produceState(Shift.CENTER) {
         val burnIn = BurnInShift(burnInRandom)
         while (true) {
@@ -85,7 +92,7 @@ fun PomodoroScreen(ui: TimerUi?, soundEnabled: Boolean, actions: ScreenActions, 
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val landscape = maxWidth > maxHeight
                     if (ui.transition) {
-                        TransitionAnimation(actions.onConfirm)
+                        TransitionAnimation(animation, actions.onConfirm)
                     } else if (ui.status == TimerUi.Status.FINISHED) {
                         FlashingAlert(actions.onConfirm) { TimerContent(ui, soundEnabled, actions, landscape) }
                     } else {

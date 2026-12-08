@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.R
 import com.totocastaldi.android.pomodoro.TimerSession
 import kotlin.math.PI
@@ -34,13 +36,13 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
- * The transition animation after a confirmed pomodoro of work (REQ-ALERT-003): on the black screen, tomato red rings
- * grow from the centre beyond the corners while «Pomodoro completed» rises from the bottom edge to the top one, so
- * the lit pixels move over the whole screen. Every colour fades in and out smoothly, with no flash and no sound. It
- * lasts [TimerSession.TRANSITION_DURATION], which the session ends by its clock; a tap anywhere calls [onTap].
+ * The transition animation after a confirmed pomodoro of work (REQ-ALERT-003), the [animation] chosen by the user
+ * (REQ-ALERT-004), on the black screen: the lit pixels move over the whole screen and every colour fades in and out
+ * smoothly, with no flash and no sound. It lasts [TimerSession.TRANSITION_DURATION], which the session ends by its
+ * clock; a tap anywhere calls [onTap].
  */
 @Composable
-fun TransitionAnimation(onTap: () -> Unit) {
+fun TransitionAnimation(animation: PomodoroAnimation, onTap: () -> Unit) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         progress.animateTo(
@@ -55,41 +57,53 @@ fun TransitionAnimation(onTap: () -> Unit) {
             .testTag(PomodoroTags.TRANSITION),
         contentAlignment = Alignment.Center
     ) {
-        val travel = constraints.maxHeight.toFloat()
-        Canvas(Modifier.fillMaxSize()) {
-            val maxRadius = hypot(size.width, size.height) / 2
-            val p = progress.value
-            repeat(RINGS) { i ->
-                val local = ((p - i * RING_DELAY) / RING_SPAN).coerceIn(0f, 1f)
-                if (local > 0f && local < 1f) {
-                    drawCircle(
-                        color = TOMATO.copy(alpha = RING_ALPHA * sin(PI * local).toFloat()),
-                        radius = local * maxRadius,
-                        center = Offset(size.width / 2, size.height / 2),
-                        style = Stroke(width = RING_WIDTH.toPx())
-                    )
-                }
+        when (animation) {
+            PomodoroAnimation.RINGS -> RingsAnimation(progress::value)
+            PomodoroAnimation.WATER -> WaterAnimation(progress::value)
+        }
+    }
+}
+
+/**
+ * Tomato red rings grow from the centre beyond the corners while «Pomodoro completed» rises from the bottom edge to
+ * the top one. [progress] goes from 0 to 1.
+ */
+@Composable
+private fun BoxWithConstraintsScope.RingsAnimation(progress: () -> Float) {
+    val travel = constraints.maxHeight.toFloat()
+    Canvas(Modifier.fillMaxSize()) {
+        val maxRadius = hypot(size.width, size.height) / 2
+        val p = progress()
+        repeat(RINGS) { i ->
+            val local = ((p - i * RING_DELAY) / RING_SPAN).coerceIn(0f, 1f)
+            if (local > 0f && local < 1f) {
+                drawCircle(
+                    color = TOMATO.copy(alpha = RING_ALPHA * sin(PI * local).toFloat()),
+                    radius = local * maxRadius,
+                    center = Offset(size.width / 2, size.height / 2),
+                    style = Stroke(width = RING_WIDTH.toPx())
+                )
             }
         }
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.graphicsLayer {
-                val p = progress.value
-                // From below the bottom edge to above the top one.
-                translationY = travel * (1f - 2f * p) * TEXT_TRAVEL
-                alpha = sin(PI * p).toFloat()
-            }
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_check),
-                contentDescription = null,
-                tint = TOMATO,
-                modifier = Modifier.size(72.dp)
-            )
-            Text(stringResource(R.string.pomodoro_completed), style = MaterialTheme.typography.displaySmall)
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.break_started), style = MaterialTheme.typography.titleLarge)
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.graphicsLayer {
+            val p = progress()
+            // From below the bottom edge to above the top one.
+            translationY = travel * (1f - 2f * p) * TEXT_TRAVEL
+            alpha = sin(PI * p).toFloat()
         }
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription = null,
+            tint = TOMATO,
+            modifier = Modifier.size(72.dp)
+        )
+        Text(stringResource(R.string.pomodoro_completed), style = MaterialTheme.typography.displaySmall)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.break_started), style = MaterialTheme.typography.titleLarge)
     }
 }
 

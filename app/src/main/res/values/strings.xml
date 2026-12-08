@@ -35,6 +35,13 @@
     <string name="settings_sound_title">End-of-phase sound</string>
     <string name="settings_sound_summary">Plays the phone\'s notification sound when a phase ends</string>
     <string name="settings_animation_title">End-of-pomodoro animation</string>
+    <!-- How long the end-of-phase alert flashes, in the settings screen. -->
+    <string name="settings_flash_title">End-of-phase flash duration</string>
+    <string name="flash_until_tap">Until you tap</string>
+    <plurals name="flash_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
 
     <!-- Skip phase button: ends the current phase and starts the next one. -->
     <string name="action_skip">Skip phase</string>

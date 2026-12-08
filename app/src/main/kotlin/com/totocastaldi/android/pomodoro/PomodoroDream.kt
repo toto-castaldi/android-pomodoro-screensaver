@@ -76,11 +76,12 @@ class PomodoroDream :
             val sound = SoundSetting(store.loadSoundEnabled(), store::saveSoundEnabled, notificationSound::play)
             val count = DailyCountSetting(SystemCalendar, store.loadDailyCount(), store::saveDailyCount)
             chosenAnimation = store.loadAnimation()
-            session = TimerSession(durations, clock, restored, sound, count, store::save)
+            val alert = AlertSetting(sound, store.loadFlashDuration())
+            session = TimerSession(durations, clock, restored, alert, count, store::save)
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 coroutineScope {
                     launch {
-                        snapshotFlow { session?.ui?.status == TimerUi.Status.FINISHED }
+                        snapshotFlow { session?.ui?.flashing == true }
                             .distinctUntilChanged()
                             .collect(::setFullBrightness)
                     }

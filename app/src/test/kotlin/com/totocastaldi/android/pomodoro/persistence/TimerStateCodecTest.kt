@@ -1,6 +1,7 @@
 package com.totocastaldi.android.pomodoro.persistence
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.totocastaldi.android.pomodoro.FlashDuration
 import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
@@ -85,5 +86,16 @@ class TimerStateCodecTest {
             assertEquals(animation, written.readAnimation())
         }
         assertEquals(PomodoroAnimation.entries.size, PomodoroAnimation.entries.distinctBy { it.id }.size)
+    }
+
+    @Test
+    fun theFlashLastsUntilTheTapWithoutAKnownChoiceAndEveryChoiceIsReadAsWritten() {
+        assertEquals(FlashDuration.UNTIL_TAP, mutablePreferencesOf().readFlashDuration())
+        val unknown = mutablePreferencesOf(TimerKeys.FLASH_DURATION to "7s")
+        assertEquals(FlashDuration.UNTIL_TAP, unknown.readFlashDuration())
+        for (duration in FlashDuration.entries) {
+            val written = mutablePreferencesOf().apply { writeFlashDuration(duration) }
+            assertEquals(duration, written.readFlashDuration())
+        }
     }
 }

@@ -5,7 +5,7 @@
   "epic": "EPIC-001",
   "type": "Task",
   "priority": "P2",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "task/TEC-007-app-ufficiale-aggiornata",
   "dependencies": [],
   "requirements": [
@@ -19,5 +19,7 @@
   "acceptance_criteria": [
     "AGENTS.md §6 dice che dopo ogni merge in main pushato, e dopo scripts/publish-prerelease.sh, l'app ufficiale sul Pixel si aggiorna con l'APK firmato della pre-release next, conservando lo stato, e che se il Pixel non è collegato o l'installazione fallisce lo si riporta all'utente.",
     "docs/design/configuration.md descrive i passi (scaricare l'APK di next, adb install -r, controllare il versionName installato) senza contraddire la regola che vieta le build di prova sull'app ufficiale."
-  ]
+  ],
+  "outcome": "AGENTS.md §6 prescrive, dopo ogni merge in main pushato e dopo publish-prerelease.sh, l'aggiornamento dell'app ufficiale sul Pixel con l'APK firmato di next, conservando lo stato, e di riportare all'utente Pixel assente o installazione fallita; docs/design/configuration.md ne descrive i passi. Gate di chiusura superato; i passi sul Pixel non sono stati eseguiti (sola documentazione).",
+  "closed_at": "2026-12-08"
 }

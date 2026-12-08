@@ -37,6 +37,7 @@
   "manual_checks": [
     "Con l'app di debug come salvaschermo sul Pixel in carica, in verticale e in orizzontale: a schermo attenuato si distinguono a colpo d'occhio i pomodori colorati dai grigi e l'icona della fase piena (in corso) da quella grigia con le due barre (in pausa); portatile e tazza si riconoscono, anche durante il lampeggio di fine fase."
   ],
+  "manual_check_result": "L'utente, dopo aver ricevuto il controllo da fare con Pomodoro debug sul Pixel, conferma: «verifica ok».",
   "changelog": "Changed: il salvaschermo mostra fase, ciclo e pomodori di oggi con icone al posto delle scritte",
   "closed_at": "2026-12-08"
 }

@@ -5,7 +5,8 @@
   "epic": "EPIC-001",
   "type": "Task",
   "priority": "P1",
-  "status": "Todo",
+  "status": "In Progress",
+  "branch": "task/TEC-008-pixel-non-si-blocca",
   "dependencies": [],
   "design_references": [
     "design/configuration",

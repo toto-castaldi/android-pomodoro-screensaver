@@ -24,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -136,13 +137,18 @@ class TimerStoreTest {
     }
 
     @Test
-    fun theAnimationIsRingsAtFirstAndItsChoiceIsReadAgainByANewStore() {
+    fun onlyRingsIsSelectedAtFirstAndTheSelectionAndTheLastShownAreReadAgainByANewStore() {
         val first = OpenStore()
-        assertEquals(PomodoroAnimation.RINGS, runBlocking { first.store.loadAnimation() })
-        first.store.saveAnimation(PomodoroAnimation.WATER)
+        assertEquals(setOf(PomodoroAnimation.RINGS), runBlocking { first.store.animations.first() })
+        assertNull(runBlocking { first.store.lastAnimation.first() })
+        first.store.toggleAnimation(PomodoroAnimation.RINGS)
+        first.store.toggleAnimation(PomodoroAnimation.WATER)
+        first.store.saveLastAnimation(PomodoroAnimation.WATER)
         first.close()
         val second = OpenStore()
-        assertEquals(PomodoroAnimation.WATER, runBlocking { second.store.loadAnimation() })
+        val both = setOf(PomodoroAnimation.RINGS, PomodoroAnimation.WATER)
+        assertEquals(both, runBlocking { second.store.animations.first() })
+        assertEquals(PomodoroAnimation.WATER, runBlocking { second.store.lastAnimation.first() })
         second.close()
     }
 

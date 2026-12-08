@@ -26,7 +26,7 @@
 
     <string name="settings_sound_title">Suono di fine fase</string>
     <string name="settings_sound_summary">Riproduce il suono di notifica del telefono al termine di una fase</string>
-    <string name="settings_animation_title">Animazione di fine pomodoro</string>
+    <string name="settings_animation_title">Animazioni di fine pomodoro</string>
     <string name="settings_flash_title">Durata del lampeggio di fine fase</string>
     <string name="flash_until_tap">Fino al tocco</string>
     <plurals name="flash_seconds">

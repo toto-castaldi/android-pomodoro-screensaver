@@ -32,6 +32,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -61,9 +62,6 @@ class PomodoroDream :
     /** Null until the saved state is read. */
     private var session: TimerSession? by mutableStateOf(null)
 
-    /** The transition animation chosen by the user, read before [session] is set (REQ-ALERT-004). */
-    private var chosenAnimation by mutableStateOf(PomodoroAnimation.DEFAULT)
-
     override fun onCreate() {
         super.onCreate()
         savedStateController.performAttach()
@@ -75,8 +73,12 @@ class PomodoroDream :
             val notificationSound = NotificationSound(this@PomodoroDream)
             val sound = SoundSetting(store.loadSoundEnabled(), store::saveSoundEnabled, notificationSound::play)
             val count = DailyCountSetting(SystemCalendar, store.loadDailyCount(), store::saveDailyCount)
-            chosenAnimation = store.loadAnimation()
-            val alert = AlertSetting(sound, store.loadFlashDuration())
+            val animation = AnimationChoice(
+                selected = store.animations.first(),
+                last = store.lastAnimation.first(),
+                saveLast = store::saveLastAnimation
+            )
+            val alert = AlertSetting(sound, store.loadFlashDuration(), animation)
             session = TimerSession(durations, clock, restored, alert, count, store::save)
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 coroutineScope {
@@ -115,7 +117,7 @@ class PomodoroDream :
                             onConfirm = { current?.confirm() },
                             onSkip = { current?.skip() }
                         ),
-                        animation = chosenAnimation
+                        animation = current?.animation ?: PomodoroAnimation.DEFAULT
                     )
                 }
             }

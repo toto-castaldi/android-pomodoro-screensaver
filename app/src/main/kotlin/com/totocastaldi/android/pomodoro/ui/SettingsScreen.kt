@@ -10,6 +10,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -37,14 +38,16 @@ import com.totocastaldi.android.pomodoro.R
 
 /**
  * The settings screen (REQ-DREAM-004), in the colors of the system: the end-of-phase [sound], whose whole row is the
- * switch, and the single choices of the transition [animation] among all the [PomodoroAnimation] entries and of the
- * [flashDuration] among all the [FlashDuration] ones. The rows of a setting not read yet are not there.
+ * switch, the multiple choice of the transition [animations] among all the [PomodoroAnimation] entries, where a tap on
+ * one calls [onToggleAnimation], and the single choice of the [flashDuration] among all the [FlashDuration] ones. The
+ * rows of a setting not read yet are not there.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     sound: Setting<Boolean>,
-    animation: Setting<PomodoroAnimation>,
+    animations: Set<PomodoroAnimation>?,
+    onToggleAnimation: (PomodoroAnimation) -> Unit,
     flashDuration: Setting<FlashDuration>
 ) {
     val context = LocalContext.current
@@ -56,9 +59,7 @@ fun SettingsScreen(
         ) { insets ->
             Column(modifier = Modifier.padding(insets).verticalScroll(rememberScrollState())) {
                 if (sound.saved != null) SoundRow(sound.saved, sound.onChange)
-                SingleChoice(R.string.settings_animation_title, animation, PomodoroAnimation.entries) {
-                    Option(stringResource(it.title), PomodoroTags.SETTINGS_ANIMATION + it.id)
-                }
+                if (animations != null) AnimationRows(animations, onToggleAnimation)
                 SingleChoice(R.string.settings_flash_title, flashDuration, FlashDuration.entries) {
                     Option(flashDurationName(it), PomodoroTags.SETTINGS_FLASH + it.id)
                 }
@@ -80,6 +81,35 @@ private fun SoundRow(enabled: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
+/** The list of all the animations with the [selected] ones checked; the only one selected cannot be unchecked. */
+@Composable
+private fun AnimationRows(selected: Set<PomodoroAnimation>, onToggle: (PomodoroAnimation) -> Unit) {
+    ChoiceTitle(R.string.settings_animation_title)
+    PomodoroAnimation.entries.forEach { animation ->
+        val checked = animation in selected
+        val enabled = !checked || selected.size > 1
+        ListItem(
+            leadingContent = { Checkbox(checked = checked, onCheckedChange = null, enabled = enabled) },
+            modifier = Modifier
+                .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle(animation) })
+                .testTag(PomodoroTags.SETTINGS_ANIMATION + animation.id)
+        ) {
+            Text(stringResource(animation.title))
+        }
+    }
+}
+
+/** The heading of a list of choices. */
+@Composable
+private fun ChoiceTitle(@StringRes title: Int) {
+    Text(
+        stringResource(title),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() }
+    )
+}
+
 /** How the list of a [SingleChoice] shows one of its entries. */
 private class Option(val label: String, val testTag: String)
 
@@ -92,12 +122,7 @@ private fun <T : Any> SingleChoice(
     option: @Composable (T) -> Option
 ) {
     if (setting.saved == null) return
-    Text(
-        stringResource(title),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() }
-    )
+    ChoiceTitle(title)
     Column(Modifier.selectableGroup()) {
         entries.forEach { entry ->
             val selected = entry == setting.saved
@@ -125,7 +150,8 @@ private fun flashDurationName(duration: FlashDuration): String {
 private fun SettingsScreenPreview() {
     SettingsScreen(
         sound = Setting(true) {},
-        animation = Setting(PomodoroAnimation.DEFAULT) {},
+        animations = setOf(PomodoroAnimation.DEFAULT),
+        onToggleAnimation = {},
         flashDuration = Setting(FlashDuration.DEFAULT) {}
     )
 }

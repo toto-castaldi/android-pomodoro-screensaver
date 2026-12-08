@@ -12,10 +12,10 @@ enum class PomodoroAnimation(val id: String, @param:StringRes val title: Int) {
     WATER("water", R.string.animation_water);
 
     companion object {
-        /** The animation until the user chooses. */
+        /** The only animation selected until the user chooses. */
         val DEFAULT = RINGS
 
-        /** The animation saved as [id]; [DEFAULT] without one or with an unknown one. */
-        fun ofId(id: String?): PomodoroAnimation = entries.find { it.id == id } ?: DEFAULT
+        /** The animation saved as [id], or null without one or with an unknown one. */
+        fun ofId(id: String?): PomodoroAnimation? = entries.find { it.id == id }
     }
 }

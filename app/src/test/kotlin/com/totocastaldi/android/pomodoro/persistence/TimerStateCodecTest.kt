@@ -2,7 +2,6 @@ package com.totocastaldi.android.pomodoro.persistence
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.totocastaldi.android.pomodoro.FlashDuration
-import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseType
@@ -70,22 +69,6 @@ class TimerStateCodecTest {
         assertFalse(mutablePreferencesOf().readSoundEnabled())
         assertEquals(true, mutablePreferencesOf().apply { writeSoundEnabled(true) }.readSoundEnabled())
         assertEquals(false, mutablePreferencesOf().apply { writeSoundEnabled(false) }.readSoundEnabled())
-    }
-
-    @Test
-    fun theAnimationIsRingsWithoutAKnownChoice() {
-        assertEquals(PomodoroAnimation.RINGS, mutablePreferencesOf().readAnimation())
-        val unknown = mutablePreferencesOf(TimerKeys.ANIMATION to "unknown")
-        assertEquals(PomodoroAnimation.RINGS, unknown.readAnimation())
-    }
-
-    @Test
-    fun everyAnimationIsReadAsWritten() {
-        for (animation in PomodoroAnimation.entries) {
-            val written = mutablePreferencesOf().apply { writeAnimation(animation) }
-            assertEquals(animation, written.readAnimation())
-        }
-        assertEquals(PomodoroAnimation.entries.size, PomodoroAnimation.entries.distinctBy { it.id }.size)
     }
 
     @Test

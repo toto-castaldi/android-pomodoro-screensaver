@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+### Added
+
+- Da «Personalizza» si sceglie l'animazione di fine pomodoro: Anelli o la nuova Bevi un bicchiere d'acqua. (US-011)
+- animazione di fine pomodoro «Alzati e fai stretching», da scegliere in «Personalizza» (US-012)
+- animazione di fine pomodoro «Riposa gli occhi», con un occhio animato e l'invito a guardare lontano (US-013)
+- da «Personalizza» si sceglie la durata del lampeggio di fine fase: fino al tocco, 5, 15, 30 o 60 secondi (US-015)
+
+### Changed
+
+- Comandi del salvaschermo a sola icona, ambra se il suono è attivo; in orizzontale fase e contatore al centro (US-014)
+- da «Personalizza» si scelgono più animazioni di fine pomodoro, mostrate a caso e mai due volte di fila (US-016)
+- la fase si avvia e si mette in pausa toccando le cifre del tempo, al posto del pulsante Avvia/Pausa (US-017)
+- il salvaschermo mostra fase, ciclo e pomodori di oggi con icone al posto delle scritte (US-018)
+- Anche un tocco sull'icona della fase avvia la fase, la mette in pausa e la riprende. (US-019)
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

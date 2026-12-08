@@ -1,6 +1,6 @@
 # Requirements — android-pomodoro-screensaver
 
-**Target version:** v0.2.0
+**Target version:** nessuna versione aperta
 
 **State:** baseline
 
@@ -26,25 +26,7 @@ Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di p
 
 ## Scope
 
-La v0.2.0 è dedicata alle animazioni di fine pomodoro (l'utente sceglie quali vedere, e alcune sono un promemoria di benessere), alla durata del lampeggio di fine fase e a comandi del salvaschermo più essenziali.
-
-In scope:
-
-- scelta di una o più animazioni di fine pomodoro da «Personalizza», con scelta casuale tra quelle selezionate (`REQ-ALERT-004`, `REQ-DREAM-004`);
-- animazione «Bevi un bicchiere d'acqua», oltre a quella con gli anelli, che resta la predefinita (`REQ-ALERT-004`);
-- animazione «Alzati e fai stretching» (`REQ-ALERT-004`);
-- animazione «Riposa gli occhi» (`REQ-ALERT-004`);
-- comandi del salvaschermo razionalizzati: sole icone, suono a sinistra colorato se attivo, fase e contatore al centro (`REQ-DREAM-001`, `REQ-DREAM-003`, `REQ-ALERT-002`);
-- avvio e pausa con il tocco sulle cifre del tempo o sull'icona della fase, al posto del pulsante (`REQ-DREAM-001`, `REQ-DREAM-003`);
-- salvaschermo senza scritte: icona della fase, quattro pomodori del ciclo e numero dei pomodori del giorno (`REQ-DREAM-001`, `REQ-DREAM-003`, `REQ-TIMER-004`);
-- durata del lampeggio di fine fase, fino al tocco o per un tempo scelto da «Personalizza» (`REQ-ALERT-001`, `REQ-DREAM-004`);
-
-Out of scope:
-
-- animazioni al posto del lampeggio o durante la pausa, e animazioni a fine pausa;
-- scelta dell'animazione con un pulsante del salvaschermo;
-- durata configurabile dell'animazione di fine pomodoro;
-- animazioni create o importate dall'utente.
+Nessuna versione aperta: il prodotto è descritto dai requisiti attivi. Lo scope della prossima versione, in e out, si scrive qui quando viene aperta.
 
 ## Areas
 

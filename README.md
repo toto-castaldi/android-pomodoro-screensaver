@@ -23,6 +23,7 @@ Il salvaschermo mostra il tempo rimasto e, senza scritte, l'icona della fase (un
 
 - Ciclo classico: 25 minuti di lavoro, 5 di pausa breve, 15 di pausa lunga dopo il quarto pomodoro.
 - Avviso silenzioso a lampeggio (al massimo tre lampi al secondo); suono di notifica solo se lo attivi, mai quando il telefono è silenziato.
+- Alla fine di ogni pomodoro una breve animazione, anche come promemoria per bere, sgranchirsi o riposare gli occhi: scegli tu quali vedere.
 - Contatore dei pomodori completati oggi (per esempio «× 6»), che riparte a mezzanotte.
 - Sfondo nero e contenuti in lento movimento per proteggere lo schermo OLED.
 - A salvaschermo chiuso il timer è in pausa: nessun servizio in background, nessuna notifica.
@@ -40,7 +41,17 @@ In verticale:
   <img src="docs/images/portrait.png" alt="Pomodoro di lavoro in corso, in verticale, con le icone del suono a sinistra e di Salta fase a destra" width="300">
 </p>
 
-Screenshot e animazione sono catturati da un Pixel 11 Pro, il dispositivo di riferimento, e ritagliati sui contenuti.
+Le animazioni di fine pomodoro:
+
+| Anelli | Bevi un bicchiere d'acqua |
+| --- | --- |
+| ![Animazione Anelli: anelli rossi che crescono dal centro, con «Pomodoro completato» e «Pausa avviata»](docs/images/animation-rings.png) | ![Animazione Bevi un bicchiere d'acqua: un bicchiere con cannuccia che si svuota, tra bolle d'acqua](docs/images/animation-water.png) |
+
+| Alzati e fai stretching | Riposa gli occhi |
+| --- | --- |
+| ![Animazione Alzati e fai stretching: una figura stilizzata che si allunga, tra frecce verso l'alto](docs/images/animation-stretch.png) | ![Animazione Riposa gli occhi: un occhio stilizzato con l'invito a guardare lontano, tra punti di luce](docs/images/animation-eyes.png) |
+
+Screenshot e animazione sono catturati da un Pixel 11 Pro, il dispositivo di riferimento; quelli del timer sono ritagliati sui contenuti.
 
 ## Installazione
 
@@ -65,7 +76,11 @@ L'app non ha una voce nel launcher: è un salvaschermo.
 3. In **Mostra quando** scegli **Durante la ricarica** (su alcuni Pixel il salvaschermo parte solo in carica wireless finché non si cambia questa opzione).
 4. Metti il telefono in carica e lascia scadere il timeout dello schermo, oppure avvia l'anteprima dalle stesse impostazioni.
 
-Il suono di fine fase si attiva con l'icona dell'altoparlante nel salvaschermo oppure da **Personalizza**, nella stessa schermata delle impostazioni, con l'interruttore **Suono di fine fase**. Da **Personalizza** si scelgono anche le **Animazioni di fine pomodoro**, una o più tra **Anelli**, **Bevi un bicchiere d'acqua**, **Alzati e fai stretching** e **Riposa gli occhi** (con più animazioni, a ogni fine pomodoro se ne vede una a caso, mai la stessa due volte di fila), e la **Durata del lampeggio di fine fase**: **Fino al tocco**, 5, 15, 30 o 60 secondi, dopo i quali lo schermo resta fermo in attesa del tocco. Le scelte valgono dalla successiva apertura del salvaschermo.
+Da **Personalizza**, nella stessa schermata delle impostazioni, si scelgono le opzioni, che valgono dalla successiva apertura del salvaschermo:
+
+- **Suono di fine fase**, che si attiva anche con l'icona dell'altoparlante nel salvaschermo;
+- **Animazioni di fine pomodoro:** una o più tra **Anelli**, **Bevi un bicchiere d'acqua**, **Alzati e fai stretching** e **Riposa gli occhi**; con più animazioni, a ogni fine pomodoro se ne vede una a caso, mai la stessa due volte di fila;
+- **Durata del lampeggio di fine fase:** **Fino al tocco**, 5, 15, 30 o 60 secondi, dopo i quali lo schermo resta fermo in attesa del tocco.
 
 Tocca le cifre del tempo, o l'icona della fase, per far partire il primo pomodoro e toccale di nuovo per metterlo in pausa. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca il tempo o l'icona per riprendere.
 
@@ -100,7 +115,7 @@ APK release firmato e ottimizzato, con la chiave del progetto configurata nella 
 ```bash
 ./gradlew assembleRelease                     # app/build/outputs/apk/release/app-release.apk
 scripts/publish-prerelease.sh                 # pre-release "next" con l'APK dell'ultimo main
-scripts/publish-release.sh v0.1.0             # release di una versione, note da CHANGELOG.md
+scripts/publish-release.sh vX.Y.Z             # release di una versione, note da CHANGELOG.md
 ```
 
 Requisiti e design sono in [`docs/requirements/`](docs/requirements/) e [`docs/design/`](docs/design/).

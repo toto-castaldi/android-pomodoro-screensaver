@@ -26,7 +26,7 @@ Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di p
 
 ## Scope
 
-La v0.2.0 è dedicata alle animazioni di fine pomodoro: l'utente sceglie quale vedere, e alcune sono un promemoria di benessere.
+La v0.2.0 è dedicata alle animazioni di fine pomodoro (l'utente sceglie quale vedere, e alcune sono un promemoria di benessere) e a comandi del salvaschermo più essenziali.
 
 In scope:
 
@@ -34,6 +34,7 @@ In scope:
 - animazione «Bevi un bicchiere d'acqua», oltre a quella con gli anelli, che resta la predefinita (`REQ-ALERT-004`);
 - animazione «Alzati e fai stretching» (`REQ-ALERT-004`);
 - animazione «Riposa gli occhi» (`REQ-ALERT-004`);
+- comandi del salvaschermo razionalizzati: sole icone, suono a sinistra colorato se attivo, fase e contatore al centro (`REQ-DREAM-001`, `REQ-DREAM-003`, `REQ-ALERT-002`);
 
 Out of scope:
 

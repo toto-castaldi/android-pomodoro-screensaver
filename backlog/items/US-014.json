@@ -1,0 +1,34 @@
+{
+  "id": "US-014",
+  "title": "Comandi del salvaschermo razionalizzati",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-DREAM-001",
+    "REQ-DREAM-003",
+    "REQ-ALERT-002",
+    "REQ-TIMER-003",
+    "REQ-TIMER-004",
+    "REQ-DREAM-002",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service"
+  ],
+  "description": "Come utente, voglio comandi essenziali, con il colore usato solo per dire che il suono è attivo e con fase e contatore al centro, così che a colpo d'occhio distingua le informazioni dalle azioni.",
+  "acceptance_criteria": [
+    "In verticale e in orizzontale i tre comandi sono sole icone senza testo, con l'etichetta come descrizione per l'accessibilità in inglese e italiano.",
+    "Suono on/off è a sinistra; l'icona è ambra #FFA726 con il suono attivo e l'altoparlante barrato nel colore neutro con il suono disattivato, e cambia subito al tocco.",
+    "Avvia/Pausa e Salta fase sono a destra, icone pure senza sfondo né bordo; il loro colore è lo stesso con la fase in corso e in pausa, e solo l'icona di Avvia/Pausa cambia tra play e pausa.",
+    "In orizzontale, sotto il tempo, il tipo di fase con lo stato in pausa, la posizione nel ciclo e il contatore del giorno sono centrati sullo schermo (a meno dello spostamento anti burn-in) e non si sovrappongono ai comandi, anche con il testo più lungo e 8 icone del contatore.",
+    "In verticale il tipo di fase, il tempo, la posizione nel ciclo, il contatore e lo stato in pausa restano in una colonna centrata, con sotto la riga dei comandi.",
+    "A fase terminata i comandi non ci sono, e il contenuto dell'avviso si vede per intero nei due orientamenti.",
+    "Ogni comando ha un'area di tocco di almeno 48 dp e resta interamente nello schermo con lo spostamento anti burn-in.",
+    "I test strumentali dell'interfaccia sono aggiornati e passano sul Pixel di riferimento; gli screenshot del README mostrano la nuova disposizione."
+  ]
+}

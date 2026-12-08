@@ -10,7 +10,8 @@ import androidx.annotation.StringRes
 enum class PomodoroAnimation(val id: String, @param:StringRes val title: Int) {
     RINGS("rings", R.string.animation_rings),
     WATER("water", R.string.animation_water),
-    STRETCH("stretch", R.string.animation_stretch);
+    STRETCH("stretch", R.string.animation_stretch),
+    EYES("eyes", R.string.animation_eyes);
 
     companion object {
         /** The only animation selected until the user chooses. */

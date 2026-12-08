@@ -17,5 +17,6 @@ object PomodoroTags {
     const val TRANSITION = "transition"
     const val WATER = "water"
     const val STRETCH = "stretch"
+    const val EYES = "eyes"
     const val DAILY_COUNT = "daily_count"
 }

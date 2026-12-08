@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-013-animazione-riposa-gli-occhi",
   "dependencies": [
     "US-011"
   ],
@@ -25,5 +26,13 @@
     "L'elenco delle animazioni in «Personalizza» comprende Riposa gli occhi, con testi in inglese e italiano.",
     "Con Riposa gli occhi scelta, il tocco che conferma la fine di un pomodoro mostra un occhio stilizzato animato, con l'invito a guardare lontano, il pomodoro completato e la pausa avviata, per non più di cinque secondi, senza lampi né suoni e muovendo i contenuti su tutto lo schermo; la pausa scorre già e un tocco interrompe l'animazione.",
     "L'animazione si vede per intero in verticale e in orizzontale sul Pixel di riferimento."
-  ]
+  ],
+  "outcome": "Animazione «Riposa gli occhi» (PomodoroAnimation.EYES, EyesAnimation): un occhio che si apre, guarda ai lati e sbatte la palpebra, con «Guarda lontano», «Pomodoro completato» e «Pausa avviata», attraversa lo schermo mentre punti di luce vanno dal centro ai bordi, nei 4 s della transizione esistente. Verificato con il gate e con 37 test strumentali sul Pixel 11 Pro: EyesAnimationTest (contenuti per intero in ogni momento, dal basso all'alto, in verticale e in orizzontale, anche con testo ingrandito; tocco), SettingsActivityTest (voce nell'elenco), WaterAnimationTest, TimerStoreTest e PomodoroScreenTest. Aspetto nel salvaschermo reale non provato dall'agente, perché il telefono era bloccato con un pomodoro in corso nell'app ufficiale: è la verifica manuale.",
+  "manual_checks": [
+    "Con l'app di debug di questo branch sul Pixel, in «Personalizza» di «Pomodoro debug» selezionare solo «Riposa gli occhi», poi nel salvaschermo far finire un lavoro (1 minuto) e toccare: in verticale si vede per intero, senza lampi né suoni e per circa 4 secondi, l'occhio animato con «Guarda lontano», «Pomodoro completato» e «Pausa avviata» che sale lungo lo schermo; poi la pausa è già scorsa di qualche secondo.",
+    "Ripetere con il telefono in orizzontale: l'occhio e i testi affiancati si vedono per intero, e un tocco durante l'animazione mostra subito la pausa."
+  ],
+  "manual_check_result": "L'utente ha confermato che le verifiche manuali sono riuscite, con la build di debug di US-013 sul Pixel.",
+  "changelog": "Added: animazione di fine pomodoro «Riposa gli occhi», con un occhio animato e l'invito a guardare lontano",
+  "closed_at": "2026-12-08"
 }

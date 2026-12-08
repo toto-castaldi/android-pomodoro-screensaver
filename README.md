@@ -57,6 +57,8 @@ L'app non ha una voce nel launcher: è un salvaschermo.
 3. In **Mostra quando** scegli **Durante la ricarica** (su alcuni Pixel il salvaschermo parte solo in carica wireless finché non si cambia questa opzione).
 4. Metti il telefono in carica e lascia scadere il timeout dello schermo, oppure avvia l'anteprima dalle stesse impostazioni.
 
+Il suono di fine fase si attiva con il pulsante del salvaschermo oppure da **Personalizza**, nella stessa schermata delle impostazioni.
+
 Tocca **Avvia** per far partire il primo pomodoro. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca **Avvia** per riprendere.
 
 ## Sviluppo

@@ -38,9 +38,15 @@ Il salvaschermo è un solo `DreamService` interattivo del modulo `:app`, che osp
 - `NotificationSound` riproduce il suono di notifica predefinito (`RingtoneManager.TYPE_NOTIFICATION`) con `AudioAttributes` `USAGE_NOTIFICATION`, quindi sullo stream e al volume delle notifiche, solo se la suoneria è in modalità normale (`RINGER_MODE_NORMAL`) e Non disturbare lascia passare tutto (`INTERRUPTION_FILTER_ALL`); altrimenti non suona. Nessun permesso richiesto. Se il suono di notifica predefinito del telefono è «Nessuno» (`notification_sound` vuoto), il sistema non fa suonare le notifiche e neppure l'app suona: non c'è un suono di riserva.
 - L'overlay di SystemUI sopra il Dream intercetta lo scorrimento verso l'alto (bouncer, chiude il Dream) e verso il basso (area notifiche); i tocchi e gli altri gesti arrivano all'interfaccia. Le icone di stato dell'overlay restano visibili in alto anche a schermo intero.
 
+## Impostazioni da «Personalizza»
+
+- L'attributo `android:settingsActivity` dell'XML `<dream>` indica `SettingsActivity` (nome completo della classe, senza package dell'app, così vale anche per l'app di debug): con il salvaschermo selezionato, le impostazioni di Android mostrano «Personalizza» e lo aprono (`REQ-DREAM-004`).
+- `SettingsActivity` è una `ComponentActivity` con `SettingsScreen` in Compose (Material 3, colori dinamici, chiaro o scuro come il sistema): nessun timer, nessuna `TimerSession`. La sola riga è l'interruttore «Suono di fine fase».
+- L'interruttore mostra il flusso `TimerStore.soundEnabled` e scrive con `TimerStore.saveSoundEnabled`, la stessa preferenza del pulsante del salvaschermo: segue quindi anche un cambio fatto dal salvaschermo mentre la schermata è aperta sotto di esso. Il salvaschermo legge la scelta alla sua apertura: mentre è aperto copre la schermata, che non può cambiarla.
+
 ## Manifest
 
-Servizio con `android:permission="android.permission.BIND_DREAM_SERVICE"`, `android:exported="true"`, intent filter `android.service.dreams.DreamService` (categoria `DEFAULT`) e metadati `android.service.dream` che puntano a un XML `<dream android:showClockAndComplications="false" />`. Il nome nell'elenco dei salvaschermi è l'`android:label` del servizio.
+Servizio con `android:permission="android.permission.BIND_DREAM_SERVICE"`, `android:exported="true"`, intent filter `android.service.dreams.DreamService` (categoria `DEFAULT`) e metadati `android.service.dream` che puntano a un XML `<dream>` con `android:showClockAndComplications="false"` e `android:settingsActivity`. Il nome nell'elenco dei salvaschermi è l'`android:label` del servizio. `SettingsActivity` è esportata, senza intent filter (nessuna voce nel launcher).
 
 ## Luminosità
 

@@ -11,7 +11,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -56,8 +59,11 @@ class TimerStore(
         }
     }
 
+    /** The choice of the end-of-phase sound, off without one, now and at every change (REQ-DREAM-004). */
+    val soundEnabled: Flow<Boolean> = dataStore.data.map { it.readSoundEnabled() }.distinctUntilChanged()
+
     /** The saved choice of the end-of-phase sound, off without one. */
-    suspend fun loadSoundEnabled(): Boolean = dataStore.data.first().readSoundEnabled()
+    suspend fun loadSoundEnabled(): Boolean = soundEnabled.first()
 
     /** Saves the choice of the end-of-phase sound; call it from the main thread. */
     fun saveSoundEnabled(enabled: Boolean) {

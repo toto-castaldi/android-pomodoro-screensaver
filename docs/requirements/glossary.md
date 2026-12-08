@@ -8,7 +8,7 @@ Terms used consistently in requirements, backlog and code.
 - **Pomodoro:** una fase di lavoro di 25 minuti.
 - **Ciclo:** quattro pomodori, ciascuno seguito da una pausa breve tranne il quarto, seguito dalla pausa lunga; poi il ciclo ricomincia.
 - **Posizione nel ciclo:** il numero (da 1 a 4) del pomodoro corrente o di quello appena concluso nel ciclo.
-- **In corso / in pausa:** una fase il cui tempo scorre / è fermo; il comando *Avvia/Pausa* passa dall'uno all'altro.
+- **In corso / in pausa:** una fase il cui tempo scorre / è fermo; il comando *Avvia/Pausa*, il tocco sulle cifre del tempo, passa dall'uno all'altro.
 - **Fase terminata (in attesa di conferma):** stato in cui il tempo di una fase è arrivato a zero e il timer aspetta il tocco dell'utente per avviare la fase successiva.
 - **Conferma:** il tocco sullo schermo che ferma l'avviso di fine fase e avvia la fase successiva.
 - **Avviso di fine fase:** il lampeggio dello schermo, più il suono se attivo, durante l'attesa di conferma; il lampeggio dura fino alla conferma o per il tempo scelto dall'utente.

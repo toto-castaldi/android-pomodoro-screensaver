@@ -1,0 +1,34 @@
+{
+  "id": "US-017",
+  "title": "Avvio e pausa con il tocco sul tempo",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "US-014"
+  ],
+  "requirements": [
+    "REQ-DREAM-001",
+    "REQ-DREAM-003",
+    "REQ-DREAM-002",
+    "REQ-TIMER-001",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service"
+  ],
+  "description": "Come utente, voglio avviare e mettere in pausa la fase toccando le cifre del tempo, invece di un pulsante, così che il comando più usato sia grande e facile da toccare e sullo schermo restino meno icone.",
+  "acceptance_criteria": [
+    "In verticale e in orizzontale un tocco sulle cifre del tempo avvia una fase ferma, mette in pausa una fase in corso e la riprende.",
+    "Il pulsante Avvia/Pausa non c'è più: nella riga dei comandi restano Suono on/off a sinistra e Salta fase a destra.",
+    "Con una fase in corso o in pausa, un tocco fuori dalle cifre del tempo e dai due comandi non cambia lo stato del timer.",
+    "Le cifre non cambiano aspetto tra fase in corso e in pausa, e a fase ferma resta l'indicazione «In pausa».",
+    "Per l'accessibilità il tempo è un comando che legge il tempo rimasto e l'azione che esegue (Avvia o Pausa), in inglese e italiano.",
+    "A fase terminata e durante l'animazione di transizione il tocco sulle cifre si comporta come nel resto dello schermo: conferma la fase o interrompe l'animazione, senza mettere in pausa la fase avviata.",
+    "L'area di tocco del tempo segue le cifre nello spostamento anti burn-in e non si sovrappone a quella degli altri comandi.",
+    "I test strumentali dell'interfaccia sono aggiornati e passano sul Pixel di riferimento; il README descrive il tocco sul tempo e i suoi screenshot non mostrano il pulsante Avvia/Pausa."
+  ]
+}

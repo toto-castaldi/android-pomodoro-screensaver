@@ -5,6 +5,7 @@
   "scope_changes": [
     "2026-12-08: Aggiunta US-014: comandi del salvaschermo razionalizzati, concordata con l'utente.",
     "2026-12-08: Aggiunta US-015: durata configurabile del lampeggio di fine fase.",
-    "2026-12-08: Aggiunta US-016: selezione di più animazioni di fine pomodoro con scelta casuale tra quelle, prima fuori scope (concordato con l'utente)."
+    "2026-12-08: Aggiunta US-016: selezione di più animazioni di fine pomodoro con scelta casuale tra quelle, prima fuori scope (concordato con l'utente).",
+    "2026-12-08: Aggiunta US-017: avvio e pausa con il tocco sul tempo, concordata con l'utente."
   ]
 }

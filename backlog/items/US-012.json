@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-012-animazione-stretching",
   "dependencies": [
     "US-011"
@@ -26,5 +26,11 @@
     "L'elenco delle animazioni in «Personalizza» comprende Alzati e fai stretching, con testi in inglese e italiano.",
     "Con Alzati e fai stretching scelta, il tocco che conferma la fine di un pomodoro mostra una figura stilizzata che si alza e si allunga, con l'invito ad alzarsi e fare stretching, il pomodoro completato e la pausa avviata, per non più di cinque secondi, senza lampi né suoni e muovendo i contenuti su tutto lo schermo; la pausa scorre già e un tocco interrompe l'animazione.",
     "L'animazione si vede per intero in verticale e in orizzontale sul Pixel di riferimento."
-  ]
+  ],
+  "outcome": "Nuova animazione «Alzati e fai stretching» (STRETCH) nell'elenco di «Personalizza», in inglese e italiano: una figura seduta si alza, alza le braccia e si piega ai lati, con l'invito, il pomodoro completato e la pausa avviata, salendo dal basso in alto tra frecce su tutto lo schermo, per 4 secondi. Verificata con StretchPoseTest (JVM) e, sul Pixel, con l'intera suite strumentale (71 test), compreso StretchAnimationTest (contenuti sempre interi in verticale e in orizzontale, anche con testo ingrandito, e tocco), e guardando i fotogrammi catturati sul Pixel nei due formati da un test; l'animazione nel salvaschermo reale è la verifica manuale.",
+  "manual_checks": [
+    "Con l'app Pomodoro debug di questo branch sul Pixel, in «Personalizza» selezionare solo «Alzati e fai stretching»; aprire il salvaschermo, far finire un lavoro (1' nella build debug) e toccare: la figura si alza dallo sgabello e si allunga, con i testi leggibili, senza lampi né suoni, per 4 secondi, poi si vede la pausa già in corso. Ripetere con il telefono in orizzontale e con un tocco durante l'animazione, che la interrompe: tutto si vede per intero."
+  ],
+  "changelog": "Added: animazione di fine pomodoro «Alzati e fai stretching», da scegliere in «Personalizza»",
+  "closed_at": "2026-12-08"
 }

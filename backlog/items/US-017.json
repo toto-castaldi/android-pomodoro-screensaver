@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P1",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-017-tocco-sul-tempo",
   "dependencies": [
     "US-014"
@@ -31,5 +31,8 @@
     "A fase terminata e durante l'animazione di transizione il tocco sulle cifre si comporta come nel resto dello schermo: conferma la fase o interrompe l'animazione, senza mettere in pausa la fase avviata.",
     "L'area di tocco del tempo segue le cifre nello spostamento anti burn-in e non si sovrappone a quella degli altri comandi.",
     "I test strumentali dell'interfaccia sono aggiornati e passano sul Pixel di riferimento; il README descrive il tocco sul tempo e i suoi screenshot non mostrano il pulsante Avvia/Pausa."
-  ]
+  ],
+  "outcome": "Il tocco sulle cifre del tempo avvia, mette in pausa e riprende la fase nei due orientamenti, senza effetti visivi; il pulsante Avvia/Pausa non c'è più e restano Suono on/off a sinistra e Salta fase a destra. A fase terminata e durante la transizione il tempo non è un comando. Per l'accessibilità è un pulsante che espone il tempo rimasto e l'azione, in inglese e italiano (verificato con i test sulla semantica, non con TalkBack). Verificato sul Pixel 11 Pro con 51 test strumentali su 51 (tocchi dentro e fuori dalle cifre, area di tocco dopo gli spostamenti anti burn-in, cifre identiche in corso e in pausa, sovrapposizioni) e con il salvaschermo reale via adb in orizzontale e in verticale. README, tre screenshot e GIF aggiornati (il lampeggio non mostrava pulsanti); gate superato.",
+  "changelog": "Changed: la fase si avvia e si mette in pausa toccando le cifre del tempo, al posto del pulsante Avvia/Pausa",
+  "closed_at": "2026-12-08"
 }

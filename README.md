@@ -32,7 +32,7 @@ In orizzontale:
 
 | In corso | In pausa | Fine fase (lampeggio) |
 | --- | --- | --- |
-| ![Pomodoro di lavoro in corso, in orizzontale](docs/images/running.png) | ![Pomodoro di lavoro in pausa, in orizzontale](docs/images/paused.png) | ![Fine del pomodoro: lo schermo lampeggia in attesa di un tocco](docs/images/flashing.png) |
+| ![Pomodoro di lavoro in corso, in orizzontale](docs/images/running.png) | ![Pomodoro di lavoro in pausa, in orizzontale, con il suono attivo](docs/images/paused.png) | ![Fine del pomodoro: lo schermo lampeggia in attesa di un tocco](docs/images/flashing.png) |
 
 In verticale:
 

@@ -1,5 +1,6 @@
 package com.totocastaldi.android.pomodoro.ui
 
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -20,7 +21,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -48,7 +49,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ControlRowTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private var running by mutableStateOf(false)
     private var sound by mutableStateOf(false)
@@ -173,24 +174,29 @@ class ControlRowTest {
         assertTrue("$actual instead of $expected", distance < COLOR_TOLERANCE)
     }
 
-    private fun show(language: String, size: DpSize) = compose.setContent {
-        DeviceConfigurationOverride(
-            // Without the camera cutout of the phone, whose side depends on how the phone is turned.
-            DeviceConfigurationOverride.WindowInsets(WindowInsetsCompat.Builder().build()) then
-                DeviceConfigurationOverride.ForcedSize(size) then
-                DeviceConfigurationOverride.Locales(LocaleList(language))
-        ) {
-            val status = if (running) TimerUi.Status.RUNNING else TimerUi.Status.PAUSED
-            PomodoroScreen(
-                TimerUi(Phase.FIRST, 25.minutes, status, completedToday = 3),
-                soundEnabled = sound,
-                actions = ScreenActions(
-                    onToggle = { running = !running },
-                    onToggleSound = { sound = !sound },
-                    onConfirm = { otherActions++ },
-                    onSkip = { otherActions++ }
+    private fun show(language: String, size: DpSize) {
+        // With 3-button navigation the window draws a translucent background behind the bar, which in landscape is on
+        // a side, over a control. The screensaver has no navigation bar.
+        compose.runOnUiThread { compose.activity.window.isNavigationBarContrastEnforced = false }
+        compose.setContent {
+            DeviceConfigurationOverride(
+                // Without the camera cutout of the phone, whose side depends on how the phone is turned.
+                DeviceConfigurationOverride.WindowInsets(WindowInsetsCompat.Builder().build()) then
+                    DeviceConfigurationOverride.ForcedSize(size) then
+                    DeviceConfigurationOverride.Locales(LocaleList(language))
+            ) {
+                val status = if (running) TimerUi.Status.RUNNING else TimerUi.Status.PAUSED
+                PomodoroScreen(
+                    TimerUi(Phase.FIRST, 25.minutes, status, completedToday = 3),
+                    soundEnabled = sound,
+                    actions = ScreenActions(
+                        onToggle = { running = !running },
+                        onToggleSound = { sound = !sound },
+                        onConfirm = { otherActions++ },
+                        onSkip = { otherActions++ }
+                    )
                 )
-            )
+            }
         }
     }
 

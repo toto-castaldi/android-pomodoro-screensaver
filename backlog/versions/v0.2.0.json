@@ -10,6 +10,7 @@
     "2026-12-08: Aggiunta US-018: icone al posto delle scritte nel salvaschermo, su richiesta dell'utente.",
     "2026-12-08: Aggiunta TEC-008: regola perché il Pixel non si blocchi durante lo sviluppo, su richiesta dell'utente.",
     "2026-12-08: Aggiunto BUG-002: test strumentale dei colori dei comandi che fallisce con il telefono in orizzontale.",
-    "2026-12-08: aggiunta US-019: Avvia/Pausa anche dal tocco sull'icona della fase, accordata con l'utente"
+    "2026-12-08: aggiunta US-019: Avvia/Pausa anche dal tocco sull'icona della fase, accordata con l'utente",
+    "2026-12-08: aggiunto TEC-009 (correzione dell'elenco degli id delle animazioni in data-model), su richiesta dell'utente"
   ]
 }

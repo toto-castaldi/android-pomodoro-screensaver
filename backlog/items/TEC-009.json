@@ -1,0 +1,21 @@
+{
+  "id": "TEC-009",
+  "title": "Id dell'animazione di stretching nel modello dei dati",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "Task",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-012",
+    "US-013"
+  ],
+  "design_references": [
+    "design/data-model"
+  ],
+  "description": "Il merge di US-012 e US-013 ha lasciato in docs/design/data-model.md l'elenco degli id di pref_pomodoro_animation senza stretch.",
+  "acceptance_criteria": [
+    "In docs/design/data-model.md gli id delle animazioni elencati per pref_pomodoro_animation sono quelli di PomodoroAnimation: rings, water, stretch ed eyes; nessun'altra modifica al codice o ai documenti."
+  ]
+}

@@ -1,5 +1,6 @@
 package com.totocastaldi.android.pomodoro.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -8,14 +9,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -39,6 +44,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -187,11 +193,7 @@ private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActi
                 modifier = Modifier.alpha(if (running) 0f else 1f)
             )
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ToggleButton(running, actions.onToggle)
-                SoundButton(soundEnabled, actions.onToggleSound)
-                SkipButton(actions.onSkip)
-            }
+            ControlRow(running, soundEnabled, actions)
         }
     }
 }
@@ -229,43 +231,66 @@ const val MAX_DAILY_COUNT_ICONS = 8
 
 private val DAILY_COUNT_ICON_SIZE = 24.dp
 
-/** The Start/Pause button: label and icon say the action it performs. */
+/**
+ * The three buttons on one row, of the same width and height: Start/Pause, whose label and icon say the action it
+ * performs; Sound on/off, whose label and icon say the current state of the end-of-phase sound; Skip phase, which
+ * ends the current phase and starts the next one (REQ-TIMER-003).
+ */
 @Composable
-private fun ToggleButton(running: Boolean, onToggle: () -> Unit) {
-    Button(onClick = onToggle, modifier = Modifier.testTag(PomodoroTags.TOGGLE)) {
-        Icon(
-            painterResource(if (running) R.drawable.ic_pause else R.drawable.ic_play),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(if (running) R.string.action_pause else R.string.action_start))
+private fun ControlRow(running: Boolean, soundEnabled: Boolean, actions: ScreenActions) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.widthIn(max = CONTROL_ROW_MAX_WIDTH).fillMaxWidth().height(IntrinsicSize.Min)
+    ) {
+        val button = Modifier.weight(1f).fillMaxHeight()
+        Button(
+            onClick = actions.onToggle,
+            shape = MaterialTheme.shapes.large,
+            contentPadding = CONTROL_PADDING,
+            modifier = button.testTag(PomodoroTags.TOGGLE)
+        ) {
+            ControlLabel(
+                if (running) R.drawable.ic_pause else R.drawable.ic_play,
+                stringResource(if (running) R.string.action_pause else R.string.action_start)
+            )
+        }
+        OutlinedButton(
+            onClick = actions.onToggleSound,
+            shape = MaterialTheme.shapes.large,
+            contentPadding = CONTROL_PADDING,
+            modifier = button.testTag(PomodoroTags.SOUND)
+        ) {
+            ControlLabel(
+                if (soundEnabled) R.drawable.ic_volume_up else R.drawable.ic_volume_off,
+                stringResource(if (soundEnabled) R.string.sound_on else R.string.sound_off)
+            )
+        }
+        OutlinedButton(
+            onClick = actions.onSkip,
+            shape = MaterialTheme.shapes.large,
+            contentPadding = CONTROL_PADDING,
+            modifier = button.testTag(PomodoroTags.SKIP)
+        ) {
+            ControlLabel(R.drawable.ic_skip_next, stringResource(R.string.action_skip))
+        }
     }
 }
 
-/** The Sound on/off button: label and icon say the current state of the end-of-phase sound. */
+/** The content of a control button: the icon above and the label below, on two lines at most. */
 @Composable
-private fun SoundButton(enabled: Boolean, onToggleSound: () -> Unit) {
-    OutlinedButton(onClick = onToggleSound, modifier = Modifier.testTag(PomodoroTags.SOUND)) {
-        Icon(
-            painterResource(if (enabled) R.drawable.ic_volume_up else R.drawable.ic_volume_off),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(if (enabled) R.string.sound_on else R.string.sound_off))
+private fun ControlLabel(@DrawableRes icon: Int, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(label, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
-/** The Skip phase button: ends the current phase and starts the next one (REQ-TIMER-003). */
-@Composable
-private fun SkipButton(onSkip: () -> Unit) {
-    OutlinedButton(onClick = onSkip, modifier = Modifier.testTag(PomodoroTags.SKIP)) {
-        Icon(painterResource(R.drawable.ic_skip_next), contentDescription = null, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.action_skip))
-    }
-}
+/** Keeps the buttons from stretching over a wide screen. */
+private val CONTROL_ROW_MAX_WIDTH = 400.dp
+
+/** Narrow sides, so the labels have almost the whole width of their button. */
+private val CONTROL_PADDING = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
 
 private fun phaseName(type: PhaseType) = when (type) {
     PhaseType.WORK -> R.string.phase_work

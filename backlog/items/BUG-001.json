@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "Bug",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "fix/BUG-001-etichetta-salta-fase",
   "dependencies": [],
   "requirements": [
     "REQ-TIMER-003",
@@ -23,5 +24,8 @@
     "In verticale e in orizzontale, in italiano e in inglese, le etichette della riga dei pulsanti (Avvia/Pausa, Suono, Salta fase) non vanno mai a capo a metà parola.",
     "Test di regressione strumentale (Compose) che, alla larghezza del Pixel 11 Pro in verticale con locale italiano, verifica che l'etichetta Salta fase stia su al più due righe.",
     "Verificato sul Pixel 11 Pro in verticale con il salvaschermo reale in italiano."
-  ]
+  ],
+  "outcome": "I tre pulsanti Avvia/Pausa, Suono e Salta fase stanno su una riga, di pari larghezza e altezza, con l'icona sopra e l'etichetta sotto, al più su due righe a capo tra parole. Test di regressione strumentale ControlRowTest (italiano e inglese, dimensioni del Pixel 11 Pro in verticale e in orizzontale), che prima della correzione falliva con «Salta fase» su 8 righe; suite strumentale completa passata sul Pixel (22 test). Verificato sul Pixel 11 Pro in verticale con il salvaschermo reale dell'app di debug in italiano, da screenshot: le tre etichette si leggono intere su una riga. Orizzontale e inglese sono verificati solo dai test strumentali, non con il salvaschermo reale.",
+  "changelog": "Fixed: in verticale l'etichetta «Salta fase» si legge per intero; i tre pulsanti hanno l'icona sopra e l'etichetta sotto",
+  "closed_at": "2026-12-08"
 }

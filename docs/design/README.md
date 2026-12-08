@@ -1,6 +1,6 @@
 # Technical design — android-pomodoro-screensaver
 
-**Target version:** v0.1.0
+**Target version:** nessuna versione aperta
 
 The *how* of the project, one file per topic (`docs/process/docs.md` §2). Requirements are in `docs/requirements/`. Items reference a topic as `design/<topic>` (the file `docs/design/<topic>.md`). Topics grow with the items that introduce or change design choices; relevant decisions with meaningful alternatives go into `docs/adr/`. List the topics with `python3 .agents/tools/backlog.py docs`; read only the files you need.
 
@@ -11,7 +11,7 @@ Add a topic by copying `_TEMPLATE.md` to `<topic>.md` (lowercase kebab-case); sp
 | Decision | Choice | Rationale |
 | -------- | ------ | --------- |
 | Piattaforma | App Android nativa in Kotlin, solo per il Pixel di riferimento: minSdk = targetSdk = suo API level | Uso personale su un solo dispositivo; nessun costo di compatibilità con versioni precedenti. Stessa toolchain di android-git-pull. |
-| Punto di ingresso | Un `DreamService` interattivo (`setInteractive(true)`, schermo intero) è l'interfaccia del timer; l'unica Activity è la schermata delle impostazioni aperta da «Personalizza», senza voce nel launcher | Il prodotto è il salvaschermo: niente timer fuori dal Dream in v0.1.0. |
+| Punto di ingresso | Un `DreamService` interattivo (`setInteractive(true)`, schermo intero) è l'interfaccia del timer; l'unica Activity è la schermata delle impostazioni aperta da «Personalizza», senza voce nel launcher | Il prodotto è il salvaschermo: niente timer fuori dal Dream. |
 | Interfaccia | Jetpack Compose Material 3, ospitato nel `DreamService` (`dream-service.md`) | Stessa base di android-git-pull; funziona in un Dream interattivo sul Pixel di riferimento. |
 | Moduli | `:app` (Android) e `:timer` (Kotlin puro), `:timer` non dipende da `:app` (`modules.md`) | La logica del ciclo, che contiene le regole di dominio, si verifica con test JVM veloci e deterministici. |
 | Tempo | `:timer` è una macchina a stati pura che riceve il tempo da un orologio iniettato; il tempo rimasto si calcola dal tempo trascorso, non contando i tick | Precisione indipendente dal frame rate e test senza attese reali. |
@@ -22,10 +22,4 @@ Add a topic by copying `_TEMPLATE.md` to `<topic>.md` (lowercase kebab-case); sp
 
 ## Open decisions
 
-Decisions still to be closed and the backlog items that will close them:
-
-- Formato e meccanismo di persistenza dello stato del timer e del contatore (DataStore o SharedPreferences, serializzazione) e frequenza dei salvataggi mentre una fase è in corso — `US-001`.
-- Colori, frequenza e luminosità del lampeggio — `US-002`.
-- Comportamento quando il sistema sostituisce il salvaschermo con l'orologio per ambienti bui (`LowLightClockDreamService`) — `SPIKE-002`.
-- Ampiezza, periodo e forma dello spostamento anti burn-in, livello di attenuazione — `US-006`.
-- Firma della release, conservazione della chiave e script di pubblicazione — `TEC-003`.
+Nessuna.

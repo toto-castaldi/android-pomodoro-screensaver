@@ -59,8 +59,8 @@ import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
 
 /**
- * The screensaver: remaining time, phase type, position in the cycle, the pomodoros completed today, the
- * Start/Pause button, the Sound on/off button and the Skip phase button, hidden while a phase is finished
+ * The screensaver: remaining time, which is also the Start/Pause control, phase type, position in the cycle, the
+ * pomodoros completed today, the Sound on/off button and the Skip phase button, hidden while a phase is finished
  * (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002, REQ-TIMER-003). A finished phase
  * flashes the whole screen, shows the next phase and waits for a tap anywhere, which [ScreenActions.onConfirm]
  * passes on (REQ-ALERT-001). While [TimerUi.transition] is true the transition [animation] covers the running break,
@@ -159,8 +159,8 @@ private val CONTENT_PADDING = 24.dp
 val FLASH_HALF_PERIOD = 500.milliseconds
 
 /**
- * What the user can do on the screen: the Start/Pause button, the Sound on/off button, a tap that confirms a finished
- * phase or ends the transition animation, and the Skip phase button.
+ * What the user can do on the screen: a tap on the remaining time (Start/Pause), the Sound on/off button, a tap that
+ * confirms a finished phase or ends the transition animation, and the Skip phase button.
  */
 class ScreenActions(
     val onToggle: () -> Unit,
@@ -196,7 +196,7 @@ private fun PortraitContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenA
         Text(
             formatMinutesSeconds(ui.remaining),
             style = MaterialTheme.typography.displayLarge,
-            modifier = Modifier.testTag(PomodoroTags.REMAINING)
+            modifier = Modifier.testTag(PomodoroTags.REMAINING).timeControl(ui.status, actions)
         )
         Text(
             stringResource(R.string.cycle_position, ui.phase.cyclePosition, Phase.POMODOROS_PER_CYCLE),
@@ -214,14 +214,14 @@ private fun PortraitContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenA
             )
         } else {
             val running = ui.status == TimerUi.Status.RUNNING
-            // The line stays in the layout while running, so the button does not move.
+            // The line stays in the layout while running, so nothing moves.
             Text(
                 stringResource(R.string.paused),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.alpha(if (running) 0f else 1f).testTag(PomodoroTags.STATE)
             )
             Spacer(Modifier.height(16.dp))
-            ControlRow(running, soundEnabled, actions)
+            ControlRow(soundEnabled, actions)
         }
     }
 }

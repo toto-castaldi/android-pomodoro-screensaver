@@ -19,15 +19,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.totocastaldi.android.pomodoro.R
 
-/** The controls on one row: [SoundControl] on the left, [TimerControls] on the right (REQ-DREAM-003). */
+/** The controls on one row: [SoundControl] on the left, [SkipControl] on the right (REQ-DREAM-003). */
 @Composable
-internal fun ControlRow(running: Boolean, soundEnabled: Boolean, actions: ScreenActions) {
+internal fun ControlRow(soundEnabled: Boolean, actions: ScreenActions) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier.widthIn(max = CONTROL_ROW_MAX_WIDTH).fillMaxWidth()
     ) {
         SoundControl(soundEnabled, actions)
-        TimerControls(running, actions)
+        SkipControl(actions)
     }
 }
 
@@ -44,25 +44,12 @@ internal fun SoundControl(enabled: Boolean, actions: ScreenActions, modifier: Mo
 }
 
 /**
- * Start/Pause, whose icon says the action it performs, and Skip phase, which ends the current phase and starts the
- * next one (REQ-TIMER-003). Their color does not depend on the state of the timer.
+ * Skip phase, which ends the current phase and starts the next one (REQ-TIMER-003). Its color does not depend on the
+ * state of the timer.
  */
 @Composable
-internal fun TimerControls(running: Boolean, actions: ScreenActions, modifier: Modifier = Modifier) {
-    Row(modifier) {
-        ControlIcon(
-            if (running) R.drawable.ic_pause else R.drawable.ic_play,
-            if (running) R.string.action_pause else R.string.action_start,
-            actions.onToggle,
-            Modifier.testTag(PomodoroTags.TOGGLE)
-        )
-        ControlIcon(
-            R.drawable.ic_skip_next,
-            R.string.action_skip,
-            actions.onSkip,
-            Modifier.testTag(PomodoroTags.SKIP)
-        )
-    }
+internal fun SkipControl(actions: ScreenActions, modifier: Modifier = Modifier) {
+    ControlIcon(R.drawable.ic_skip_next, R.string.action_skip, actions.onSkip, modifier.testTag(PomodoroTags.SKIP))
 }
 
 /** A control: an icon without background or border, whose label is its accessibility description. */

@@ -104,7 +104,7 @@ class LayoutTest {
         compose.setContent {
             Device("it", size) { PomodoroScreen(session.ui, session.sound.enabled, actions) }
         }
-        compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
+        compose.onNodeWithTag(PomodoroTags.REMAINING).performClick()
         now += 90.seconds
         session.tick()
         inBothOrientations {
@@ -272,7 +272,6 @@ class LayoutTest {
             PomodoroTags.CYCLE,
             PomodoroTags.DAILY_COUNT,
             PomodoroTags.STATE,
-            PomodoroTags.TOGGLE,
             PomodoroTags.SOUND,
             PomodoroTags.SKIP
         )

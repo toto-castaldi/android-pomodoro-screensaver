@@ -3,8 +3,11 @@ package com.totocastaldi.android.pomodoro
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.service.dreams.DreamService
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -24,7 +27,7 @@ import org.junit.runner.RunWith
 
 /**
  * The settings screen opened by "Customize" (REQ-DREAM-004) on the app's own preferences file, the one the
- * screensaver reads; the choice found there is put back at the end.
+ * screensaver reads; the choices found there are put back at the end.
  */
 @RunWith(AndroidJUnit4::class)
 class SettingsActivityTest {
@@ -36,14 +39,53 @@ class SettingsActivityTest {
     /** A store opened as the screensaver opens its own. */
     private val dreamStore = TimerStore.of(context)
     private var original = false
+    private var originalAnimation = PomodoroAnimation.DEFAULT
 
     @Before
     fun readTheChoice() {
         original = runBlocking { dreamStore.loadSoundEnabled() }
+        originalAnimation = runBlocking { dreamStore.loadAnimation() }
     }
 
     @After
-    fun restoreTheChoice() = save(original)
+    fun restoreTheChoice() {
+        save(original)
+        save(originalAnimation)
+    }
+
+    private fun save(animation: PomodoroAnimation) {
+        dreamStore.saveAnimation(animation)
+        waitForSaved(animation)
+    }
+
+    private fun waitForSaved(animation: PomodoroAnimation) {
+        runBlocking { dreamStore.animation.first { it == animation } }
+    }
+
+    private fun option(animation: PomodoroAnimation) =
+        compose.onNodeWithTag(PomodoroTags.SETTINGS_ANIMATION + animation.id)
+
+    /** Waits for the list of all the animations with only [chosen] selected. */
+    private fun waitForAnimation(chosen: PomodoroAnimation) = compose.waitUntil(TIMEOUT_MS) {
+        runCatching {
+            PomodoroAnimation.entries.forEach {
+                if (it == chosen) option(it).assertIsSelected() else option(it).assertIsNotSelected()
+            }
+        }.isSuccess
+    }
+
+    @Test
+    fun theScreenShowsTheSavedAnimationAndSavesTheOneTapped() {
+        save(PomodoroAnimation.RINGS)
+        ActivityScenario.launch(SettingsActivity::class.java).use {
+            waitForAnimation(PomodoroAnimation.RINGS)
+            for (animation in PomodoroAnimation.entries.reversed()) {
+                option(animation).assertTextEquals(context.getString(animation.title)).performClick()
+                waitForAnimation(animation)
+                waitForSaved(animation)
+            }
+        }
+    }
 
     /** Saves the choice as the button of the screensaver does, and waits for the write. */
     private fun save(enabled: Boolean) {

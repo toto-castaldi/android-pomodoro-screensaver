@@ -25,10 +25,15 @@
 
     <string name="settings_sound_title">Suono di fine fase</string>
     <string name="settings_sound_summary">Riproduce il suono di notifica del telefono al termine di una fase</string>
+    <string name="settings_animation_title">Animazione di fine pomodoro</string>
 
     <string name="action_skip">Salta fase</string>
 
     <!-- Transition animation after a confirmed pomodoro of work. -->
     <string name="pomodoro_completed">Pomodoro completato</string>
     <string name="break_started">Pausa avviata</string>
+
+    <!-- Transition animations: the name in the settings screen; the water one is also its invitation to drink. -->
+    <string name="animation_rings">Anelli</string>
+    <string name="animation_water">Bevi un bicchiere d\'acqua</string>
 </resources>

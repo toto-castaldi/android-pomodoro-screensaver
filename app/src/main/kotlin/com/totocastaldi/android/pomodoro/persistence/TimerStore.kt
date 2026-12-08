@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
+import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import kotlinx.coroutines.CoroutineScope
@@ -23,9 +24,10 @@ import kotlinx.coroutines.sync.withLock
 private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "pomodoro")
 
 /**
- * Reads and writes the timer state, the daily count and the choice of the end-of-phase sound on disk. Writes run in
- * a scope of their own, not in the screensaver's one, so the last state is written even when the screensaver closes
- * and is destroyed right after; they run one at a time in the order of the calls, so the last one wins.
+ * Reads and writes the timer state, the daily count and the choices of the end-of-phase sound and of the transition
+ * animation on disk. Writes run in a scope of their own, not in the screensaver's one, so the last state is written
+ * even when the screensaver closes and is destroyed right after; they run one at a time in the order of the calls, so
+ * the last one wins.
  */
 class TimerStore(
     private val dataStore: DataStore<Preferences>,
@@ -69,6 +71,19 @@ class TimerStore(
     fun saveSoundEnabled(enabled: Boolean) {
         writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
             writeLock.withLock { dataStore.edit { it.writeSoundEnabled(enabled) } }
+        }
+    }
+
+    /** The choice of the transition animation, the default one without a valid one, now and at every change. */
+    val animation: Flow<PomodoroAnimation> = dataStore.data.map { it.readAnimation() }.distinctUntilChanged()
+
+    /** The saved choice of the transition animation. */
+    suspend fun loadAnimation(): PomodoroAnimation = animation.first()
+
+    /** Saves the choice of the transition animation; call it from the main thread. */
+    fun saveAnimation(animation: PomodoroAnimation) {
+        writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            writeLock.withLock { dataStore.edit { it.writeAnimation(animation) } }
         }
     }
 

@@ -2,6 +2,7 @@ package com.totocastaldi.android.pomodoro.persistence
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseType
@@ -70,4 +71,12 @@ fun Preferences.readSoundEnabled(): Boolean = this[TimerKeys.SOUND_ENABLED] ?: f
 /** Writes the choice of the end-of-phase sound. */
 fun MutablePreferences.writeSoundEnabled(enabled: Boolean) {
     this[TimerKeys.SOUND_ENABLED] = enabled
+}
+
+/** The saved choice of the transition animation: the default one without a known one (REQ-ALERT-004). */
+fun Preferences.readAnimation(): PomodoroAnimation = PomodoroAnimation.ofId(this[TimerKeys.ANIMATION])
+
+/** Writes the choice of the transition animation. */
+fun MutablePreferences.writeAnimation(animation: PomodoroAnimation) {
+    this[TimerKeys.ANIMATION] = animation.id
 }

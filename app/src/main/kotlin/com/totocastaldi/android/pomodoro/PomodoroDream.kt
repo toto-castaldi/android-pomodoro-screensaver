@@ -61,6 +61,9 @@ class PomodoroDream :
     /** Null until the saved state is read. */
     private var session: TimerSession? by mutableStateOf(null)
 
+    /** The transition animation chosen by the user, read before [session] is set (REQ-ALERT-004). */
+    private var chosenAnimation by mutableStateOf(PomodoroAnimation.DEFAULT)
+
     override fun onCreate() {
         super.onCreate()
         savedStateController.performAttach()
@@ -72,6 +75,7 @@ class PomodoroDream :
             val notificationSound = NotificationSound(this@PomodoroDream)
             val sound = SoundSetting(store.loadSoundEnabled(), store::saveSoundEnabled, notificationSound::play)
             val count = DailyCountSetting(SystemCalendar, store.loadDailyCount(), store::saveDailyCount)
+            chosenAnimation = store.loadAnimation()
             session = TimerSession(durations, clock, restored, sound, count, store::save)
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 coroutineScope {
@@ -109,7 +113,8 @@ class PomodoroDream :
                             onToggleSound = { current?.sound?.toggle() },
                             onConfirm = { current?.confirm() },
                             onSkip = { current?.skip() }
-                        )
+                        ),
+                        animation = chosenAnimation
                     )
                 }
             }

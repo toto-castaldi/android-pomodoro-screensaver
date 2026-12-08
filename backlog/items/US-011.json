@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-011-scelta-animazione-fine-pomodoro",
   "dependencies": [],
   "requirements": [
     "REQ-ALERT-004",
@@ -28,5 +29,8 @@
     "L'animazione si vede per intero in verticale e in orizzontale sul Pixel di riferimento.",
     "Aggiungere un'altra animazione non richiede modifiche alla persistenza né alla logica della schermata «Personalizza».",
     "app-version nel version catalog è 0.2.0."
-  ]
+  ],
+  "outcome": "Elenco a scelta singola delle animazioni in «Personalizza» (Anelli predefinita, Bevi un bicchiere d'acqua), generato dall'enum PomodoroAnimation e salvato in pref_pomodoro_animation; nuova WaterAnimation di 4 s; app-version 0.2.0. Verificato con il gate (test JVM su valore assente, sconosciuto e salvato), tutti i test strumentali sul Pixel 11 Pro (schermata, persistenza, animazione intera in verticale e in orizzontale anche con testo ingrandito) e, via adb con registrazione dello schermo, con il salvaschermo reale di debug sul Pixel: scelta conservata dopo la chiusura forzata del processo, animazione intera nei due orientamenti con la pausa che scorre, tocco che la interrompe. L'aspetto di Anelli è invariato nel codice, non ripreso sul dispositivo.",
+  "changelog": "Added: Da «Personalizza» si sceglie l'animazione di fine pomodoro: Anelli o la nuova Bevi un bicchiere d'acqua.",
+  "closed_at": "2026-12-08"
 }

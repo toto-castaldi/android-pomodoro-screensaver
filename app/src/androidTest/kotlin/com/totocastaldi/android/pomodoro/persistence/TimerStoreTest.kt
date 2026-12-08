@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.TimerSession
 import com.totocastaldi.android.pomodoro.timer.Clock
 import com.totocastaldi.android.pomodoro.timer.DailyCount
@@ -130,6 +131,17 @@ class TimerStoreTest {
         val second = OpenStore()
         assertEquals(true, runBlocking { second.store.loadSoundEnabled() })
         assertEquals(TimerState(Phase.FIRST, TimerStatus.Paused(1.minutes)), runBlocking { second.store.load() })
+        second.close()
+    }
+
+    @Test
+    fun theAnimationIsRingsAtFirstAndItsChoiceIsReadAgainByANewStore() {
+        val first = OpenStore()
+        assertEquals(PomodoroAnimation.RINGS, runBlocking { first.store.loadAnimation() })
+        first.store.saveAnimation(PomodoroAnimation.WATER)
+        first.close()
+        val second = OpenStore()
+        assertEquals(PomodoroAnimation.WATER, runBlocking { second.store.loadAnimation() })
         second.close()
     }
 }

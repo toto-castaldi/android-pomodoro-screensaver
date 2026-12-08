@@ -27,8 +27,8 @@ At the start of every session run `python3 .agents/tools/backlog.py status`, the
 The scope of the current version is defined in `docs/requirements/README.md`. Do not implement anything listed there as out of scope without first updating requirements and backlog and agreeing the scope change with the user.
 
 - Il timer esiste solo nel salvaschermo: niente servizi in background, notifiche, widget o Activity con il timer; a salvaschermo chiuso la fase è in pausa.
-- Durate fisse 25'/5'/15', pausa lunga dopo 4 pomodori, non configurabili; l'unica opzione, Suono on/off, si imposta dal salvaschermo o dalla schermata aperta da «Personalizza» (`REQ-DREAM-004`).
-- Niente rete, store né vibrazione in v0.1.0; distribuzione come APK release firmato su GitHub Releases.
+- Durate fisse 25'/5'/15', pausa lunga dopo 4 pomodori, non configurabili; le sole opzioni sono Suono on/off, dal salvaschermo o dalla schermata aperta da «Personalizza», e l'animazione di fine pomodoro, solo da «Personalizza» (`REQ-DREAM-004`).
+- Niente rete, store né vibrazione; distribuzione come APK release firmato su GitHub Releases.
 
 ## 4. Stack and architecture
 

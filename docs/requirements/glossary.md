@@ -12,6 +12,7 @@ Terms used consistently in requirements, backlog and code.
 - **Fase terminata (in attesa di conferma):** stato in cui il tempo di una fase è arrivato a zero e il timer aspetta il tocco dell'utente per avviare la fase successiva.
 - **Conferma:** il tocco sullo schermo che ferma l'avviso di fine fase e avvia la fase successiva.
 - **Avviso di fine fase:** il lampeggio dello schermo, più il suono se attivo, durante l'attesa di conferma.
+- **Animazione di fine pomodoro (animazione di transizione):** la breve animazione che segue la conferma della fine di un pomodoro, prima di mostrare la pausa.
 - **Salta fase:** comando che termina subito la fase corrente senza avviso e avvia la successiva.
 - **Pomodoro completato:** pomodoro il cui tempo è arrivato a zero; un pomodoro saltato non è completato.
 - **Contatore del giorno:** numero dei pomodori completati nella data locale corrente.

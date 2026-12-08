@@ -1,6 +1,6 @@
 # Requirements — android-pomodoro-screensaver
 
-**Target version:** nessuna versione aperta
+**Target version:** v0.2.0
 
 **State:** baseline
 
@@ -21,12 +21,24 @@ Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di p
 
 ## Actors
 
-- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza».
+- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza», e sceglie l'animazione di fine pomodoro da «Personalizza».
 - **Sistema Android:** avvia il salvaschermo quando il telefono è in carica e inattivo, e lo chiude quando l'utente sblocca il telefono, scollega il caricatore, preme Indietro o Home o arriva una chiamata.
 
 ## Scope
 
-Nessuna versione aperta: il prodotto è descritto dai requisiti attivi. Lo scope della prossima versione, in e out, si scrive qui quando viene aperta.
+La v0.2.0 è dedicata alle animazioni di fine pomodoro: l'utente sceglie quale vedere, e alcune sono un promemoria di benessere.
+
+In scope:
+
+- scelta dell'animazione di fine pomodoro da «Personalizza» (`REQ-ALERT-004`, `REQ-DREAM-004`);
+- animazione «Bevi un bicchiere d'acqua», oltre a quella con gli anelli, che resta la predefinita (`REQ-ALERT-004`).
+
+Out of scope:
+
+- animazioni al posto del lampeggio o durante la pausa, e animazioni a fine pausa;
+- scelta dell'animazione con un pulsante del salvaschermo;
+- alternanza automatica o casuale delle animazioni;
+- animazioni create o importate dall'utente.
 
 ## Areas
 

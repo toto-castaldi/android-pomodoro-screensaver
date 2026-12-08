@@ -1,0 +1,32 @@
+{
+  "id": "US-011",
+  "title": "Scelta dell'animazione di fine pomodoro, con «Bevi un bicchiere d'acqua»",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-ALERT-004",
+    "REQ-ALERT-003",
+    "REQ-DREAM-004",
+    "REQ-DREAM-003",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/data-model"
+  ],
+  "description": "Come utente, voglio scegliere da «Personalizza» l'animazione di fine pomodoro, per esempio «Bevi un bicchiere d'acqua», così che la pausa mi ricordi di idratarmi.",
+  "acceptance_criteria": [
+    "La schermata «Personalizza» mostra un elenco a scelta singola con Anelli e Bevi un bicchiere d'acqua e indica quella attuale; testi in inglese e italiano.",
+    "Senza una scelta salvata, o con un valore salvato sconosciuto, l'animazione è Anelli, identica a quella della v0.1.0.",
+    "La scelta è salvata su disco, resta dopo la chiusura del processo e vale dalla successiva apertura del salvaschermo.",
+    "Con Bevi un bicchiere d'acqua, il tocco che conferma la fine di un pomodoro mostra un bicchiere d'acqua animato con l'invito a bere, il pomodoro completato e la pausa avviata, per non più di cinque secondi, senza lampi né suoni e muovendo i contenuti su tutto lo schermo; la pausa scorre già e un tocco interrompe l'animazione.",
+    "L'animazione si vede per intero in verticale e in orizzontale sul Pixel di riferimento.",
+    "Aggiungere un'altra animazione non richiede modifiche alla persistenza né alla logica della schermata «Personalizza».",
+    "app-version nel version catalog è 0.2.0."
+  ]
+}

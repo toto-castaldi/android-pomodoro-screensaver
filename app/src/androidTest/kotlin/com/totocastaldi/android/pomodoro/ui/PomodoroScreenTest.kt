@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -66,19 +67,19 @@ class PomodoroScreenTest {
         compose.onNodeWithText(text(R.string.phase_work), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.cycle_position, 1, 4), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.paused), useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.action_start), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.action_start)).assertIsDisplayed()
     }
 
     @Test
     fun theButtonStartsPausesAndResumesAndShowsItsAction() {
         show()
         compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
-        compose.onNodeWithText(text(R.string.action_pause), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.action_pause)).assertIsDisplayed()
         now += 90.seconds
         session.tick()
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("23:30")
         compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
-        compose.onNodeWithText(text(R.string.action_start), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.action_start)).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.paused), useUnmergedTree = true).assertIsDisplayed()
         now += 5.minutes
         compose.onNodeWithTag(PomodoroTags.TOGGLE).performClick()
@@ -106,7 +107,7 @@ class PomodoroScreenTest {
         session.tick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.action_pause), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.action_pause)).assertIsDisplayed()
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("04:56")
     }
 
@@ -177,22 +178,22 @@ class PomodoroScreenTest {
     @Test
     fun theSoundButtonIsOffAtFirstAndShowsItsState() {
         show()
-        compose.onNodeWithText(text(R.string.sound_off), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.sound_off)).assertIsDisplayed()
         compose.onNodeWithTag(PomodoroTags.SOUND).performClick()
-        compose.onNodeWithText(text(R.string.sound_on), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.sound_on)).assertIsDisplayed()
         compose.onNodeWithTag(PomodoroTags.SOUND).performClick()
-        compose.onNodeWithText(text(R.string.sound_off), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.sound_off)).assertIsDisplayed()
     }
 
     @Test
     fun skipStartsTheNextPhaseAtOnceWithoutAlertOrAnimation() {
         show()
-        compose.onNodeWithText(text(R.string.action_skip), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.action_skip)).assertIsDisplayed()
         compose.onNodeWithTag(PomodoroTags.SKIP).performClick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.phase_short_break), useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.action_pause), useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(R.string.action_pause)).assertIsDisplayed()
         compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("05:00")
         dailyCount().assertContentDescriptionEquals(plural(0))
     }

@@ -19,7 +19,7 @@
 
 ## Cosa fa
 
-Il salvaschermo mostra la fase in corso, il tempo rimasto, la posizione nel ciclo e i pulsanti Avvia/Pausa, Suono on/off e Salta fase. Con il telefono in orizzontale il tempo è grande quanto lo schermo, leggibile da lontano, e i pulsanti sono icone; in verticale i contenuti sono in colonna e i pulsanti hanno anche il nome. A fine fase lo schermo lampeggia finché non lo tocchi, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
+Il salvaschermo mostra la fase in corso, il tempo rimasto, la posizione nel ciclo e tre icone: Suono on/off a sinistra, ambra quando il suono è attivo, Avvia/Pausa e Salta fase a destra. Con il telefono in orizzontale il tempo è grande quanto lo schermo, leggibile da lontano; in verticale i contenuti sono in colonna. A fine fase lo schermo lampeggia finché non lo tocchi, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
 
 - Ciclo classico: 25 minuti di lavoro, 5 di pausa breve, 15 di pausa lunga dopo il quarto pomodoro.
 - Avviso silenzioso a lampeggio (al massimo tre lampi al secondo); suono di notifica solo se lo attivi, mai quando il telefono è silenziato.
@@ -32,12 +32,12 @@ In orizzontale:
 
 | In corso | In pausa | Fine fase (lampeggio) |
 | --- | --- | --- |
-| ![Pomodoro di lavoro in corso, in orizzontale](docs/images/running.png) | ![Pomodoro di lavoro in pausa, in orizzontale](docs/images/paused.png) | ![Fine del pomodoro: lo schermo lampeggia in attesa di un tocco](docs/images/flashing.png) |
+| ![Pomodoro di lavoro in corso, in orizzontale](docs/images/running.png) | ![Pomodoro di lavoro in pausa, in orizzontale, con il suono attivo](docs/images/paused.png) | ![Fine del pomodoro: lo schermo lampeggia in attesa di un tocco](docs/images/flashing.png) |
 
 In verticale:
 
 <p align="center">
-  <img src="docs/images/portrait.png" alt="Pomodoro di lavoro in corso, in verticale, con i pulsanti Pausa, Suono off e Salta fase" width="300">
+  <img src="docs/images/portrait.png" alt="Pomodoro di lavoro in corso, in verticale, con le icone del suono a sinistra, di Pausa e Salta fase a destra" width="300">
 </p>
 
 Screenshot e animazione sono catturati da un Pixel 11 Pro, il dispositivo di riferimento, e ritagliati sui contenuti.
@@ -65,9 +65,9 @@ L'app non ha una voce nel launcher: è un salvaschermo.
 3. In **Mostra quando** scegli **Durante la ricarica** (su alcuni Pixel il salvaschermo parte solo in carica wireless finché non si cambia questa opzione).
 4. Metti il telefono in carica e lascia scadere il timeout dello schermo, oppure avvia l'anteprima dalle stesse impostazioni.
 
-Il suono di fine fase si attiva con il pulsante del salvaschermo oppure da **Personalizza**, nella stessa schermata delle impostazioni, con l'interruttore **Suono di fine fase**. Da **Personalizza** si sceglie anche l'**Animazione di fine pomodoro**: **Anelli** o **Bevi un bicchiere d'acqua**, dalla successiva apertura del salvaschermo.
+Il suono di fine fase si attiva con l'icona dell'altoparlante nel salvaschermo oppure da **Personalizza**, nella stessa schermata delle impostazioni, con l'interruttore **Suono di fine fase**. Da **Personalizza** si sceglie anche l'**Animazione di fine pomodoro**: **Anelli** o **Bevi un bicchiere d'acqua**, dalla successiva apertura del salvaschermo.
 
-Tocca **Avvia** per far partire il primo pomodoro. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca **Avvia** per riprendere.
+Tocca l'icona **Avvia** (▶) per far partire il primo pomodoro. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: toccala di nuovo per riprendere.
 
 ### Se la stanza è buia
 

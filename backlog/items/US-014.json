@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-014-comandi-razionalizzati",
   "dependencies": [],
   "requirements": [
     "REQ-DREAM-001",
@@ -30,5 +31,12 @@
     "A fase terminata i comandi non ci sono, e il contenuto dell'avviso si vede per intero nei due orientamenti.",
     "Ogni comando ha un'area di tocco di almeno 48 dp e resta interamente nello schermo con lo spostamento anti burn-in.",
     "I test strumentali dell'interfaccia sono aggiornati e passano sul Pixel di riferimento; gli screenshot del README mostrano la nuova disposizione."
-  ]
+  ],
+  "outcome": "Comandi a sola icona nei due orientamenti (area di tocco 56 dp): suono a sinistra, ambra se attivo, Avvia/Pausa e Salta fase a destra in colore neutro fisso. In orizzontale fase, ciclo e contatore centrati sullo schermo anche con il foro della fotocamera su un lato, rimpiccioliti insieme se lo spazio non basta. Verificato con 39 test strumentali su 39 sul Pixel 11 Pro (etichette it/en, colori, area di tocco, centratura, sovrapposizioni, burn-in) e con il salvaschermo reale via adb nei due versi orizzontali e in verticale. README, screenshot e GIF ricatturati; gate superato.",
+  "manual_checks": [
+    "Sul Pixel, con «Pomodoro debug» (build US-014) scelto come salvaschermo, in verticale e in orizzontale: tre sole icone senza sfondo, suono a sinistra e Avvia/Pausa e Salta fase a destra; toccando l'altoparlante l'icona diventa subito ambra e, ritoccandola, torna barrata e grigia; avviando e mettendo in pausa cambia solo l'icona play/pausa, non il colore; in orizzontale fase, ciclo e contatore sono centrati; a fine fase (1 minuto) i comandi spariscono e l'avviso si legge per intero."
+  ],
+  "manual_check_result": "L'utente ha provato il salvaschermo di debug sul Pixel e conferma la verifica («ok, test fatti»).",
+  "changelog": "Changed: Comandi del salvaschermo a sola icona, ambra se il suono è attivo; in orizzontale fase e contatore al centro",
+  "closed_at": "2026-12-08"
 }

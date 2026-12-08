@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
@@ -12,10 +13,8 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
-import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.WindowInsets
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -26,6 +25,8 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.totocastaldi.android.pomodoro.TimerSession
 import com.totocastaldi.android.pomodoro.TimerUi
@@ -72,24 +73,25 @@ class LayoutTest {
     fun italianLandscapeWithLargerText() = checkEveryState("it", LANDSCAPE_BESIDE_CUTOUT, fontScale = 1.3f)
 
     @Test
-    fun theLandscapeButtonsAreIconsWithADescription() {
-        var running by mutableStateOf(false)
+    fun italianLandscapeWithTheCutoutOnTheLeft() = checkEveryState("it", LANDSCAPE, cutout = Insets.of(CUTOUT, 0, 0, 0))
+
+    @Test
+    fun italianLandscapeWithTheCutoutOnTheRight() =
+        checkEveryState("it", LANDSCAPE, cutout = Insets.of(0, 0, CUTOUT, 0))
+
+    @Test
+    fun italianLandscapeWithTheCutoutAndLargerText() =
+        checkEveryState("it", LANDSCAPE, fontScale = 1.3f, cutout = Insets.of(0, 0, CUTOUT, 0))
+
+    @Test
+    fun theLandscapePhaseSaysWhenItIsPaused() {
+        var status by mutableStateOf(TimerUi.Status.PAUSED)
         compose.setContent {
-            Device("it", LANDSCAPE) {
-                val status = if (running) TimerUi.Status.RUNNING else TimerUi.Status.PAUSED
-                Screen(TimerUi(Phase.FIRST, 25.minutes, status, completedToday = 3), soundEnabled = running)
-            }
+            Device("it", LANDSCAPE) { Screen(TimerUi(Phase.FIRST, 25.minutes, status, completedToday = 3)) }
         }
-        val buttons = listOf(PomodoroTags.TOGGLE, PomodoroTags.SOUND, PomodoroTags.SKIP)
-        fun assertDescriptions(vararg descriptions: String) = buttons.zip(descriptions).forEach { (tag, description) ->
-            compose.onNodeWithTag(tag).assertContentDescriptionEquals(description)
-            compose.onNode(hasText(description) and !hasContentDescription(description)).assertDoesNotExist()
-        }
-        assertDescriptions("Avvia", "Suono off", "Salta fase")
-        phase().assertTextEquals("Lavoro · In pausa")
-        running = true
-        assertDescriptions("Pausa", "Suono on", "Salta fase")
-        phase().assertTextEquals("Lavoro")
+        compose.onNodeWithTag(PomodoroTags.PHASE).assertTextEquals("Lavoro · In pausa")
+        status = TimerUi.Status.RUNNING
+        compose.onNodeWithTag(PomodoroTags.PHASE).assertTextEquals("Lavoro")
     }
 
     /** The whole life of a phase while the screen rotates: the time and the state come from the session only. */
@@ -130,22 +132,22 @@ class LayoutTest {
 
     private fun assertCoversTheScreen(tag: String) = assertEquals(bounds(PomodoroTags.SCREEN), bounds(tag))
 
-    private fun checkEveryState(language: String, size: DpSize, fontScale: Float = 1f) {
+    private fun checkEveryState(language: String, size: DpSize, fontScale: Float = 1f, cutout: Insets = Insets.NONE) {
         var ui by mutableStateOf(TimerUi(Phase.FIRST, 25.minutes, TimerUi.Status.PAUSED, completedToday = 0))
-        compose.setContent { Device(language, size, fontScale) { Screen(ui) } }
+        compose.setContent { Device(language, size, fontScale, cutout) { Screen(ui) } }
         val phases = listOf(Phase.FIRST, Phase(PhaseType.SHORT_BREAK, 1), Phase(PhaseType.LONG_BREAK, 4))
         for (phase in phases) {
             for (status in TimerUi.Status.entries) {
                 for (count in listOf(0, MAX_DAILY_COUNT_ICONS, 12)) {
                     ui = TimerUi(phase, 25.minutes, status, completedToday = count)
                     compose.waitForIdle()
-                    checkLayout("$ui", landscape = size.width > size.height)
+                    checkLayout("$ui", size.width > size.height, cutout)
                 }
             }
         }
     }
 
-    private fun checkLayout(case: String, landscape: Boolean) {
+    private fun checkLayout(case: String, landscape: Boolean, cutout: Insets) {
         val screen = bounds(PomodoroTags.SCREEN)
         val elements = ELEMENTS.mapNotNull { tag -> node(tag)?.let { tag to it } }
             .filterNot { (_, node) -> node.size.width == 0 }.toMap()
@@ -160,10 +162,22 @@ class LayoutTest {
                 assertFalse("$case: $tag $bounds overlaps $other $otherBounds", bounds.overlaps(otherBounds))
             }
         }
-        if (landscape) checkLandscape(case, elements.mapValues { it.value.bounds() }, screen)
+        if (landscape) {
+            checkLandscape(
+                case,
+                elements.mapValues {
+                    it.value.bounds()
+                },
+                screen,
+                cutout.left + cutout.right
+            )
+        }
     }
 
-    private fun checkLandscape(case: String, elements: Map<String, Rect>, screen: Rect) {
+    private fun checkLandscape(case: String, elements: Map<String, Rect>, screen: Rect, cutout: Int) {
+        val info = INFO.mapNotNull { elements[it] }
+        val infoCentre = (info.minOf { it.left } + info.maxOf { it.right }) / 2
+        assertEquals("$case: the information is not at the centre", screen.center.x, infoCentre, 2f)
         val time = elements.getValue(PomodoroTags.REMAINING)
         val row = elements - PomodoroTags.REMAINING
         val rowTop = row.values.minOf { it.top }
@@ -172,7 +186,7 @@ class LayoutTest {
             assertTrue("$case: $tag beside the time", bounds.top >= time.bottom)
             assertEquals("$case: $tag out of the row", rowCentre, bounds.center.y, 2f)
         }
-        val widthFill = time.width / screen.width
+        val widthFill = time.width / (screen.width - cutout)
         val heightFill = time.height / (rowTop - screen.top)
         assertTrue(
             "$case: the time $time fills $widthFill x $heightFill of $screen",
@@ -180,15 +194,18 @@ class LayoutTest {
         )
     }
 
-    private fun phase() = compose.onNodeWithTag(PomodoroTags.PHASE)
-
     private fun node(tag: String): SemanticsNode? =
         compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().singleOrNull()
 
     private fun bounds(tag: String) = checkNotNull(node(tag)) { "no $tag" }.bounds()
 
     /** Not clipped at the edges of the screen, so that what is outside it is detected. */
-    private fun SemanticsNode.bounds() = Rect(positionInRoot, size.toSize())
+    private fun SemanticsNode.bounds(): Rect {
+        // The size does not include the scale of a content that is shrunk to fit.
+        val inner = layoutInfo.coordinates
+        val scale = inner.findRootCoordinates().localBoundingBoxOf(inner, clipBounds = false).width / inner.size.width
+        return Rect(positionInRoot, size.toSize() * if (scale < 1f) scale else 1f)
+    }
 
     private fun SemanticsNode.textLayout(): TextLayoutResult? {
         val results = mutableListOf<TextLayoutResult>()
@@ -208,13 +225,22 @@ class LayoutTest {
         other.left >= left && other.top >= top && other.right <= right && other.bottom <= bottom
 
     @Composable
-    private fun Device(language: String, size: DpSize, fontScale: Float = 1f, content: @Composable () -> Unit) =
+    private fun Device(
+        language: String,
+        size: DpSize,
+        fontScale: Float = 1f,
+        cutout: Insets = Insets.NONE,
+        content: @Composable () -> Unit
+    ) {
+        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.displayCutout(), cutout).build()
         DeviceConfigurationOverride(
-            DeviceConfigurationOverride.ForcedSize(size) then
+            DeviceConfigurationOverride.WindowInsets(insets) then
+                DeviceConfigurationOverride.ForcedSize(size) then
                 DeviceConfigurationOverride.FontScale(fontScale) then
                 DeviceConfigurationOverride.Locales(LocaleList(language)),
             content
         )
+    }
 
     @Composable
     private fun Screen(ui: TimerUi, soundEnabled: Boolean = false) = PomodoroScreen(
@@ -234,6 +260,11 @@ class LayoutTest {
         /** The time reaches the margins of the space above the row in at least one direction. */
         const val MIN_TIME_FILL = 0.8f
         const val MIN_TIME_WIDTH = 0.75f
+
+        /** The camera cutout of the Pixel, in px. */
+        const val CUTOUT = 172
+
+        val INFO = listOf(PomodoroTags.PHASE, PomodoroTags.CYCLE, PomodoroTags.DAILY_COUNT)
 
         val ELEMENTS = listOf(
             PomodoroTags.REMAINING,

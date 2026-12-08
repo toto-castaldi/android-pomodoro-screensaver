@@ -18,6 +18,8 @@
         <item quantity="one">%1$d pomodoro completed today</item>
         <item quantity="other">%1$d pomodoros completed today</item>
     </plurals>
+    <!-- Landscape: the phase type, then its state, e.g. "Work · Paused" or "Next: Work · Tap to start". -->
+    <string name="phase_and_state">%1$s · %2$s</string>
     <string name="paused">Paused</string>
     <string name="tap_to_start">Tap to start</string>
 

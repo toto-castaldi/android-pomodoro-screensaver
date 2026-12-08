@@ -1,8 +1,11 @@
 package com.totocastaldi.android.pomodoro.ui
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -12,6 +15,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.totocastaldi.android.pomodoro.R
@@ -28,7 +33,7 @@ import org.junit.runner.RunWith
 
 /**
  * The screen of the screensaver (REQ-DREAM-001, REQ-ALERT-001, REQ-ALERT-002, REQ-TIMER-003), driven by a session
- * with a fake clock.
+ * with a fake clock, in portrait whatever the orientation of the phone.
  */
 @RunWith(AndroidJUnit4::class)
 class PomodoroScreenTest {
@@ -42,12 +47,16 @@ class PomodoroScreenTest {
 
     private fun text(id: Int, vararg args: Any) = resources.getString(id, *args)
 
-    private fun show() = compose.setContent {
+    private fun show() = showScreen {
         PomodoroScreen(
             session.ui,
             soundEnabled = session.sound.enabled,
             actions = ScreenActions(session::toggle, session.sound::toggle, session::confirm, session::skip)
         )
+    }
+
+    private fun showScreen(screen: @Composable () -> Unit) = compose.setContent {
+        DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 918.dp)), screen)
     }
 
     @Test
@@ -132,7 +141,7 @@ class PomodoroScreenTest {
     @Test
     fun theDailyCountShowsOneIconPerPomodoroAndANumberWhenTheyAreMany() {
         var count by mutableIntStateOf(0)
-        compose.setContent {
+        showScreen {
             PomodoroScreen(
                 session.ui.copy(completedToday = count),
                 soundEnabled = false,

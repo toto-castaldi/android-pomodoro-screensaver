@@ -1,6 +1,5 @@
 package com.totocastaldi.android.pomodoro.ui
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -8,24 +7,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -44,7 +41,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -86,22 +82,25 @@ fun PomodoroScreen(ui: TimerUi?, soundEnabled: Boolean, actions: ScreenActions, 
     MaterialTheme(colorScheme = darkColorScheme(background = Color.Black, surface = Color.Black)) {
         Surface(modifier = Modifier.fillMaxSize().testTag(PomodoroTags.SCREEN)) {
             if (ui != null) {
-                if (ui.transition) {
-                    TransitionAnimation(actions.onConfirm)
-                } else if (ui.status == TimerUi.Status.FINISHED) {
-                    FlashingAlert(actions.onConfirm) { TimerContent(ui, soundEnabled, actions) }
-                } else {
-                    Box(
-                        modifier = Modifier.fillMaxSize().padding(BURN_IN_MARGIN),
-                        contentAlignment = Alignment.Center
-                    ) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val landscape = maxWidth > maxHeight
+                    if (ui.transition) {
+                        TransitionAnimation(actions.onConfirm)
+                    } else if (ui.status == TimerUi.Status.FINISHED) {
+                        FlashingAlert(actions.onConfirm) { TimerContent(ui, soundEnabled, actions, landscape) }
+                    } else {
                         Box(
-                            modifier = Modifier
-                                .offset { IntOffset(shiftX.roundToPx(), shiftY.roundToPx()) }
-                                .graphicsLayer { alpha = DIMMED_CONTENT_ALPHA }
-                                .testTag(PomodoroTags.CONTENT)
+                            modifier = Modifier.fillMaxSize().contentMargin(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            TimerContent(ui, soundEnabled, actions)
+                            Box(
+                                modifier = Modifier
+                                    .offset { IntOffset(shiftX.roundToPx(), shiftY.roundToPx()) }
+                                    .graphicsLayer { alpha = DIMMED_CONTENT_ALPHA }
+                                    .testTag(PomodoroTags.CONTENT)
+                            ) {
+                                TimerContent(ui, soundEnabled, actions, landscape)
+                            }
                         }
                     }
                 }
@@ -128,7 +127,7 @@ private fun FlashingAlert(onConfirm: () -> Unit, content: @Composable () -> Unit
             .background(if (white) Color.White else Color.Black)
             .clickable(onClick = onConfirm)
             .testTag(PomodoroTags.ALERT)
-            .padding(BURN_IN_MARGIN),
+            .contentMargin(),
         contentAlignment = Alignment.Center
     ) {
         CompositionLocalProvider(LocalContentColor provides if (white) Color.Black else Color.White) { content() }
@@ -140,6 +139,11 @@ private fun FlashingAlert(onConfirm: () -> Unit, content: @Composable () -> Unit
  * screen minus this margin on each side, so every offset keeps it entirely on the screen (REQ-DREAM-002).
  */
 private val BURN_IN_MARGIN = MAX_BURN_IN_SHIFT_DP.dp
+
+/** Keeps the content off the camera cutout, which in landscape is on a side, and inside [BURN_IN_MARGIN]. */
+@Composable
+private fun Modifier.contentMargin(): Modifier =
+    windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(BURN_IN_MARGIN)
 
 /** The space between the edges of the screen and the content at rest, margin of the movement included. */
 private val CONTENT_PADDING = 24.dp
@@ -159,16 +163,28 @@ class ScreenActions(
 )
 
 @Composable
-private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActions) {
+private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActions, landscape: Boolean) {
+    val modifier = Modifier.padding(CONTENT_PADDING - BURN_IN_MARGIN)
+    if (landscape) {
+        LandscapeContent(ui, soundEnabled, actions, modifier)
+    } else {
+        PortraitContent(ui, soundEnabled, actions, modifier)
+    }
+}
+
+/** The content in a centred column (REQ-DREAM-003). */
+@Composable
+private fun PortraitContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActions, modifier: Modifier) {
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(CONTENT_PADDING - BURN_IN_MARGIN)
+        modifier = modifier
     ) {
         val phase = stringResource(phaseName(ui.phase.type))
         Text(
             if (ui.status == TimerUi.Status.FINISHED) stringResource(R.string.next_phase, phase) else phase,
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.testTag(PomodoroTags.PHASE)
         )
         Text(
             formatMinutesSeconds(ui.remaining),
@@ -177,20 +193,25 @@ private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActi
         )
         Text(
             stringResource(R.string.cycle_position, ui.phase.cyclePosition, Phase.POMODOROS_PER_CYCLE),
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.testTag(PomodoroTags.CYCLE)
         )
         Spacer(Modifier.height(16.dp))
         DailyCountRow(ui.completedToday)
         Spacer(Modifier.height(16.dp))
         if (ui.status == TimerUi.Status.FINISHED) {
-            Text(stringResource(R.string.tap_to_start), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.tap_to_start),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.testTag(PomodoroTags.STATE)
+            )
         } else {
             val running = ui.status == TimerUi.Status.RUNNING
             // The line stays in the layout while running, so the button does not move.
             Text(
                 stringResource(R.string.paused),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.alpha(if (running) 0f else 1f)
+                modifier = Modifier.alpha(if (running) 0f else 1f).testTag(PomodoroTags.STATE)
             )
             Spacer(Modifier.height(16.dp))
             ControlRow(running, soundEnabled, actions)
@@ -203,7 +224,7 @@ private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActi
  * [MAX_DAILY_COUNT_ICONS]. The row keeps its height when empty, so the layout does not move.
  */
 @Composable
-private fun DailyCountRow(count: Int) {
+internal fun DailyCountRow(count: Int) {
     val description = pluralStringResource(R.plurals.daily_count_description, count, count)
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -231,68 +252,7 @@ const val MAX_DAILY_COUNT_ICONS = 8
 
 private val DAILY_COUNT_ICON_SIZE = 24.dp
 
-/**
- * The three buttons on one row, of the same width and height: Start/Pause, whose label and icon say the action it
- * performs; Sound on/off, whose label and icon say the current state of the end-of-phase sound; Skip phase, which
- * ends the current phase and starts the next one (REQ-TIMER-003).
- */
-@Composable
-private fun ControlRow(running: Boolean, soundEnabled: Boolean, actions: ScreenActions) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.widthIn(max = CONTROL_ROW_MAX_WIDTH).fillMaxWidth().height(IntrinsicSize.Min)
-    ) {
-        val button = Modifier.weight(1f).fillMaxHeight()
-        Button(
-            onClick = actions.onToggle,
-            shape = MaterialTheme.shapes.large,
-            contentPadding = CONTROL_PADDING,
-            modifier = button.testTag(PomodoroTags.TOGGLE)
-        ) {
-            ControlLabel(
-                if (running) R.drawable.ic_pause else R.drawable.ic_play,
-                stringResource(if (running) R.string.action_pause else R.string.action_start)
-            )
-        }
-        OutlinedButton(
-            onClick = actions.onToggleSound,
-            shape = MaterialTheme.shapes.large,
-            contentPadding = CONTROL_PADDING,
-            modifier = button.testTag(PomodoroTags.SOUND)
-        ) {
-            ControlLabel(
-                if (soundEnabled) R.drawable.ic_volume_up else R.drawable.ic_volume_off,
-                stringResource(if (soundEnabled) R.string.sound_on else R.string.sound_off)
-            )
-        }
-        OutlinedButton(
-            onClick = actions.onSkip,
-            shape = MaterialTheme.shapes.large,
-            contentPadding = CONTROL_PADDING,
-            modifier = button.testTag(PomodoroTags.SKIP)
-        ) {
-            ControlLabel(R.drawable.ic_skip_next, stringResource(R.string.action_skip))
-        }
-    }
-}
-
-/** The content of a control button: the icon above and the label below, on two lines at most. */
-@Composable
-private fun ControlLabel(@DrawableRes icon: Int, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(label, textAlign = TextAlign.Center, maxLines = 2)
-    }
-}
-
-/** Keeps the buttons from stretching over a wide screen. */
-private val CONTROL_ROW_MAX_WIDTH = 400.dp
-
-/** Narrow sides, so the labels have almost the whole width of their button. */
-private val CONTROL_PADDING = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
-
-private fun phaseName(type: PhaseType) = when (type) {
+internal fun phaseName(type: PhaseType) = when (type) {
     PhaseType.WORK -> R.string.phase_work
     PhaseType.SHORT_BREAK -> R.string.phase_short_break
     PhaseType.LONG_BREAK -> R.string.phase_long_break

@@ -28,7 +28,8 @@ import org.junit.runner.RunWith
 
 /**
  * The labels of the control buttons at the size of the reference Pixel (BUG-001): at most two lines, broken only
- * between words, in both orientations and languages, with the three buttons of the same size on one row.
+ * between words, in portrait and in both languages, with the three buttons of the same size on one row. In landscape
+ * the buttons have no labels ([LayoutTest]).
  */
 @RunWith(AndroidJUnit4::class)
 class ControlRowTest {
@@ -36,23 +37,17 @@ class ControlRowTest {
     val compose = createComposeRule()
 
     @Test
-    fun italianPortrait() = check("it", PORTRAIT, ITALIAN)
+    fun italianPortrait() = check("it", ITALIAN)
 
     @Test
-    fun italianLandscape() = check("it", LANDSCAPE, ITALIAN)
-
-    @Test
-    fun englishPortrait() = check("en", PORTRAIT, ENGLISH)
-
-    @Test
-    fun englishLandscape() = check("en", LANDSCAPE, ENGLISH)
+    fun englishPortrait() = check("en", ENGLISH)
 
     /** [labels]: those of a paused phase with the sound off, then those of a running phase with the sound on. */
-    private fun check(language: String, size: DpSize, labels: Pair<List<String>, List<String>>) {
+    private fun check(language: String, labels: Pair<List<String>, List<String>>) {
         var running by mutableStateOf(false)
         compose.setContent {
             DeviceConfigurationOverride(
-                DeviceConfigurationOverride.ForcedSize(size) then
+                DeviceConfigurationOverride.ForcedSize(PORTRAIT) then
                     DeviceConfigurationOverride.Locales(LocaleList(language))
             ) {
                 val status = if (running) TimerUi.Status.RUNNING else TimerUi.Status.PAUSED
@@ -96,7 +91,6 @@ class ControlRowTest {
     private companion object {
         /** The screen of the Pixel 11 Pro: 1080 x 2410 px at 420 dpi. */
         val PORTRAIT = DpSize(411.dp, 918.dp)
-        val LANDSCAPE = DpSize(918.dp, 411.dp)
 
         val ITALIAN = listOf("Avvia", "Suono off", "Salta fase") to listOf("Pausa", "Suono on", "Salta fase")
         val ENGLISH = listOf("Start", "Sound off", "Skip phase") to listOf("Pause", "Sound on", "Skip phase")

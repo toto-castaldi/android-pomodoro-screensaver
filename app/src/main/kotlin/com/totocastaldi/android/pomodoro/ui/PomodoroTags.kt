@@ -3,6 +3,9 @@ package com.totocastaldi.android.pomodoro.ui
 /** Test tags of the screens. */
 object PomodoroTags {
     const val REMAINING = "remaining"
+    const val PHASE = "phase"
+    const val CYCLE = "cycle"
+    const val STATE = "state"
     const val TOGGLE = "toggle"
     const val SCREEN = "screen"
     const val CONTENT = "content"

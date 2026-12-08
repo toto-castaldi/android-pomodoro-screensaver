@@ -1,0 +1,27 @@
+{
+  "id": "US-021",
+  "title": "Statistiche: totali per settimana, media, record e giorni consecutivi",
+  "version": "v0.3.0",
+  "epic": "EPIC-002",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-020"
+  ],
+  "requirements": [
+    "REQ-STATS-003",
+    "REQ-STATS-001",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/data-model"
+  ],
+  "description": "Come utente, voglio un riepilogo dei pomodori completati nel tempo, per confrontare le settimane e vedere la mia costanza.",
+  "acceptance_criteria": [
+    "La schermata Statistiche mostra totali per settimana, media, record con la data e giorni consecutivi, calcolati come in REQ-STATS-003; senza pomodori nello storico il riepilogo non c'è.",
+    "I calcoli sono coperti da test JVM, compresi settimane a zero, cambio d'anno, record a pari numero e oggi senza pomodori.",
+    "Testi, numeri e date in inglese e italiano; tutto si legge, scorrendo se serve, in verticale e in orizzontale sul Pixel di riferimento; il README descrive il riepilogo."
+  ]
+}

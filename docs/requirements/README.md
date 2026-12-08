@@ -15,7 +15,7 @@ The *what* of the project, one file per requirement (`docs/process/docs.md` §1)
 
 ## Goal
 
-Lavorare con la tecnica del Pomodoro senza prendere in mano il telefono e senza fare rumore in ufficio. Il telefono in carica sulla scrivania (Pixel 11 Pro) mostra come salvaschermo di sistema un timer Pomodoro interattivo: si avvia e si mette in pausa una fase toccando il tempo, la si salta con un pulsante sullo schermo, e a fine fase lo schermo lampeggia finché non lo si tocca o per il tempo scelto, con un suono solo se attivato.
+Lavorare con la tecnica del Pomodoro senza prendere in mano il telefono e senza fare rumore in ufficio. Il telefono in carica sulla scrivania (Pixel 11 Pro) mostra come salvaschermo di sistema un timer Pomodoro interattivo: si avvia e si mette in pausa una fase toccando il tempo o l'icona della fase, la si salta con un pulsante sullo schermo, e a fine fase lo schermo lampeggia finché non lo si tocca o per il tempo scelto, con un suono solo se attivato.
 
 Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di pomodori usando solo lo schermo del telefono in carica, vede quanti pomodori ha completato e installa e aggiorna l'app dall'APK firmato su GitHub Releases.
 
@@ -35,7 +35,7 @@ In scope:
 - animazione «Alzati e fai stretching» (`REQ-ALERT-004`);
 - animazione «Riposa gli occhi» (`REQ-ALERT-004`);
 - comandi del salvaschermo razionalizzati: sole icone, suono a sinistra colorato se attivo, fase e contatore al centro (`REQ-DREAM-001`, `REQ-DREAM-003`, `REQ-ALERT-002`);
-- avvio e pausa con il tocco sulle cifre del tempo, al posto del pulsante (`REQ-DREAM-001`, `REQ-DREAM-003`);
+- avvio e pausa con il tocco sulle cifre del tempo o sull'icona della fase, al posto del pulsante (`REQ-DREAM-001`, `REQ-DREAM-003`);
 - salvaschermo senza scritte: icona della fase, quattro pomodori del ciclo e numero dei pomodori del giorno (`REQ-DREAM-001`, `REQ-DREAM-003`, `REQ-TIMER-004`);
 - durata del lampeggio di fine fase, fino al tocco o per un tempo scelto da «Personalizza» (`REQ-ALERT-001`, `REQ-DREAM-004`);
 

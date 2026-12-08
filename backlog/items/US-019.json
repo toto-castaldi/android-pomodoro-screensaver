@@ -1,0 +1,29 @@
+{
+  "id": "US-019",
+  "title": "Avvia/Pausa anche dal tocco sull'icona della fase",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "US-018"
+  ],
+  "requirements": [
+    "REQ-DREAM-001",
+    "REQ-DREAM-003",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service"
+  ],
+  "description": "Come utente, voglio avviare e mettere in pausa la fase toccando anche l'icona che ne mostra lo stato, così che il comando sia dove guardo per sapere se il timer è fermo.",
+  "acceptance_criteria": [
+    "In verticale e in orizzontale un tocco sull'icona della fase, o sullo spazio accanto riservato alle due barre anche quando non si vedono, avvia una fase ferma, mette in pausa una fase in corso e la riprende, come il tocco sulle cifre del tempo, che continua a funzionare.",
+    "Il tocco non ha effetti visivi propri: icona e barre cambiano solo con lo stato del timer e nessun elemento si sposta o cambia dimensione rispetto a oggi.",
+    "A fase terminata e durante l'animazione di transizione l'icona non è un comando: un tocco in quel punto conferma la fase o interrompe l'animazione, come nel resto dello schermo. Un tocco sui pomodori del ciclo o sul contatore resta senza effetto.",
+    "Per l'accessibilità l'icona mantiene la descrizione di fase e stato ed è un comando con l'azione Avvia o Pausa, in inglese e italiano.",
+    "I test strumentali coprono il tocco sull'icona e sullo spazio delle barre, a fase ferma e in corso nei due orientamenti, e a fase terminata; il comportamento è verificato sul Pixel di riferimento e il README lo descrive."
+  ]
+}

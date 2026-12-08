@@ -8,5 +8,6 @@ Animazioni disponibili:
 
 - **Anelli:** anelli che crescono dal centro fino oltre i bordi dello schermo.
 - **Bevi un bicchiere d'acqua:** un bicchiere d'acqua stilizzato animato, con l'invito a bere, per aiutare a mantenersi idratati.
+- **Alzati e fai stretching:** una figura stilizzata che si alza e si allunga, con l'invito ad alzarsi e fare stretching.
 
 Ogni animazione rispetta `REQ-ALERT-003` e mostra che il pomodoro è completato e la pausa avviata.

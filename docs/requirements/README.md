@@ -31,7 +31,8 @@ La v0.2.0 è dedicata alle animazioni di fine pomodoro: l'utente sceglie quale v
 In scope:
 
 - scelta dell'animazione di fine pomodoro da «Personalizza» (`REQ-ALERT-004`, `REQ-DREAM-004`);
-- animazione «Bevi un bicchiere d'acqua», oltre a quella con gli anelli, che resta la predefinita (`REQ-ALERT-004`).
+- animazione «Bevi un bicchiere d'acqua», oltre a quella con gli anelli, che resta la predefinita (`REQ-ALERT-004`);
+- animazione «Alzati e fai stretching» (`REQ-ALERT-004`);
 
 Out of scope:
 

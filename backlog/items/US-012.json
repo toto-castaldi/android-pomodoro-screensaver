@@ -1,0 +1,29 @@
+{
+  "id": "US-012",
+  "title": "Animazione «Alzati e fai stretching»",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-011"
+  ],
+  "requirements": [
+    "REQ-ALERT-004",
+    "REQ-ALERT-003",
+    "REQ-DREAM-004",
+    "REQ-DREAM-003",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service"
+  ],
+  "description": "Come utente, voglio un'animazione di fine pomodoro che mi inviti ad alzarmi e fare stretching, per non restare seduto a lungo.",
+  "acceptance_criteria": [
+    "L'elenco delle animazioni in «Personalizza» comprende Alzati e fai stretching, con testi in inglese e italiano.",
+    "Con Alzati e fai stretching scelta, il tocco che conferma la fine di un pomodoro mostra una figura stilizzata che si alza e si allunga, con l'invito ad alzarsi e fare stretching, il pomodoro completato e la pausa avviata, per non più di cinque secondi, senza lampi né suoni e muovendo i contenuti su tutto lo schermo; la pausa scorre già e un tocco interrompe l'animazione.",
+    "L'animazione si vede per intero in verticale e in orizzontale sul Pixel di riferimento."
+  ]
+}

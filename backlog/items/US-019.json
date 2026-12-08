@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P1",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-019-tocco-icona-fase",
   "dependencies": [
     "US-018"
@@ -26,5 +26,8 @@
     "A fase terminata e durante l'animazione di transizione l'icona non è un comando: un tocco in quel punto conferma la fase o interrompe l'animazione, come nel resto dello schermo. Un tocco sui pomodori del ciclo o sul contatore resta senza effetto.",
     "Per l'accessibilità l'icona mantiene la descrizione di fase e stato ed è un comando con l'azione Avvia o Pausa, in inglese e italiano.",
     "I test strumentali coprono il tocco sull'icona e sullo spazio delle barre, a fase ferma e in corso nei due orientamenti, e a fase terminata; il comportamento è verificato sul Pixel di riferimento e il README lo descrive."
-  ]
+  ],
+  "outcome": "L'icona della fase, con lo spazio delle due barre, è un comando Avvia/Pausa come le cifre del tempo (Modifier.startPauseControl), senza effetti visivi né spostamenti; a fase terminata e durante la transizione vale il tocco dello schermo intero. Verifica: gate verde; 71 test strumentali sul Pixel 11 Pro, con i nuovi su icona e spazio delle barre nei due orientamenti (avvio, pausa, conferma, interruzione dell'animazione) e sull'azione in inglese e italiano. Salvaschermo reale sul Pixel (app di debug, tocchi da adb): in verticale e in orizzontale avvio e pausa dall'icona e dallo spazio delle barre; in orizzontale anche conferma della fase terminata dal tocco nel punto dell'icona.",
+  "changelog": "Changed: Anche un tocco sull'icona della fase avvia la fase, la mette in pausa e la riprende.",
+  "closed_at": "2026-12-08"
 }

@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-008-disposizione-orizzontale",
   "dependencies": [
     "US-003",
@@ -25,5 +25,8 @@
     "In orizzontale il tempo rimasto occupa la parte alta dello schermo, il più grande possibile nella larghezza disponibile, e sotto una sola riga mostra tipo di fase, posizione nel ciclo, contatore del giorno e pulsanti; in verticale resta la colonna centrata (REQ-DREAM-003).",
     "Test Compose strumentali, in verticale e in orizzontale, verificano che tutti gli elementi sono visibili per intero e non si sovrappongono, anche con il contatore oltre 8 pomodori e con i testi italiani.",
     "Ruotare il telefono con una fase in corso non cambia il tempo rimasto né lo stato del timer, e l'avviso di fine fase e l'animazione di transizione coprono tutto lo schermo in entrambi gli orientamenti; verificato sul Pixel 11 Pro."
-  ]
+  ],
+  "outcome": "In orizzontale il tempo, alla dimensione massima che entra, sta sopra una sola riga con fase e stato, posizione, contatore e tre pulsanti di sole icone con descrizione di accessibilità, fuori dal foro della fotocamera; in verticale resta la colonna. Test strumentali sul Pixel 11 Pro 32/32: LayoutTest controlla elementi interi e senza sovrapposizioni nei due orientamenti, in italiano e inglese, con 0, 8 e 12 pomodori. Verificato con screenshot del salvaschermo reale sul Pixel, ruotato da adb: la fase in corso prosegue con il tempo corretto (00:56, 00:54, 00:52, 00:50 a circa 2 s l'uno dall'altro); avviso di fine fase e animazione di transizione coprono tutto lo schermo in verticale e in orizzontale. Gate superato.",
+  "changelog": "Added: in orizzontale il tempo riempie la parte alta dello schermo, con fase, contatore e pulsanti in una sola riga",
+  "closed_at": "2026-12-08"
 }

@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-010-immagine-elenco-salvaschermi",
   "dependencies": [],
   "requirements": [
     "REQ-DREAM-005",
@@ -22,5 +23,8 @@
     "Nell'elenco dei salvaschermi delle impostazioni di Android il salvaschermo dell'app di debug mostra, al posto del riquadro grigio, l'anteprima disegnata del timer (pomodoro dell'icona e tempo 25:00) su sfondo viola #9C68D4, leggibile e senza parti essenziali tagliate (REQ-DREAM-005); verificato sul Pixel 11 Pro.",
     "La build release contiene la stessa immagine su sfondo scuro #1A1230, dichiarata nei metadati del salvaschermo e non rimossa dall'ottimizzazione delle risorse; verificato ispezionando l'APK release, senza installarlo sul Pixel.",
     "docs/design/dream-service.md (Manifest) e docs/design/configuration.md descrivono l'immagine, dove si trova il disegno e come la build di debug la sostituisce."
-  ]
+  ],
+  "outcome": "Immagine dichiarata con android:previewImage: layer-list dream_preview con pomodoro dell'icona e 25:00 (dream_preview_foreground) sullo sfondo dell'icona, scuro nella release e viola nella debug. Verificato sul Pixel 11 Pro con screenshot dell'elenco dei salvaschermi: l'app di debug mostra il disegno intero e leggibile su viola, non selezionata e selezionata (pulsanti di anteprima e «Personalizza» non coprono pomodoro e tempo). APK release ispezionato con aapt2, senza installarlo: metadati del salvaschermo con previewImage, disegno presente dopo l'ottimizzazione delle risorse, sfondo #1A1230. Gate superato; nessun test automatico nuovo: solo risorse.",
+  "changelog": "Added: anteprima del timer nell'elenco dei salvaschermi di Android, al posto del riquadro grigio",
+  "closed_at": "2026-12-08"
 }

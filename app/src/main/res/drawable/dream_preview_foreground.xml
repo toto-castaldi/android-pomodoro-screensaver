@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Drawing of the timer for the image of the screensaver list (REQ-DREAM-005): the tomato of the app icon (same
+    paths as ic_launcher_foreground.xml) above the time 25:00. The list shows a square with rounded corners, covers
+    its top right corner with the preview button and, when the screensaver is selected, a band from about 64% to 88%
+    of its height with "Customize": the drawing stays clear of both.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <group
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateX="16.8"
+        android:translateY="-13.8">
+        <!-- Tomato body (coral). -->
+        <path
+            android:fillColor="#FFFF7061"
+            android:pathData="M30,57a24,21 0,1 0,48 0a24,21 0,1 0,-48 0z" />
+        <!-- Stem and calyx (amber). -->
+        <path
+            android:fillColor="#FFFFA726"
+            android:pathData="M52.5,26h3v10h-3z" />
+        <path
+            android:fillColor="#FFFFA726"
+            android:pathData="M54,39l-11,-3l7,-2l-4,-6l8,4l8,-4l-4,6l7,2z" />
+        <!-- Timer dial (light) with hands (dark). -->
+        <path
+            android:fillColor="#FFF5F3FF"
+            android:pathData="M41,59a13,13 0,1 0,26 0a13,13 0,1 0,-26 0z" />
+        <path
+            android:pathData="M54,59V50M54,59L60,62"
+            android:strokeWidth="2.5"
+            android:strokeColor="#FF1A1230"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FF1A1230"
+            android:pathData="M52,59a2,2 0,1 0,4 0a2,2 0,1 0,-4 0z" />
+    </group>
+    <!-- Time 25:00 (light). -->
+    <path
+        android:pathData="M22,58.5a5.5,5.5 0,0 1,11 0c0,3.5 -11,8 -11,12.5h11M51.5,53H42.5L41.8,61.2c1.2,-1 2.8,-1.7 4.5,-1.7a5.75,5.75 0,0 1,0 11.5c-2.2,0 -4.2,-1 -5.3,-2.8M68,58.5a5.5,5.5 0,0 1,11 0v7a5.5,5.5 0,0 1,-11 0zM87,58.5a5.5,5.5 0,0 1,11 0v7a5.5,5.5 0,0 1,-11 0z"
+        android:strokeWidth="4"
+        android:strokeColor="#FFF5F3FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFF5F3FF"
+        android:pathData="M57.6,58.5a2.4,2.4 0,1 0,4.8 0a2.4,2.4 0,1 0,-4.8 0zM57.6,66a2.4,2.4 0,1 0,4.8 0a2.4,2.4 0,1 0,-4.8 0z" />
+</vector>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Image of the screensaver in the system list of screensavers (REQ-DREAM-005): the drawing of the timer on the
+    background of the app icon, dark #1A1230 in release and violet #9C68D4 in debug (app/src/debug/res/drawable).
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_background" />
+    <item android:drawable="@drawable/dream_preview_foreground" />
+</layer-list>

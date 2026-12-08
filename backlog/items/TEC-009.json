@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "Task",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "task/TEC-009-id-animazione-stretching",
   "dependencies": [
     "US-012",
     "US-013"
@@ -17,5 +18,7 @@
   "description": "Il merge di US-012 e US-013 ha lasciato in docs/design/data-model.md l'elenco degli id di pref_pomodoro_animation senza stretch.",
   "acceptance_criteria": [
     "In docs/design/data-model.md gli id delle animazioni elencati per pref_pomodoro_animation sono quelli di PomodoroAnimation: rings, water, stretch ed eyes; nessun'altra modifica al codice o ai documenti."
-  ]
+  ],
+  "outcome": "In docs/design/data-model.md gli id di pref_pomodoro_animation sono quelli di PomodoroAnimation: rings, water, stretch ed eyes. Solo documentazione, nessun comportamento da verificare sul Pixel; gate di chiusura superato.",
+  "closed_at": "2026-12-08"
 }

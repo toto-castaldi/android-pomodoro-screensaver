@@ -60,6 +60,7 @@ fun TransitionAnimation(animation: PomodoroAnimation, onTap: () -> Unit) {
         when (animation) {
             PomodoroAnimation.RINGS -> RingsAnimation(progress::value)
             PomodoroAnimation.WATER -> WaterAnimation(progress::value)
+            PomodoroAnimation.STRETCH -> StretchAnimation(progress::value)
         }
     }
 }

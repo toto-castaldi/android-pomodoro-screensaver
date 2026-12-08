@@ -51,7 +51,8 @@
     <string name="pomodoro_completed">Pomodoro completed</string>
     <string name="break_started">Break started</string>
 
-    <!-- Transition animations: the name in the settings screen; the water one is also its invitation to drink. -->
+    <!-- Transition animations: the name in the settings screen; except for the rings, it is also the invitation shown. -->
     <string name="animation_rings">Rings</string>
     <string name="animation_water">Drink a glass of water</string>
+    <string name="animation_stretch">Get up and stretch</string>
 </resources>

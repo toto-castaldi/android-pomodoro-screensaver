@@ -41,7 +41,8 @@
     <string name="pomodoro_completed">Pomodoro completato</string>
     <string name="break_started">Pausa avviata</string>
 
-    <!-- Transition animations: the name in the settings screen; the water one is also its invitation to drink. -->
+    <!-- Transition animations: the name in the settings screen; except for the rings, it is also the invitation shown. -->
     <string name="animation_rings">Anelli</string>
     <string name="animation_water">Bevi un bicchiere d\'acqua</string>
+    <string name="animation_stretch">Alzati e fai stretching</string>
 </resources>

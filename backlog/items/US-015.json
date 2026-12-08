@@ -1,0 +1,35 @@
+{
+  "id": "US-015",
+  "title": "Durata del lampeggio di fine fase",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-011"
+  ],
+  "requirements": [
+    "REQ-ALERT-001",
+    "REQ-DREAM-004",
+    "REQ-DREAM-002",
+    "REQ-DREAM-003",
+    "REQ-TIMER-001",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/data-model"
+  ],
+  "description": "Come utente, voglio scegliere da «Personalizza» se il lampeggio di fine fase dura fino al tocco o per un tempo stabilito, così che lo schermo non lampeggi a lungo quando non sono alla scrivania.",
+  "acceptance_criteria": [
+    "La schermata «Personalizza» mostra un elenco a scelta singola per la durata del lampeggio con Fino al tocco, 5, 15, 30 e 60 secondi e indica quella attuale; testi in inglese e italiano.",
+    "Senza una scelta salvata, o con un valore salvato non valido, il lampeggio dura fino al tocco come nella v0.1.0.",
+    "La scelta è salvata su disco, resta dopo la chiusura del processo e vale dalla successiva apertura del salvaschermo.",
+    "Con un tempo scelto, alla fine di una fase di lavoro o di pausa il lampeggio si ferma da solo dopo quel tempo, misurato con l'orologio iniettato e coperto da test JVM, e un tocco precedente conferma come sempre.",
+    "Fermato il lampeggio, la fase resta terminata in attesa di conferma: lo schermo mostra gli stessi contenuti fermi su nero, attenuati, con la luminosità ridotta e lo spostamento anti burn-in; un tocco in qualunque punto avvia la fase successiva, con l'animazione di fine pomodoro se era un pomodoro di lavoro.",
+    "Se il salvaschermo si chiude con una fase terminata, alla riapertura il lampeggio riparte per l'intera durata scelta, anche se prima si era già fermato.",
+    "Lampeggio a tempo e attesa dopo il lampeggio sono verificati sul Pixel di riferimento, in verticale e in orizzontale."
+  ]
+}

@@ -15,18 +15,18 @@ The *what* of the project, one file per requirement (`docs/process/docs.md` §1)
 
 ## Goal
 
-Lavorare con la tecnica del Pomodoro senza prendere in mano il telefono e senza fare rumore in ufficio. Il telefono in carica sulla scrivania (Pixel 11 Pro) mostra come salvaschermo di sistema un timer Pomodoro interattivo: si avvia, si mette in pausa e si salta una fase con pulsanti sullo schermo, e a fine fase lo schermo lampeggia finché non lo si tocca, con un suono solo se attivato.
+Lavorare con la tecnica del Pomodoro senza prendere in mano il telefono e senza fare rumore in ufficio. Il telefono in carica sulla scrivania (Pixel 11 Pro) mostra come salvaschermo di sistema un timer Pomodoro interattivo: si avvia, si mette in pausa e si salta una fase con pulsanti sullo schermo, e a fine fase lo schermo lampeggia finché non lo si tocca o per il tempo scelto, con un suono solo se attivato.
 
 Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di pomodori usando solo lo schermo del telefono in carica, vede quanti pomodori ha completato e installa e aggiorna l'app dall'APK firmato su GitHub Releases.
 
 ## Actors
 
-- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza», e sceglie l'animazione di fine pomodoro da «Personalizza».
+- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza», e sceglie l'animazione di fine pomodoro e la durata del lampeggio da «Personalizza».
 - **Sistema Android:** avvia il salvaschermo quando il telefono è in carica e inattivo, e lo chiude quando l'utente sblocca il telefono, scollega il caricatore, preme Indietro o Home o arriva una chiamata.
 
 ## Scope
 
-La v0.2.0 è dedicata alle animazioni di fine pomodoro (l'utente sceglie quale vedere, e alcune sono un promemoria di benessere) e a comandi del salvaschermo più essenziali.
+La v0.2.0 è dedicata alle animazioni di fine pomodoro (l'utente sceglie quale vedere, e alcune sono un promemoria di benessere), alla durata del lampeggio di fine fase e a comandi del salvaschermo più essenziali.
 
 In scope:
 
@@ -35,12 +35,14 @@ In scope:
 - animazione «Alzati e fai stretching» (`REQ-ALERT-004`);
 - animazione «Riposa gli occhi» (`REQ-ALERT-004`);
 - comandi del salvaschermo razionalizzati: sole icone, suono a sinistra colorato se attivo, fase e contatore al centro (`REQ-DREAM-001`, `REQ-DREAM-003`, `REQ-ALERT-002`);
+- durata del lampeggio di fine fase, fino al tocco o per un tempo scelto da «Personalizza» (`REQ-ALERT-001`, `REQ-DREAM-004`);
 
 Out of scope:
 
 - animazioni al posto del lampeggio o durante la pausa, e animazioni a fine pausa;
 - scelta dell'animazione con un pulsante del salvaschermo;
 - alternanza automatica o casuale delle animazioni;
+- durata configurabile dell'animazione di fine pomodoro;
 - animazioni create o importate dall'utente.
 
 ## Areas

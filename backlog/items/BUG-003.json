@@ -1,0 +1,27 @@
+{
+  "id": "BUG-003",
+  "title": "La pre-release next non si pubblica senza una versione aperta",
+  "version": "v0.3.0",
+  "epic": "EPIC-001",
+  "type": "Bug",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-NFR-005"
+  ],
+  "design_references": [
+    "design/configuration"
+  ],
+  "description": "Per le note della pre-release scripts/publish-prerelease.sh chiama backlog changelog senza indicare una versione, che termina con errore quando nessuna versione è aperta, come dopo ogni chiusura.",
+  "found_in": "v0.2.0",
+  "steps_to_reproduce": "Chiudere la versione aperta senza aprirne un'altra, fare push di main ed eseguire scripts/publish-prerelease.sh.",
+  "expected": "La pre-release next è aggiornata con l'APK dell'ultimo main anche senza una versione aperta.",
+  "actual": "Dopo la build dell'APK lo script termina con «error: no open version: name one»; tag, note e APK di next restano quelli del commit precedente.",
+  "acceptance_criteria": [
+    "Senza una versione aperta scripts/publish-prerelease.sh aggiorna tag, titolo, note e APK di next all'ultimo main; le note dicono che non ci sono modifiche verso una versione aperta.",
+    "Con una versione aperta titolo e note restano quelli di oggi, con le modifiche della versione.",
+    "Un errore vero nella preparazione delle note ferma ancora lo script con il motivo, senza toccare tag e release.",
+    "Un test di regressione, che non pubblica su GitHub, copre le note con e senza una versione aperta."
+  ]
+}

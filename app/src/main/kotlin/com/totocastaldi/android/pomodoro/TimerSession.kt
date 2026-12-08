@@ -55,8 +55,15 @@ class SoundSetting(
     }
 }
 
-/** The end-of-phase alert: its [sound] (REQ-ALERT-002) and how long it flashes, [flash] (REQ-ALERT-001). */
-class AlertSetting(val sound: SoundSetting = SoundSetting(), val flash: FlashDuration = FlashDuration.DEFAULT)
+/**
+ * The end-of-phase alert: its [sound] (REQ-ALERT-002), how long it flashes, [flash] (REQ-ALERT-001), and the
+ * [animation] that follows a confirmed pomodoro (REQ-ALERT-004).
+ */
+class AlertSetting(
+    val sound: SoundSetting = SoundSetting(),
+    val flash: FlashDuration = FlashDuration.DEFAULT,
+    val animation: AnimationChoice = AnimationChoice()
+)
 
 /**
  * The daily count (REQ-TIMER-004): the [calendar] (wall clock and time zone) that dates the completed pomodoros,
@@ -77,7 +84,8 @@ class DailyCountSetting(
  * finished in this session, then waits for the tap without flashing (REQ-ALERT-001). [ui] shows the pomodoros completed
  * today, zero again from the local midnight, and the daily count goes to [count] to be saved (REQ-TIMER-004).
  * Confirming a finished pomodoro of work starts the break at once and opens the transition animation for
- * [TRANSITION_DURATION] of [clock] time, or until the next tap (REQ-ALERT-003). Skipping a phase starts the next one
+ * [TRANSITION_DURATION] of [clock] time, or until the next tap (REQ-ALERT-003), with the [animation] that the choice of
+ * [alert] gives for that pomodoro (REQ-ALERT-004). Skipping a phase starts the next one
  * with neither sound nor animation (REQ-TIMER-003).
  */
 class TimerSession(
@@ -90,6 +98,9 @@ class TimerSession(
 ) {
     /** The end-of-phase sound. */
     val sound: SoundSetting get() = alert.sound
+
+    /** The transition animation to show while [TimerUi.transition] is true. */
+    val animation: PomodoroAnimation get() = alert.animation.current
 
     private val timer = PomodoroTimer(durations, clock, initial, count.calendar, count.initial)
 
@@ -117,7 +128,10 @@ class TimerSession(
         } else {
             val finishedWork = timer.state.status == TimerStatus.Finished && timer.state.phase.type == PhaseType.WORK
             timer.confirm()
-            if (finishedWork) transitionEnd = clock.now() + TRANSITION_DURATION
+            if (finishedWork) {
+                alert.animation.next()
+                transitionEnd = clock.now() + TRANSITION_DURATION
+            }
         }
         update()
     }

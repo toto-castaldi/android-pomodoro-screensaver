@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-016-animazioni-a-caso",
   "dependencies": [
     "US-011"
   ],
@@ -28,5 +29,8 @@
     "Con una sola animazione selezionata, ogni fine pomodoro mostra quella.",
     "Con più animazioni selezionate, ogni fine pomodoro ne mostra una sola, scelta a caso con la stessa probabilità tra le selezionate esclusa l'ultima mostrata, quindi mai la stessa due volte di fila, anche se l'animazione è stata interrotta da un tocco o il salvaschermo chiuso e il processo terminato; la scelta è coperta da test JVM con la sorgente casuale iniettata.",
     "Selezione multipla e scelta casuale sono verificate sul Pixel di riferimento."
-  ]
+  ],
+  "outcome": "Elenco a caselle delle animazioni in «Personalizza» (l'unica selezionata non si toglie), salvato in pref_pomodoro_animation come id separati da virgola, compatibile con la scelta singola di US-011; AnimationChoice sceglie a ogni fine pomodoro con Random iniettato, esclusa l'ultima mostrata, salvata su disco all'avvio dell'animazione. Gate e test JVM (AnimationChoiceTest, AnimationCodecTest) verdi; connectedDebugAndroidTest verde sul Pixel 11 Pro. Sul Pixel con l'app di debug: schermata in italiano e inglese, unica selezionata non deselezionabile, selezione multipla; nel salvaschermo reale quattro fine pomodoro con Anelli e Acqua selezionate, mai la stessa di fila, anche con animazione interrotta da un tocco e processo terminato durante l'animazione. Il caso con tre o più animazioni è provato dai test JVM quando l'elenco le conterrà (oggi sono due).",
+  "changelog": "Changed: da «Personalizza» si scelgono più animazioni di fine pomodoro, mostrate a caso e mai due volte di fila",
+  "closed_at": "2026-12-08"
 }

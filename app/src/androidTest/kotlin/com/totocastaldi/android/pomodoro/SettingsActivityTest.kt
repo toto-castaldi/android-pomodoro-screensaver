@@ -3,6 +3,8 @@ package com.totocastaldi.android.pomodoro
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.service.dreams.DreamService
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -19,6 +21,7 @@ import com.totocastaldi.android.pomodoro.persistence.TimerStore
 import com.totocastaldi.android.pomodoro.ui.PomodoroTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -40,54 +43,69 @@ class SettingsActivityTest {
     /** A store opened as the screensaver opens its own. */
     private val dreamStore = TimerStore.of(context)
     private var original = false
-    private var originalAnimation = PomodoroAnimation.DEFAULT
+    private var originalAnimations = emptySet<PomodoroAnimation>()
     private var originalFlash = FlashDuration.DEFAULT
 
     @Before
     fun readTheChoice() {
         original = runBlocking { dreamStore.loadSoundEnabled() }
-        originalAnimation = runBlocking { dreamStore.loadAnimation() }
+        originalAnimations = runBlocking { dreamStore.animations.first() }
         originalFlash = runBlocking { dreamStore.loadFlashDuration() }
     }
 
     @After
     fun restoreTheChoice() {
         save(original)
-        save(originalAnimation)
+        select(originalAnimations)
         save(originalFlash)
     }
 
-    private fun save(animation: PomodoroAnimation) {
-        dreamStore.saveAnimation(animation)
-        waitForSaved(animation)
+    /** Saves [animations] as the selection: first adds, then removes, as at least one is always selected. */
+    private fun select(animations: Set<PomodoroAnimation>) {
+        val selected = runBlocking { dreamStore.animations.first() }
+        (animations - selected).forEach(dreamStore::toggleAnimation)
+        (selected - animations).forEach(dreamStore::toggleAnimation)
+        waitForSaved(animations)
     }
 
-    private fun waitForSaved(animation: PomodoroAnimation) {
-        runBlocking { dreamStore.animation.first { it == animation } }
+    private fun waitForSaved(animations: Set<PomodoroAnimation>) {
+        runBlocking { withTimeout(TIMEOUT_MS) { dreamStore.animations.first { it == animations } } }
     }
 
     private fun option(animation: PomodoroAnimation) =
         compose.onNodeWithTag(PomodoroTags.SETTINGS_ANIMATION + animation.id)
 
-    /** Waits for the list of all the animations with only [chosen] selected. */
-    private fun waitForAnimation(chosen: PomodoroAnimation) = compose.waitUntil(TIMEOUT_MS) {
+    /** Waits for the list of all the animations with only [selected] checked. */
+    private fun waitForAnimations(selected: Set<PomodoroAnimation>) = compose.waitUntil(TIMEOUT_MS) {
         runCatching {
             PomodoroAnimation.entries.forEach {
-                if (it == chosen) option(it).assertIsSelected() else option(it).assertIsNotSelected()
+                if (it in selected) option(it).assertIsOn() else option(it).assertIsOff()
             }
         }.isSuccess
     }
 
     @Test
-    fun theScreenShowsTheSavedAnimationAndSavesTheOneTapped() {
-        save(PomodoroAnimation.RINGS)
+    fun theScreenSelectsMoreAnimationsAndNeverDeselectsTheLastOne() {
+        val all = PomodoroAnimation.entries
+        select(setOf(all.first()))
         ActivityScenario.launch(SettingsActivity::class.java).use {
-            waitForAnimation(PomodoroAnimation.RINGS)
-            for (animation in PomodoroAnimation.entries.reversed()) {
-                option(animation).assertTextEquals(context.getString(animation.title)).performClick()
-                waitForAnimation(animation)
-                waitForSaved(animation)
+            var selected = setOf(all.first())
+            fun tap(animation: PomodoroAnimation) {
+                option(animation).performScrollTo().assertTextEquals(context.getString(animation.title)).performClick()
+                selected = selected.toggled(animation)
+                waitForAnimations(selected)
+                waitForSaved(selected)
             }
+            waitForAnimations(selected)
+            option(all.first()).assertIsNotEnabled()
+            all.drop(1).forEach(::tap)
+            assertEquals(all.toSet(), selected)
+            all.forEach { option(it).assertIsEnabled() }
+            all.dropLast(1).forEach(::tap)
+            assertEquals(setOf(all.last()), selected)
+            option(all.last()).assertIsNotEnabled()
+            tap(all.last())
+            assertEquals(setOf(all.last()), selected)
         }
     }
 

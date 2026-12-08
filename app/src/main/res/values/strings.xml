@@ -35,7 +35,7 @@
     <!-- Settings screen opened by "Customize" in the screensaver settings. -->
     <string name="settings_sound_title">End-of-phase sound</string>
     <string name="settings_sound_summary">Plays the phone\'s notification sound when a phase ends</string>
-    <string name="settings_animation_title">End-of-pomodoro animation</string>
+    <string name="settings_animation_title">End-of-pomodoro animations</string>
     <!-- How long the end-of-phase alert flashes, in the settings screen. -->
     <string name="settings_flash_title">End-of-phase flash duration</string>
     <string name="flash_until_tap">Until you tap</string>

@@ -9,6 +9,7 @@ import com.totocastaldi.android.pomodoro.FlashDuration
 import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.TimerState
+import com.totocastaldi.android.pomodoro.toggled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,7 @@ private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore
 
 /**
  * Reads and writes the timer state, the daily count and the choices of the end-of-phase sound, of the transition
- * animation and of the duration of the flash on disk. Writes run in a scope of their own, not in the screensaver's
+ * animations and of the duration of the flash on disk. Writes run in a scope of their own, not in the screensaver's
  * one, so the last state is written even when the screensaver closes and is destroyed right after; they run one at a
  * time in the order of the calls, so the last one wins.
  */
@@ -75,16 +76,23 @@ class TimerStore(
         }
     }
 
-    /** The choice of the transition animation, the default one without a valid one, now and at every change. */
-    val animation: Flow<PomodoroAnimation> = dataStore.data.map { it.readAnimation() }.distinctUntilChanged()
+    /** The selected transition animations, the default one without a valid choice, now and at every change. */
+    val animations: Flow<Set<PomodoroAnimation>> = dataStore.data.map { it.readAnimations() }.distinctUntilChanged()
 
-    /** The saved choice of the transition animation. */
-    suspend fun loadAnimation(): PomodoroAnimation = animation.first()
-
-    /** Saves the choice of the transition animation; call it from the main thread. */
-    fun saveAnimation(animation: PomodoroAnimation) {
+    /** Selects or deselects [animation], never the only one selected; call it from the main thread. */
+    fun toggleAnimation(animation: PomodoroAnimation) {
         writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            writeLock.withLock { dataStore.edit { it.writeAnimation(animation) } }
+            writeLock.withLock { dataStore.edit { it.writeAnimations(it.readAnimations().toggled(animation)) } }
+        }
+    }
+
+    /** The last transition animation shown, null without one, now and at every change. */
+    val lastAnimation: Flow<PomodoroAnimation?> = dataStore.data.map { it.readLastAnimation() }.distinctUntilChanged()
+
+    /** Saves the last transition animation shown; call it from the main thread. */
+    fun saveLastAnimation(animation: PomodoroAnimation) {
+        writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            writeLock.withLock { dataStore.edit { it.writeLastAnimation(animation) } }
         }
     }
 

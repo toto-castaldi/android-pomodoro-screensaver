@@ -31,6 +31,7 @@
   "manual_checks": [
     "Con l'app Pomodoro debug di questo branch sul Pixel, in «Personalizza» selezionare solo «Alzati e fai stretching»; aprire il salvaschermo, far finire un lavoro (1' nella build debug) e toccare: la figura si alza dallo sgabello e si allunga, con i testi leggibili, senza lampi né suoni, per 4 secondi, poi si vede la pausa già in corso. Ripetere con il telefono in orizzontale e con un tocco durante l'animazione, che la interrompe: tutto si vede per intero."
   ],
+  "manual_check_result": "L'utente ha comunicato «US-012 verificata» dopo le prove con la build di debug di US-012 sul Pixel.",
   "changelog": "Added: animazione di fine pomodoro «Alzati e fai stretching», da scegliere in «Personalizza»",
   "closed_at": "2026-12-08"
 }

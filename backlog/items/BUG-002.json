@@ -1,0 +1,28 @@
+{
+  "id": "BUG-002",
+  "title": "Test landscapeColors fallisce con il telefono in orizzontale",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "Bug",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-DREAM-001",
+    "REQ-DREAM-003"
+  ],
+  "design_references": [
+    "design/test-strategy",
+    "design/dream-service"
+  ],
+  "found_in": "main 73a9915 (v0.2.0 in sviluppo)",
+  "steps_to_reproduce": "Pixel di riferimento sbloccato, tenuto in orizzontale, con la navigazione a 3 pulsanti: eseguire i test strumentali di ControlRowTest con connectedDebugAndroidTest.",
+  "expected": "ControlRowTest passa per intero con il telefono in verticale e in orizzontale.",
+  "actual": "ControlRowTest.landscapeColors fallisce per un pixel grigio al bordo di Salta fase; con il telefono in verticale passa. Causa probabile, da confermare: in orizzontale la barra di navigazione a 3 pulsanti, a destra, copre il comando nell'Activity di test; il salvaschermo reale non la mostra.",
+  "acceptance_criteria": [
+    "La causa è confermata e scritta nell'outcome, che dice anche se il difetto è solo del test o si vede nel salvaschermo reale in orizzontale; se si vede, è corretto anche lì.",
+    "Regressione: ControlRowTest.landscapeColors passa sul Pixel di riferimento in orizzontale e in verticale, con la navigazione a 3 pulsanti, e continua a fallire se il colore di un comando è sbagliato.",
+    "La suite strumentale intera passa sul Pixel di riferimento sbloccato sia in verticale sia in orizzontale."
+  ]
+}

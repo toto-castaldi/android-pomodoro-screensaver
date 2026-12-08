@@ -215,22 +215,51 @@ class PomodoroScreenTest {
     @Test
     fun inLandscapeATapOnTheDigitsConfirmsAndEndsTheTransition() = checkTapsOnTheDigits(LANDSCAPE)
 
-    /** Taps on the same point of the screen, on the digits: they never pause the phase that they have started. */
     private fun checkTapsOnTheDigits(size: DpSize) {
         showScreen(size) { SessionScreen() }
-        val digits = compose.onNodeWithTag(PomodoroTags.REMAINING).fetchSemanticsNode().boundsInRoot.center
-        tapScreen(digits)
+        checkTapsOn(compose.onNodeWithTag(PomodoroTags.REMAINING).fetchSemanticsNode().boundsInRoot.center)
+    }
+
+    @Test
+    fun inPortraitATapOnThePhaseIconStartsPausesAndConfirms() = checkTapsOnThePhase(PORTRAIT, ICON)
+
+    @Test
+    fun inLandscapeATapOnThePhaseIconStartsPausesAndConfirms() = checkTapsOnThePhase(LANDSCAPE, ICON)
+
+    @Test
+    fun inPortraitATapOnTheSpaceOfTheBarsStartsPausesAndConfirms() = checkTapsOnThePhase(PORTRAIT, BARS)
+
+    @Test
+    fun inLandscapeATapOnTheSpaceOfTheBarsStartsPausesAndConfirms() = checkTapsOnThePhase(LANDSCAPE, BARS)
+
+    /** Taps at the [fraction] of the width of the phase icon, whose bars are visible only while paused. */
+    private fun checkTapsOnThePhase(size: DpSize, fraction: Float) {
+        showScreen(size) { SessionScreen() }
+        val bounds = compose.onNodeWithTag(PomodoroTags.PHASE).fetchSemanticsNode().boundsInRoot
+        val point = Offset(bounds.left + bounds.width * fraction, bounds.center.y)
+        listOf(TimerUi.Status.RUNNING, TimerUi.Status.PAUSED).forEach {
+            tapScreen(point)
+            assertEquals(it, session.ui.status)
+            assertEquals(bounds, compose.onNodeWithTag(PomodoroTags.PHASE).fetchSemanticsNode().boundsInRoot)
+        }
+        checkTapsOn(point)
+    }
+
+    /** Taps on the same point, from a paused phase: they never pause the phase that a confirmation has started. */
+    private fun checkTapsOn(point: Offset) {
+        tapScreen(point)
+        assertRunning(transition = false)
         now += 25.minutes
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
-        tapScreen(digits)
+        tapScreen(point)
         assertRunning(transition = true)
-        tapScreen(digits)
+        tapScreen(point)
         assertRunning(transition = false)
         now += 5.minutes
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
-        tapScreen(digits)
+        tapScreen(point)
         assertRunning(transition = false)
     }
 
@@ -327,6 +356,10 @@ class PomodoroScreenTest {
     }
 
     private companion object {
+        /** Where the icon (40 dp) and the bars (28 dp) are in the width of the phase icon. */
+        const val ICON = 0.3f
+        const val BARS = 0.8f
+
         val PORTRAIT = DpSize(411.dp, 918.dp)
         val LANDSCAPE = DpSize(918.dp, 411.dp)
     }

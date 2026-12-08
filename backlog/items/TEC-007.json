@@ -1,0 +1,22 @@
+{
+  "id": "TEC-007",
+  "title": "Regola: app ufficiale sul Pixel aggiornata a ogni merge",
+  "version": "v0.2.0",
+  "epic": "EPIC-001",
+  "type": "Task",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-NFR-005"
+  ],
+  "design_references": [
+    "design/configuration",
+    "AGENTS §6"
+  ],
+  "description": "L'utente vuole che, a ogni merge in main, l'app ufficiale sul suo Pixel sia aggiornata con l'ultima build: la regola va scritta per tutti gli agenti. Solo documentazione.",
+  "acceptance_criteria": [
+    "AGENTS.md §6 dice che dopo ogni merge in main pushato, e dopo scripts/publish-prerelease.sh, l'app ufficiale sul Pixel si aggiorna con l'APK firmato della pre-release next, conservando lo stato, e che se il Pixel non è collegato o l'installazione fallisce lo si riporta all'utente.",
+    "docs/design/configuration.md descrive i passi (scaricare l'APK di next, adb install -r, controllare il versionName installato) senza contraddire la regola che vieta le build di prova sull'app ufficiale."
+  ]
+}

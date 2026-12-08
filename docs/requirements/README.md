@@ -21,16 +21,16 @@ Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di p
 
 ## Actors
 
-- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza», e sceglie l'animazione di fine pomodoro e la durata del lampeggio da «Personalizza».
+- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza», e sceglie le animazioni di fine pomodoro e la durata del lampeggio da «Personalizza».
 - **Sistema Android:** avvia il salvaschermo quando il telefono è in carica e inattivo, e lo chiude quando l'utente sblocca il telefono, scollega il caricatore, preme Indietro o Home o arriva una chiamata.
 
 ## Scope
 
-La v0.2.0 è dedicata alle animazioni di fine pomodoro (l'utente sceglie quale vedere, e alcune sono un promemoria di benessere), alla durata del lampeggio di fine fase e a comandi del salvaschermo più essenziali.
+La v0.2.0 è dedicata alle animazioni di fine pomodoro (l'utente sceglie quali vedere, e alcune sono un promemoria di benessere), alla durata del lampeggio di fine fase e a comandi del salvaschermo più essenziali.
 
 In scope:
 
-- scelta dell'animazione di fine pomodoro da «Personalizza» (`REQ-ALERT-004`, `REQ-DREAM-004`);
+- scelta di una o più animazioni di fine pomodoro da «Personalizza», con scelta casuale tra quelle selezionate (`REQ-ALERT-004`, `REQ-DREAM-004`);
 - animazione «Bevi un bicchiere d'acqua», oltre a quella con gli anelli, che resta la predefinita (`REQ-ALERT-004`);
 - animazione «Alzati e fai stretching» (`REQ-ALERT-004`);
 - animazione «Riposa gli occhi» (`REQ-ALERT-004`);
@@ -41,7 +41,6 @@ Out of scope:
 
 - animazioni al posto del lampeggio o durante la pausa, e animazioni a fine pausa;
 - scelta dell'animazione con un pulsante del salvaschermo;
-- alternanza automatica o casuale delle animazioni;
 - durata configurabile dell'animazione di fine pomodoro;
 - animazioni create o importate dall'utente.
 

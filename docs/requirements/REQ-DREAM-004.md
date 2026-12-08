@@ -7,7 +7,7 @@ Le opzioni dell'app si impostano dalla sezione **Personalizza** del salvaschermo
 Opzioni disponibili:
 
 - **Suono di fine fase** on/off (`REQ-ALERT-002`): la schermata mostra lo stato attuale; la scelta è la stessa del pulsante Suono on/off del salvaschermo, salvata su disco, e un cambio fatto in un punto vale anche nell'altro, anche alla successiva apertura del salvaschermo.
-- **Animazione di fine pomodoro** (`REQ-ALERT-004`): un elenco a scelta singola delle animazioni disponibili, che mostra quella attuale.
+- **Animazioni di fine pomodoro** (`REQ-ALERT-004`): un elenco a scelta multipla delle animazioni disponibili, che mostra quelle selezionate; almeno una resta sempre selezionata.
 - **Durata del lampeggio di fine fase** (`REQ-ALERT-001`): un elenco a scelta singola delle durate disponibili, che mostra quella attuale.
 
 I testi della schermata sono in inglese e italiano (`REQ-NFR-001`). La schermata non richiede permessi né connessioni di rete.

@@ -3,6 +3,7 @@
 Criteri della v0.2.0, verificati sul Pixel di riferimento:
 
 - da «Personalizza» si sceglie ognuna delle animazioni di `REQ-ALERT-004` e, alla conferma della fine di un pomodoro, il salvaschermo mostra quella scelta, in verticale e in orizzontale;
+- con più animazioni selezionate, a ogni fine pomodoro se ne vede una a caso tra quelle, mai la stessa due volte di fila;
 - la scelta resta dopo la chiusura del salvaschermo e il riavvio del telefono;
 - in verticale e in orizzontale i comandi sono sole icone, con il suono a sinistra, colorato solo se attivo, e fase e contatore al centro;
 - da «Personalizza» si sceglie la durata del lampeggio di fine fase: con un tempo scelto il lampeggio si ferma da solo e la fase attende il tocco, con Fino al tocco continua fino alla conferma;

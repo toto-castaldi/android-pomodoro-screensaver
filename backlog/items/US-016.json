@@ -1,0 +1,32 @@
+{
+  "id": "US-016",
+  "title": "Più animazioni di fine pomodoro, scelte a caso",
+  "version": "v0.2.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-011"
+  ],
+  "requirements": [
+    "REQ-ALERT-004",
+    "REQ-ALERT-003",
+    "REQ-DREAM-004",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/data-model"
+  ],
+  "description": "Come utente, voglio selezionare da «Personalizza» più di un'animazione di fine pomodoro e vederne ogni volta una a caso tra quelle, così che i promemoria di fine pomodoro siano vari. Sostituisce l'elenco a scelta singola di US-011.",
+  "acceptance_criteria": [
+    "La schermata «Personalizza» mostra le animazioni in un elenco a scelta multipla e indica quelle selezionate; l'ultima rimasta selezionata non si può deselezionare; testi in inglese e italiano.",
+    "Senza una scelta salvata, o senza alcun valore salvato riconosciuto, è selezionata la sola Anelli; i valori sconosciuti sono ignorati e un'animazione già scelta con l'elenco a scelta singola di US-011 resta l'unica selezionata dopo l'aggiornamento.",
+    "La selezione è salvata su disco, resta dopo la chiusura del processo e vale dalla successiva apertura del salvaschermo.",
+    "Con una sola animazione selezionata, ogni fine pomodoro mostra quella.",
+    "Con più animazioni selezionate, ogni fine pomodoro ne mostra una sola, scelta a caso con la stessa probabilità tra le selezionate esclusa l'ultima mostrata, quindi mai la stessa due volte di fila, anche se l'animazione è stata interrotta da un tocco o il salvaschermo chiuso e il processo terminato; la scelta è coperta da test JVM con la sorgente casuale iniettata.",
+    "Selezione multipla e scelta casuale sono verificate sul Pixel di riferimento."
+  ]
+}

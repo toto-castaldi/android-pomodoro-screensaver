@@ -54,4 +54,7 @@
     <!-- Transition animations: the name in the settings screen; the water one is also its invitation to drink. -->
     <string name="animation_rings">Rings</string>
     <string name="animation_water">Drink a glass of water</string>
+    <string name="animation_eyes">Rest your eyes</string>
+    <!-- The invitation of the animation that rests the eyes. -->
+    <string name="eyes_invitation">Look into the distance</string>
 </resources>

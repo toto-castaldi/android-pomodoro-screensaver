@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P1",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-018-icone-al-posto-delle-scritte",
   "dependencies": [
     "US-017"
@@ -32,5 +32,11 @@
     "Icona della fase, pomodori del ciclo e contatore hanno descrizioni di accessibilità in inglese e italiano: tipo di fase e stato del timer (a fase terminata la fase successiva e l'invito a toccare), posizione nel ciclo, pomodori completati oggi.",
     "Colorato e grigio si distinguono con i contenuti attenuati; le icone si vedono su entrambi gli sfondi del lampeggio e seguono lo spostamento anti burn-in.",
     "I test strumentali dell'interfaccia sono aggiornati e passano, e il risultato è verificato sul Pixel di riferimento in verticale e in orizzontale; README, screenshot e animazione mostrano il nuovo aspetto."
-  ]
+  ],
+  "outcome": "Salvaschermo senza scritte: icona della fase (portatile o tazza di caffè, grigia con le due barre in pausa), quattro pomodori del ciclo e contatore «× N», con descrizioni di accessibilità in inglese e italiano. A fase terminata icona e pomodori sono quelli della fase successiva. Verificato con gate, test JVM della regola dei pomodori passati, suite strumentale sul Pixel 11 Pro (60 su 60) e screenshot del salvaschermo reale in verticale e in orizzontale (in corso, in pausa, lampeggio). README, screenshot e animazione aggiornati.",
+  "manual_checks": [
+    "Con l'app di debug come salvaschermo sul Pixel in carica, in verticale e in orizzontale: a schermo attenuato si distinguono a colpo d'occhio i pomodori colorati dai grigi e l'icona della fase piena (in corso) da quella grigia con le due barre (in pausa); portatile e tazza si riconoscono, anche durante il lampeggio di fine fase."
+  ],
+  "changelog": "Changed: il salvaschermo mostra fase, ciclo e pomodori di oggi con icone al posto delle scritte",
+  "closed_at": "2026-12-08"
 }

@@ -29,6 +29,7 @@ Successo per v0.1.0: l'utente imposta il salvaschermo sul Pixel, completa una gi
 ### In scope for v0.1.0
 
 - Salvaschermo di sistema (Daydream) interattivo con il timer a schermo intero (`REQ-DREAM-001`).
+- Immagine del salvaschermo nell'elenco dei salvaschermi di Android, diversa tra app ufficiale e app di debug (`REQ-DREAM-005`).
 - Disposizione adatta all'orientamento verticale e orizzontale (`REQ-DREAM-003`).
 - Ciclo Pomodoro fisso: lavoro 25', pausa breve 5', pausa lunga 15' dopo il quarto pomodoro (`REQ-TIMER-001`).
 - Pulsanti visibili Avvia/Pausa, Salta fase e Suono on/off (`REQ-DREAM-001`, `REQ-TIMER-003`, `REQ-ALERT-002`).

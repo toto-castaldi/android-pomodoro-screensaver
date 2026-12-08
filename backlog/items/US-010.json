@@ -1,0 +1,26 @@
+{
+  "id": "US-010",
+  "title": "Immagine dell'app nell'elenco dei salvaschermi",
+  "version": "v0.1.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-DREAM-005",
+    "REQ-NFR-006",
+    "REQ-NFR-007"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/configuration"
+  ],
+  "description": "Come utente, voglio vedere un'immagine del Pomodoro nell'elenco dei salvaschermi delle impostazioni di Android, dove ora c'è un riquadro grigio, e distinguere dall'immagine l'app ufficiale da quella di debug.",
+  "acceptance_criteria": [
+    "Nell'elenco dei salvaschermi delle impostazioni di Android il salvaschermo dell'app di debug mostra, al posto del riquadro grigio, l'anteprima disegnata del timer (pomodoro dell'icona e tempo 25:00) su sfondo viola #9C68D4, leggibile e senza parti essenziali tagliate (REQ-DREAM-005); verificato sul Pixel 11 Pro.",
+    "La build release contiene la stessa immagine su sfondo scuro #1A1230, dichiarata nei metadati del salvaschermo e non rimossa dall'ottimizzazione delle risorse; verificato ispezionando l'APK release, senza installarlo sul Pixel.",
+    "docs/design/dream-service.md (Manifest) e docs/design/configuration.md descrivono l'immagine, dove si trova il disegno e come la build di debug la sostituisce."
+  ]
+}

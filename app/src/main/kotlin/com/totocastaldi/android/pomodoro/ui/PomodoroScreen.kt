@@ -2,14 +2,12 @@ package com.totocastaldi.android.pomodoro.ui
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -32,26 +29,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.totocastaldi.android.pomodoro.PomodoroAnimation
-import com.totocastaldi.android.pomodoro.R
 import com.totocastaldi.android.pomodoro.TimerUi
 import com.totocastaldi.android.pomodoro.roundUpToSeconds
 import com.totocastaldi.android.pomodoro.timer.Phase
-import com.totocastaldi.android.pomodoro.timer.PhaseType
 import java.util.Locale
 import kotlin.random.Random
 import kotlin.time.Duration
@@ -60,8 +49,8 @@ import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
 
 /**
- * The screensaver: remaining time, which is also the Start/Pause control, phase type, position in the cycle, the
- * pomodoros completed today, the Sound on/off button and the Skip phase button, hidden while a phase is finished
+ * The screensaver: remaining time, which is also the Start/Pause control, icon of the phase, pomodoros of the cycle,
+ * number of those completed today, the Sound on/off button and the Skip phase button, hidden while a phase is finished
  * (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002, REQ-TIMER-003). A finished phase flashes the whole screen while
  * [TimerUi.flashing] is true, shows the next phase and waits for a tap anywhere, also after the flash, which
  * [ScreenActions.onConfirm] gets (REQ-ALERT-001). While [TimerUi.transition] is true the transition [animation]
@@ -133,7 +122,7 @@ private fun DimmedContent(offset: Density.() -> IntOffset, content: @Composable 
     }
 }
 
-/** The flash of the end-of-phase alert: white with black text, then black, once a second over the whole screen. */
+/** The flash of the end-of-phase alert: white with black content, then black, once a second over the whole screen. */
 @Composable
 private fun FlashingAlert(content: @Composable () -> Unit) {
     val white by produceState(initialValue = true) {
@@ -199,82 +188,21 @@ private fun PortraitContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenA
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ) {
-        val phase = stringResource(phaseName(ui.phase.type))
-        Text(
-            if (ui.status == TimerUi.Status.FINISHED) stringResource(R.string.next_phase, phase) else phase,
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.testTag(PomodoroTags.PHASE)
-        )
+        // The space on the left is as wide as the icon of the paused state: the phase icon is centred.
+        PhaseIcon(ui, Modifier.padding(start = PAUSED_ICON_SIZE))
         Text(
             formatMinutesSeconds(ui.remaining),
             style = MaterialTheme.typography.displayLarge,
             modifier = Modifier.testTag(PomodoroTags.REMAINING).timeControl(ui.status, actions)
         )
-        Text(
-            stringResource(R.string.cycle_position, ui.phase.cyclePosition, Phase.POMODOROS_PER_CYCLE),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.testTag(PomodoroTags.CYCLE)
-        )
-        Spacer(Modifier.height(16.dp))
-        DailyCountRow(ui.completedToday)
-        Spacer(Modifier.height(16.dp))
-        if (ui.status == TimerUi.Status.FINISHED) {
-            Text(
-                stringResource(R.string.tap_to_start),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.testTag(PomodoroTags.STATE)
-            )
-        } else {
-            val running = ui.status == TimerUi.Status.RUNNING
-            // The line stays in the layout while running, so nothing moves.
-            Text(
-                stringResource(R.string.paused),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.alpha(if (running) 0f else 1f).testTag(PomodoroTags.STATE)
-            )
-            Spacer(Modifier.height(16.dp))
-            ControlRow(soundEnabled, actions)
+        Spacer(Modifier.height(8.dp))
+        PomodoroCount(ui)
+        Spacer(Modifier.height(40.dp))
+        // The row keeps its height without controls, so nothing moves when a phase finishes.
+        Box(Modifier.height(CONTROL_SIZE)) {
+            if (ui.status != TimerUi.Status.FINISHED) ControlRow(soundEnabled, actions)
         }
     }
-}
-
-/**
- * The pomodoros completed today: one pomodoro icon each, or one icon and the number when they are more than
- * [MAX_DAILY_COUNT_ICONS]. The row keeps its height when empty, so the layout does not move.
- */
-@Composable
-internal fun DailyCountRow(count: Int) {
-    val description = pluralStringResource(R.plurals.daily_count_description, count, count)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .height(DAILY_COUNT_ICON_SIZE)
-            .testTag(PomodoroTags.DAILY_COUNT)
-            .clearAndSetSemantics { contentDescription = description }
-    ) {
-        repeat(if (count > MAX_DAILY_COUNT_ICONS) 1 else count) {
-            Image(
-                painterResource(R.drawable.ic_tomato),
-                contentDescription = null,
-                modifier = Modifier.size(DAILY_COUNT_ICON_SIZE).testTag(PomodoroTags.DAILY_COUNT_ICON)
-            )
-        }
-        if (count > MAX_DAILY_COUNT_ICONS) {
-            Text(stringResource(R.string.daily_count_number, count), style = MaterialTheme.typography.titleMedium)
-        }
-    }
-}
-
-/** The most pomodoros of the daily count drawn one icon each. */
-const val MAX_DAILY_COUNT_ICONS = 8
-
-private val DAILY_COUNT_ICON_SIZE = 24.dp
-
-internal fun phaseName(type: PhaseType) = when (type) {
-    PhaseType.WORK -> R.string.phase_work
-    PhaseType.SHORT_BREAK -> R.string.phase_short_break
-    PhaseType.LONG_BREAK -> R.string.phase_long_break
 }
 
 /** A duration as mm:ss, seconds rounded up: a phase shows 00:00 only when its time is over. */

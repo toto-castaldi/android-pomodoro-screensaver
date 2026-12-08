@@ -13,6 +13,12 @@ data class Phase(val type: PhaseType, val cyclePosition: Int) {
     }
 
     /**
+     * The pomodoros of the cycle already passed, completed or skipped, 0 to [POMODOROS_PER_CYCLE]: in a break also the
+     * one it follows.
+     */
+    val passedPomodoros: Int get() = if (type == PhaseType.WORK) cyclePosition - 1 else cyclePosition
+
+    /**
      * The phase that follows this one:
      * WORK(1) → SHORT_BREAK → WORK(2) → SHORT_BREAK → WORK(3) → SHORT_BREAK → WORK(4) → LONG_BREAK → WORK(1).
      */

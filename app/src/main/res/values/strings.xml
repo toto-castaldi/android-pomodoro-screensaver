@@ -3,25 +3,26 @@
     <!-- Name in Settings > Apps and in the list of screensavers. -->
     <string name="app_name">Pomodoro</string>
 
-    <!-- Phase types of the cycle. -->
+    <!-- Phase types of the cycle, in the accessibility description of the phase icon. -->
     <string name="phase_work">Work</string>
     <string name="phase_short_break">Short break</string>
     <string name="phase_long_break">Long break</string>
-    <!-- Shown while a finished phase waits for the tap; the argument is the phase type. -->
+    <!-- The phase that a tap will start, while a finished one waits for it; the argument is the phase type. -->
     <string name="next_phase">Next: %1$s</string>
-    <!-- Position of the pomodoro in the cycle, e.g. "Pomodoro 2 of 4". -->
+    <!-- Accessibility description of the pomodoros of the cycle, e.g. "Pomodoro 2 of 4". -->
     <string name="cycle_position">Pomodoro %1$d of %2$d</string>
-    <!-- Daily count: shown after the row of pomodoro icons when they are too many to draw one each, e.g. "× 12". -->
+    <!-- Daily count: shown beside the pomodoros of the cycle, e.g. "× 6". -->
     <string name="daily_count_number">× %1$d</string>
     <!-- Accessibility description of the daily count. -->
     <plurals name="daily_count_description">
         <item quantity="one">%1$d pomodoro completed today</item>
         <item quantity="other">%1$d pomodoros completed today</item>
     </plurals>
-    <!-- Landscape: the phase type, then its state, e.g. "Work · Paused" or "Next: Work · Tap to start". -->
-    <string name="phase_and_state">%1$s · %2$s</string>
-    <string name="paused">Paused</string>
-    <string name="tap_to_start">Tap to start</string>
+    <!-- Accessibility description of the phase icon: the phase, then its state, e.g. "Work, paused" or "Next: Work, tap to start". -->
+    <string name="phase_and_state">%1$s, %2$s</string>
+    <string name="running">running</string>
+    <string name="paused">paused</string>
+    <string name="tap_to_start">tap to start</string>
 
     <!-- Remaining time, a tap on which starts or pauses the phase: the action it performs, for accessibility. -->
     <string name="action_start">Start</string>

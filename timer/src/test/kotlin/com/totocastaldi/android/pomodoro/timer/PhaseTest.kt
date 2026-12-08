@@ -25,6 +25,12 @@ class PhaseTest {
     }
 
     @Test
+    fun aPomodoroIsPassedFromItsBreakUntilTheNewCycle() {
+        val passed = generateSequence(Phase.FIRST) { it.next() }.take(9).map { it.passedPomodoros }.toList()
+        assertEquals(listOf(0, 1, 1, 2, 2, 3, 3, 4, 0), passed)
+    }
+
+    @Test
     fun rejectsPhasesOutsideTheCycle() {
         assertThrows(IllegalArgumentException::class.java) { Phase(WORK, 0) }
         assertThrows(IllegalArgumentException::class.java) { Phase(WORK, 5) }

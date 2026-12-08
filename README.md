@@ -19,11 +19,11 @@
 
 ## Cosa fa
 
-Il salvaschermo mostra la fase in corso, il tempo rimasto, la posizione nel ciclo e due icone: Suono on/off a sinistra, ambra quando il suono è attivo, e Salta fase a destra. Un tocco sulle cifre del tempo avvia la fase, la mette in pausa e la riprende. Con il telefono in orizzontale il tempo è grande quanto lo schermo, leggibile da lontano; in verticale i contenuti sono in colonna. A fine fase lo schermo lampeggia finché non lo tocchi, o per il tempo che scegli, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
+Il salvaschermo mostra il tempo rimasto e, senza scritte, l'icona della fase (un computer portatile per il lavoro, una tazza di caffè per la pausa), grigia e con accanto due barre quando il timer è fermo, e i quattro pomodori del ciclo, colorati quelli già passati e grigi gli altri, con accanto il numero dei pomodori completati oggi. I comandi sono due icone: Suono on/off a sinistra, ambra quando il suono è attivo, e Salta fase a destra. Un tocco sulle cifre del tempo avvia la fase, la mette in pausa e la riprende. Con il telefono in orizzontale il tempo è grande quanto lo schermo, leggibile da lontano; in verticale i contenuti sono in colonna. A fine fase lo schermo lampeggia finché non lo tocchi, o per il tempo che scegli, senza fare rumore in ufficio; il tocco avvia subito la fase successiva.
 
 - Ciclo classico: 25 minuti di lavoro, 5 di pausa breve, 15 di pausa lunga dopo il quarto pomodoro.
 - Avviso silenzioso a lampeggio (al massimo tre lampi al secondo); suono di notifica solo se lo attivi, mai quando il telefono è silenziato.
-- Contatore dei pomodori completati oggi, che riparte a mezzanotte.
+- Contatore dei pomodori completati oggi (per esempio «× 6»), che riparte a mezzanotte.
 - Sfondo nero e contenuti in lento movimento per proteggere lo schermo OLED.
 - A salvaschermo chiuso il timer è in pausa: nessun servizio in background, nessuna notifica.
 - Nessuna rete, nessuna telemetria. Interfaccia in inglese e italiano.
@@ -32,7 +32,7 @@ In orizzontale:
 
 | In corso | In pausa | Fine fase (lampeggio) |
 | --- | --- | --- |
-| ![Pomodoro di lavoro in corso, in orizzontale](docs/images/running.png) | ![Pomodoro di lavoro in pausa, in orizzontale, con il suono attivo](docs/images/paused.png) | ![Fine del pomodoro: lo schermo lampeggia in attesa di un tocco](docs/images/flashing.png) |
+| ![Pomodoro di lavoro in corso, in orizzontale: icona del portatile piena e due pomodori su quattro colorati](docs/images/running.png) | ![Pomodoro di lavoro in pausa, in orizzontale, con il suono attivo: icona del portatile grigia con accanto due barre](docs/images/paused.png) | ![Fine del pomodoro: lo schermo lampeggia in attesa di un tocco, con la tazza della pausa che verrà](docs/images/flashing.png) |
 
 In verticale:
 

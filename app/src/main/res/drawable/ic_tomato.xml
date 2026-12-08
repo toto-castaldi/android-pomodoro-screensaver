@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A pomodoro of the daily count: one for each pomodoro completed today (REQ-TIMER-004). -->
+<!-- A pomodoro of the cycle already passed (REQ-DREAM-001); ic_tomato_gray is the same drawing in gray. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

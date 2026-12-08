@@ -86,14 +86,25 @@ class LayoutTest {
         checkEveryState("it", LANDSCAPE, fontScale = 1.3f, cutout = Insets.of(0, 0, CUTOUT, 0))
 
     @Test
-    fun theLandscapePhaseSaysWhenItIsPaused() {
+    fun nothingMovesInPortraitWithTheState() = checkNothingMoves(PORTRAIT)
+
+    @Test
+    fun nothingMovesInLandscapeWithTheState() = checkNothingMoves(LANDSCAPE)
+
+    /** The icon of the paused state comes and goes without moving anything. */
+    private fun checkNothingMoves(size: DpSize) {
         var status by mutableStateOf(TimerUi.Status.PAUSED)
         compose.setContent {
-            Device("it", LANDSCAPE) { Screen(TimerUi(Phase.FIRST, 25.minutes, status, completedToday = 3)) }
+            Device("it", size) { Screen(TimerUi(Phase.FIRST, 25.minutes, status, completedToday = 3)) }
         }
-        compose.onNodeWithTag(PomodoroTags.PHASE).assertTextEquals("Lavoro · In pausa")
+        val paused = ELEMENTS.associateWith { bounds(it) }
         status = TimerUi.Status.RUNNING
-        compose.onNodeWithTag(PomodoroTags.PHASE).assertTextEquals("Lavoro")
+        compose.waitForIdle()
+        assertEquals(paused, ELEMENTS.associateWith { bounds(it) })
+        status = TimerUi.Status.FINISHED
+        compose.waitForIdle()
+        // The alert centres its content on its own: the rounding may differ by a pixel.
+        INFO.forEach { assertTrue(it, (paused.getValue(it).topLeft - bounds(it).topLeft).getDistance() < 2f) }
     }
 
     /** The whole life of a phase while the screen rotates: the time and the state come from the session only. */
@@ -148,7 +159,7 @@ class LayoutTest {
         for (phase in phases) {
             // A finished phase is checked also after the flash, when it waits for the tap.
             for ((status, flashing) in TimerUi.Status.entries.map { it to false } + (TimerUi.Status.FINISHED to true)) {
-                for (count in listOf(0, MAX_DAILY_COUNT_ICONS, 12)) {
+                for (count in listOf(0, 6, 12)) {
                     ui = TimerUi(phase, 25.minutes, status, completedToday = count, flashing = flashing)
                     compose.waitForIdle()
                     checkLayout("$ui", size.width > size.height, cutout)
@@ -281,7 +292,6 @@ class LayoutTest {
             PomodoroTags.PHASE,
             PomodoroTags.CYCLE,
             PomodoroTags.DAILY_COUNT,
-            PomodoroTags.STATE,
             PomodoroTags.SOUND,
             PomodoroTags.SKIP
         )

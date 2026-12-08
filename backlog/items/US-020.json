@@ -1,0 +1,33 @@
+{
+  "id": "US-020",
+  "title": "Statistiche: storico e grafico dei pomodori per giorno",
+  "version": "v0.3.0",
+  "epic": "EPIC-002",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "US-004",
+    "US-009"
+  ],
+  "requirements": [
+    "REQ-STATS-001",
+    "REQ-STATS-002",
+    "REQ-DREAM-004",
+    "REQ-TIMER-004",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/data-model",
+    "design/dream-service"
+  ],
+  "description": "Come utente, voglio vedere da «Personalizza» quanti pomodori ho completato ogni giorno, per sapere come è andata la settimana.",
+  "acceptance_criteria": [
+    "Ogni pomodoro completato si aggiunge allo storico nella data locale in cui il tempo arriva a zero; pomodori saltati e pause non contano; lo storico resta dopo la chiusura del processo.",
+    "Aggiornando da una versione senza storico il contatore già salvato, con la sua data, è il primo giorno dello storico, e il contatore del salvaschermo non cambia.",
+    "Dalla schermata aperta da «Personalizza» la voce Statistiche apre la schermata con il grafico a barre della settimana corrente, sette giorni con il numero di ciascuno, e i comandi per la settimana precedente e la successiva, nei limiti dello storico; senza pomodori c'è un messaggio.",
+    "Testi in inglese e italiano, date e primo giorno della settimana secondo le impostazioni locali del telefono, barre con descrizione di accessibilità.",
+    "Il grafico si vede per intero in verticale e in orizzontale sul Pixel di riferimento; il README descrive le statistiche e app-version è 0.3.0."
+  ]
+}

@@ -10,4 +10,6 @@ Opzioni disponibili:
 - **Animazioni di fine pomodoro** (`REQ-ALERT-004`): un elenco a scelta multipla delle animazioni disponibili, che mostra quelle selezionate; almeno una resta sempre selezionata.
 - **Durata del lampeggio di fine fase** (`REQ-ALERT-001`): un elenco a scelta singola delle durate disponibili, che mostra quella attuale.
 
+Dalla schermata si apre anche la voce **Statistiche** (`REQ-STATS-002`).
+
 I testi della schermata sono in inglese e italiano (`REQ-NFR-001`). La schermata non richiede permessi né connessioni di rete.

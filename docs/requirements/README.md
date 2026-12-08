@@ -1,6 +1,6 @@
 # Requirements — android-pomodoro-screensaver
 
-**Target version:** nessuna versione aperta
+**Target version:** v0.3.0
 
 **State:** baseline
 
@@ -21,12 +21,25 @@ Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di p
 
 ## Actors
 
-- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza», e sceglie le animazioni di fine pomodoro e la durata del lampeggio da «Personalizza».
+- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza», e da «Personalizza» sceglie le animazioni di fine pomodoro e la durata del lampeggio e guarda le statistiche.
 - **Sistema Android:** avvia il salvaschermo quando il telefono è in carica e inattivo, e lo chiude quando l'utente sblocca il telefono, scollega il caricatore, preme Indietro o Home o arriva una chiamata.
 
 ## Scope
 
-Nessuna versione aperta: il prodotto è descritto dai requisiti attivi. Lo scope della prossima versione, in e out, si scrive qui quando viene aperta.
+La v0.3.0 è dedicata alle statistiche dei pomodori completati.
+
+In scope:
+
+- storico dei pomodori per giorno, conservato sul telefono senza limite (`REQ-STATS-001`);
+- schermata Statistiche aperta da «Personalizza», con il grafico dei giorni della settimana (`REQ-STATS-002`, `REQ-DREAM-004`);
+- totali per settimana, media, record e giorni consecutivi (`REQ-STATS-003`);
+- pre-release `next` pubblicata anche senza una versione aperta (`REQ-NFR-005`).
+
+Out of scope:
+
+- statistiche nel salvaschermo;
+- azzeramento, modifica, esportazione o sincronizzazione dello storico;
+- statistiche delle pause, dei pomodori saltati o del tempo di lavoro parziale.
 
 ## Areas
 
@@ -37,4 +50,5 @@ Functional requirement IDs: `REQ-<AREA>-NNN`; non-functional: `REQ-NFR-NNN`. Are
 | `TIMER` | ciclo Pomodoro, pausa e ripresa, salto di fase, persistenza dello stato, contatore del giorno |
 | `DREAM` | salvaschermo di sistema interattivo e sua presentazione |
 | `ALERT` | avviso di fine fase: lampeggio, suono, animazione di transizione |
+| `STATS` | storico e statistiche dei pomodori completati |
 | `NFR` | non-functional requirements |

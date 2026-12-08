@@ -16,6 +16,7 @@ Terms used consistently in requirements, backlog and code.
 - **Salta fase:** comando che termina subito la fase corrente senza avviso e avvia la successiva.
 - **Pomodoro completato:** pomodoro il cui tempo è arrivato a zero; un pomodoro saltato non è completato.
 - **Contatore del giorno:** numero dei pomodori completati nella data locale corrente.
+- **Storico:** il numero di pomodori completati in ogni data locale, conservato sul telefono.
 - **Burn-in:** segno permanente lasciato su uno schermo OLED da pixel accesi a lungo nella stessa posizione.
 - **App ufficiale / app di debug:** l'app installata dall'APK release firmato e la build di debug con identificativo `.debug`, che convivono sul Pixel di riferimento.
 - **Pixel di riferimento:** il Pixel 11 Pro dell'utente, su cui si verificano i comportamenti visibili.

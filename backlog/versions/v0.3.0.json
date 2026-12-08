@@ -1,5 +1,5 @@
 {
   "id": "v0.3.0",
-  "goal": "Da definire alla pianificazione; per ora raccoglie le correzioni successive alla v0.2.0.",
-  "state": "Planned"
+  "goal": "Statistiche: da «Personalizza» l'utente vede quanti pomodori ha completato per giorno e per settimana, con media, record e giorni consecutivi.",
+  "state": "Open"
 }

@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-024-icona-di-rotazione",
   "dependencies": [
     "US-022"
@@ -29,5 +29,13 @@
     "Girare la schermata non cambia lo stato del timer e non interrompe una fase in corso",
     "La descrizione dell'icona per l'accessibilità è in inglese e italiano come risorsa localizzabile",
     "Test unitari della logica del suggerimento (quando mostrarlo, orientamento scelto) e verifica manuale sul Pixel"
-  ]
+  ],
+  "outcome": "RotationSuggestion (logica pura, 12 test JVM in RotationSuggestionTest: inclinazione con isteresi, comparsa solo con rotazione automatica off e orientamento diverso dallo schermo, scomparsa dopo 5 s, rotazione scelta al tocco). TimerActivity: OrientationEventListener in primo piano, ContentObserver su ACCELEROMETER_ROTATION (on = segue il telefono), requestedOrientation fissato al tocco. RotationButton (icona animata, 48 dp) in basso a destra solo nell'app, in orizzontale a sinistra di Salta fase; RotationButtonTest (7 test strumentali sul Pixel: nessuna sovrapposizione con tempo, fase e comandi in verticale e orizzontale, con foro e testo grande, burn-in compreso; tocco; descrizione localizzata) e TimerActivityTest e LayoutTest passano sul Pixel 11 Pro. Stringhe en/it action_rotate, design app-activity.md e README aggiornati. Quality gate verde.",
+  "manual_checks": [
+    "Sul Pixel, rotazione automatica disattivata, apri «Pomodoro debug» in verticale e gira il telefono in orizzontale (in entrambi i versi): in basso a destra compare un'icona animata di rotazione, che scompare da sola dopo circa 5 secondi senza coprire tempo, fase, comandi né i tre puntini",
+    "Con l'icona visibile toccala: la schermata gira nell'orientamento del telefono, la fase in corso continua senza fermarsi e il tempo non salta; rigirando il telefono in verticale ricompare l'icona e il tocco riporta la schermata in verticale",
+    "Attiva la rotazione automatica con l'app aperta: la schermata segue il telefono e l'icona non compare più; il salvaschermo non mostra mai l'icona"
+  ],
+  "changelog": "Added: con la rotazione automatica disattivata, un'icona di rotazione nell'app gira la schermata quando giri il telefono",
+  "closed_at": "2026-12-09"
 }

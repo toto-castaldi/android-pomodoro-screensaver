@@ -34,6 +34,7 @@
     "Ripeti con un tocco durante l'animazione automatica: la pausa compare subito ferma. Chiudi il salvaschermo dopo la conferma automatica e riaprilo: pausa ferma a tempo pieno; chiudi invece durante il lampeggio e riapri: il lampeggio riparte per 5 s",
     "Alla fine di una pausa con lampeggio a 5 s la fase resta terminata in attesa del tocco; con «Fino al tocco» il tocco durante il lampeggio di un pomodoro avvia subito la pausa con l'animazione e «Pausa avviata»; lo stesso comportamento della prima verifica nell'app aperta dal launcher"
   ],
+  "manual_check_result": "L'utente ha eseguito sul Pixel 11 Pro, con l'app di debug (pomodoro di un minuto), le tre verifiche: conferma automatica con animazione e pausa ferma, tocco e chiusura/riapertura, fine pausa e «Fino al tocco»; riporta «verifiche fatte», senza problemi.",
   "changelog": "Changed: con una durata del lampeggio a tempo, alla fine del lampeggio di un pomodoro parte da sola l'animazione e la pausa resta ferma",
   "closed_at": "2026-12-09"
 }

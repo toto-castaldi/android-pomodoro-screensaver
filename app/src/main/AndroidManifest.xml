@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No launcher entry: the app is the screensaver, and its only Activity is the settings screen opened by
-         "Customize" in the screensaver settings (docs/design/dream-service.md). -->
+    <!-- The screensaver, the timer opened from the launcher (docs/design/app-activity.md) and the settings screen
+         opened by "Customize" in the screensaver settings (docs/design/dream-service.md). -->
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -22,6 +22,19 @@
                 android:name="android.service.dream"
                 android:resource="@xml/pomodoro_dream" />
         </service>
+
+        <!-- Rotation and the other configuration changes listed do not recreate it, so a running phase goes on. -->
+        <activity
+            android:name=".TimerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|keyboard|keyboardHidden|navigation"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Pomodoro.Timer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".SettingsActivity"

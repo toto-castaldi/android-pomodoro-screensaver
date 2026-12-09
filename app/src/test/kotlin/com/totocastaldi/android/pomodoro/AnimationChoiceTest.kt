@@ -112,7 +112,7 @@ class AnimationChoiceTest {
         now += 25.minutes
         session.tick()
         session.confirm()
-        session.onDreamStopped()
+        session.onClosed()
         assertEquals(listOf(WATER, RINGS), saved)
     }
 

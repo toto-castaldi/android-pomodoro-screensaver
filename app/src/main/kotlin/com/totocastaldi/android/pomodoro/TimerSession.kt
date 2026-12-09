@@ -145,14 +145,14 @@ class TimerSession(
         update()
     }
 
-    /** Called often while the screensaver is open. */
+    /** Called often while the screensaver or the app is shown. */
     fun tick() {
         timer.tick()
         update()
     }
 
-    /** The screensaver closed: pauses the running phase and saves. */
-    fun onDreamStopped() {
+    /** The screensaver closed or the app is no longer visible (REQ-TIMER-002): pauses the running phase and saves. */
+    fun onClosed() {
         transitionEnd = null
         timer.onDreamStopped()
         update()

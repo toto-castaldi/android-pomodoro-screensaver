@@ -6,7 +6,8 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-022-timer-app-launcher",
   "dependencies": [],
   "requirements": [
     "REQ-APP-001",
@@ -18,6 +19,7 @@
     "REQ-NFR-001"
   ],
   "design_references": [
+    "design/app-activity",
     "design/dream-service",
     "design/context",
     "design/invariants",
@@ -30,5 +32,14 @@
     "App e salvaschermo condividono lo stato: una fase messa in pausa nell'app si ritrova uguale nel salvaschermo e viceversa; un pomodoro completato nell'app conta nel contatore del giorno e nello storico.",
     "Mentre l'app è visibile lo schermo resta acceso; quando non è più visibile (Indietro, Home, cambio di app, schermo spento, avvio del salvaschermo) una fase in corso va in pausa e lo stato è salvato, verificato da un test strumentale; nessun servizio in background, notifica o nuovo permesso.",
     "Design (contesto, invarianti, moduli e dream-service o un nuovo topic) e README aggiornati; il comportamento è verificato sul Pixel di riferimento."
-  ]
+  ],
+  "outcome": "TimerActivity (MAIN/LAUNCHER, etichetta app_name) mostra lo stesso timer del salvaschermo: TimerHost condivide apertura della TimerSession dallo stesso TimerStore, ciclo dei tick con luminosità del lampeggio e SessionScreen (PomodoroScreen), usati anche da PomodoroDream, senza duplicare l'interfaccia. Schermo intero immersivo (barre nascoste, mostrate con un trascinamento), FLAG_KEEP_SCREEN_ON, luminosità attenuata 0,05 fuori dal lampeggio e piena durante; a ogni ripresa rilegge lo stato, in onPause mette in pausa e salva (TimerSession.onClosed, ex onDreamStopped); rotazione senza ricreare l'Activity. Icona adattiva con strato monocromatico per le icone a tema. Nessun nuovo permesso, servizio o dipendenza. Verifiche: gate verde; connectedDebugAndroidTest sul Pixel 11 Pro 82/82, con TimerActivityTest (voce del launcher, stato salvato mostrato e schermo acceso, pausa e salvataggio all'uscita dal primo piano: il test fallisce togliendo la pausa da onPause); sul Pixel l'app di debug si apre a schermo intero senza barre. Lo storico (REQ-STATS-001, US-020) passa dalla stessa TimerSession/TimerStore. Design (nuovo app-activity.md, context, invariants, modules, dream-service, data-model, configuration, security, README del design) e README aggiornati.",
+  "manual_checks": [
+    "Launcher: l'icona «Pomodoro debug» compare nel launcher e, con le icone a tema attive, nella versione monocromatica; toccandola, anche con il telefono non in carica, si apre il timer a schermo intero senza barre (un trascinamento dal bordo le mostra)",
+    "App: Avvia/Pausa, Salta fase, Suono on/off e conferma funzionano come nel salvaschermo, in verticale e in orizzontale (ruotando la fase in corso continua); a fine fase lo schermo lampeggia a piena luminosità con suono (se attivo) e animazione di fine pomodoro; fuori dal lampeggio lo schermo è attenuato, i contenuti si spostano e lo schermo non si spegne",
+    "Stato condiviso: avvia una fase nell'app, premi Home (o spegni lo schermo, o Indietro): riaprendo l'app la fase è in pausa allo stesso tempo; avviando poi il salvaschermo la stessa fase è in pausa lì, e una pausa fatta nel salvaschermo si ritrova nell'app; un pomodoro completato nell'app aumenta il contatore del giorno anche nel salvaschermo"
+  ],
+  "manual_check_result": "L'utente ha verificato sul Pixel 11 Pro con Pomodoro debug: icona nel launcher anche monocromatica e schermo intero immersivo fuori carica; comandi, rotazione, lampeggio/suono/animazione, attenuazione e spostamento anti burn-in; stato condiviso con il salvaschermo con Home/Indietro/schermo spento, pausa nei due sensi e contatore del giorno. Tutto superato.",
+  "changelog": "Added: il timer si apre anche come app dal launcher, a schermo intero, con lo stesso pomodoro del salvaschermo",
+  "closed_at": "2026-12-09"
 }

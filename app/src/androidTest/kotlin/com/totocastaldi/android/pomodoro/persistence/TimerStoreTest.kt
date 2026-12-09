@@ -99,7 +99,7 @@ class TimerStoreTest {
         session.toggle()
         now += 3.minutes
         session.tick()
-        session.onDreamStopped()
+        session.onClosed()
         first.close()
 
         now += 5.minutes

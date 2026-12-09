@@ -13,4 +13,4 @@ Animazioni disponibili:
 - **Alzati e fai stretching:** una figura stilizzata che si alza e si allunga, con l'invito ad alzarsi e fare stretching.
 - **Riposa gli occhi:** un occhio stilizzato animato, con l'invito a guardare lontano.
 
-Ogni animazione rispetta `REQ-ALERT-003` e mostra che il pomodoro è completato e la pausa avviata.
+Ogni animazione rispetta `REQ-ALERT-003` e mostra che il pomodoro è completato; dopo la conferma con un tocco mostra anche che la pausa è avviata, mentre dopo la conferma automatica alla fine di un lampeggio a tempo (`REQ-ALERT-001`), quando la pausa resta ferma, non lo mostra.

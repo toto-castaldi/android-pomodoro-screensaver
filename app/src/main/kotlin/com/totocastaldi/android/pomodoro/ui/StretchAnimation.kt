@@ -38,7 +38,7 @@ import kotlin.math.sin
  * whole, slower in the middle, while arrows rise all over the screen. [progress] goes from 0 to 1.
  */
 @Composable
-internal fun BoxWithConstraintsScope.StretchAnimation(progress: () -> Float) {
+internal fun BoxWithConstraintsScope.StretchAnimation(progress: () -> Float, breakStarted: Boolean) {
     val travel = constraints.maxHeight.toFloat()
     Canvas(Modifier.fillMaxSize()) { drawArrows(progress()) }
     val modifier = Modifier
@@ -56,7 +56,7 @@ internal fun BoxWithConstraintsScope.StretchAnimation(progress: () -> Float) {
             modifier = modifier
         ) {
             Figure(progress)
-            Texts()
+            Texts(breakStarted)
         }
     } else {
         Column(
@@ -65,13 +65,13 @@ internal fun BoxWithConstraintsScope.StretchAnimation(progress: () -> Float) {
             modifier = modifier
         ) {
             Figure(progress)
-            Texts()
+            Texts(breakStarted)
         }
     }
 }
 
 @Composable
-private fun Texts() {
+private fun Texts(breakStarted: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(R.string.animation_stretch),
@@ -84,11 +84,13 @@ private fun Texts() {
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
         )
-        Text(
-            stringResource(R.string.break_started),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center
-        )
+        if (breakStarted) {
+            Text(
+                stringResource(R.string.break_started),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 

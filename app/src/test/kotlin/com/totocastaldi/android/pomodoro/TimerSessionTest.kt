@@ -327,6 +327,8 @@ class TimerSessionTest {
 
     private val finishedWork = TimerState(Phase.FIRST, TimerStatus.Finished)
 
+    private val finishedBreak = TimerState(Phase(PhaseType.SHORT_BREAK, 1), TimerStatus.Finished)
+
     @Test
     fun withoutAChosenTimeTheFlashLastsUntilTheTap() {
         val s = session()
@@ -342,9 +344,10 @@ class TimerSessionTest {
     }
 
     @Test
-    fun theFlashStopsAfterTheChosenTimeAndThePhaseStillWaitsForTheTap() {
+    fun afterTheChosenTimeAPomodoroIsConfirmedByItselfAndTheBreakIsShownStopped() {
         for (flash in timed) {
             saved.clear()
+            now = Duration.ZERO
             val s = session(flash = flash)
             s.toggle()
             now += 25.minutes
@@ -353,31 +356,105 @@ class TimerSessionTest {
             now += flash.limit!! - 1.milliseconds
             s.tick()
             assertTrue(s.ui.flashing)
+            assertEquals(TimerUi.Status.FINISHED, s.ui.status)
             now += 1.milliseconds
             s.tick()
-            val waiting =
-                TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.FINISHED, 1, flashing = false)
-            assertEquals(waiting.copy(completedToday = s.ui.completedToday), s.ui)
+            assertEquals(
+                TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.PAUSED, 1, transition = true),
+                s.ui
+            )
+            assertEquals(TimerState(Phase(PhaseType.SHORT_BREAK, 1), TimerStatus.Paused(5.minutes)), saved.last())
+            now += TimerSession.TRANSITION_DURATION
+            s.tick()
+            assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.PAUSED, 1), s.ui)
             now += 2.hours
             s.tick()
-            assertEquals(TimerUi.Status.FINISHED, s.ui.status)
-            assertFalse(s.ui.flashing)
-            assertEquals(finishedWork, saved.last())
-            s.confirm()
-            assertEquals(TimerUi.Status.RUNNING, s.ui.status)
-            assertEquals(5.minutes, s.ui.remaining)
-            assertTrue(s.ui.transition)
+            assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.PAUSED, 1), s.ui)
+            s.toggle()
+            now += 1.minutes
+            s.tick()
+            assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 4.minutes, TimerUi.Status.RUNNING, 1), s.ui)
         }
     }
 
     @Test
-    fun theEndOfABreakFlashesForTheWholeTimeAgainAndThenATapStartsTheWorkWithoutTransition() {
-        val s = session(finishedWork, flash = FlashDuration.SECONDS_15)
+    fun theAutomaticConfirmationPlaysNoSoundAndPicksTheAnimationAsATap() {
+        val shown = mutableListOf<PomodoroAnimation>()
+        val choice = AnimationChoice(
+            PomodoroAnimation.entries.toSet(),
+            PomodoroAnimation.RINGS,
+            kotlin.random.Random(1)
+        ) { shown += it }
+        val s = TimerSession(
+            durations,
+            Clock { now },
+            TimerState(Phase.FIRST, TimerStatus.Paused(1.seconds)),
+            AlertSetting(SoundSetting(true, {}, { plays++ }), FlashDuration.SECONDS_5, choice)
+        ) {}
+        s.toggle()
+        now += 1.seconds
         s.tick()
-        now += 20.seconds
+        assertEquals(1, plays)
+        now += 5.seconds
         s.tick()
+        assertTrue(s.ui.transition)
+        assertFalse(s.ui.flashing)
+        assertEquals(1, plays)
+        assertEquals(listOf(s.animation), shown)
+        assertTrue(s.animation != PomodoroAnimation.RINGS)
+    }
+
+    @Test
+    fun aTapDuringTheAutomaticTransitionShowsTheBreakWithoutStartingIt() {
+        val s = session(TimerState(Phase(PhaseType.WORK, 4), TimerStatus.Finished), flash = FlashDuration.SECONDS_60)
+        s.tick()
+        now += 60.seconds
+        s.tick()
+        assertTrue(s.ui.transition)
+        now += 1.seconds
         s.confirm()
-        now += 5.minutes
+        assertEquals(TimerUi(Phase(PhaseType.LONG_BREAK, 4), 15.minutes, TimerUi.Status.PAUSED), s.ui)
+        now += 1.minutes
+        s.tick()
+        assertEquals(15.minutes, s.ui.remaining)
+    }
+
+    @Test
+    fun theAutomaticConfirmationCountsThePomodoroOnce() {
+        val s = TimerSession(
+            durations,
+            Clock { now },
+            TimerState(Phase.FIRST, TimerStatus.Paused(1.seconds)),
+            AlertSetting(flash = FlashDuration.SECONDS_5),
+            DailyCountSetting(calendar) { savedCounts += it }
+        ) {}
+        s.toggle()
+        now += 1.seconds
+        s.tick()
+        now += 5.seconds
+        s.tick()
+        now += 10.seconds
+        s.confirm()
+        s.tick()
+        assertEquals(1, s.ui.completedToday)
+        assertEquals(1, savedCounts.last().on(LocalDate.of(2026, 12, 4)))
+    }
+
+    @Test
+    fun closingAfterTheAutomaticConfirmationReopensOnTheStoppedBreak() {
+        val first = session(finishedWork, flash = FlashDuration.SECONDS_5)
+        first.tick()
+        now += 5.seconds
+        first.tick()
+        now += 1.seconds
+        first.onClosed()
+        val reopened = session(flash = FlashDuration.SECONDS_5)
+        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.PAUSED), reopened.ui)
+    }
+
+    @Test
+    fun theEndOfABreakFlashesForTheChosenTimeAndThenWaitsForTheTapThatStartsTheWork() {
+        val s = session(finishedBreak, flash = FlashDuration.SECONDS_15)
         s.tick()
         assertTrue(s.ui.flashing)
         now += 15.seconds - 1.milliseconds
@@ -385,7 +462,12 @@ class TimerSessionTest {
         assertTrue(s.ui.flashing)
         now += 1.milliseconds
         s.tick()
-        assertFalse(s.ui.flashing)
+        val waiting = TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.FINISHED, flashing = false)
+        assertEquals(waiting, s.ui)
+        now += 2.hours
+        s.tick()
+        assertEquals(waiting, s.ui)
+        assertEquals(finishedBreak, saved.last())
         s.confirm()
         assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.RUNNING), s.ui)
     }
@@ -404,23 +486,26 @@ class TimerSessionTest {
 
     @Test
     fun reopeningOnAFinishedPhaseFlashesForTheWholeTimeFromTheFirstTick() {
-        val first = session(finishedWork, flash = FlashDuration.SECONDS_5)
-        first.tick()
-        now += 5.seconds
-        first.tick()
-        assertFalse(first.ui.flashing)
-        first.onClosed()
-        assertFalse(first.ui.flashing)
-        val reopened = session(flash = FlashDuration.SECONDS_5)
-        assertTrue(reopened.ui.flashing)
-        // The time before the screensaver starts does not count.
-        now += 10.seconds
-        reopened.tick()
-        now += 5.seconds - 1.milliseconds
-        reopened.tick()
-        assertTrue(reopened.ui.flashing)
-        now += 1.milliseconds
-        reopened.tick()
-        assertFalse(reopened.ui.flashing)
+        for (initial in listOf(finishedWork, finishedBreak)) {
+            saved.clear()
+            val first = session(initial, flash = FlashDuration.SECONDS_5)
+            first.tick()
+            now += 5.seconds - 1.milliseconds
+            first.tick()
+            assertTrue(first.ui.flashing)
+            first.onClosed()
+            assertEquals(initial, saved.last())
+            val reopened = session(flash = FlashDuration.SECONDS_5)
+            assertTrue(reopened.ui.flashing)
+            // The time before the screensaver starts does not count.
+            now += 10.seconds
+            reopened.tick()
+            now += 5.seconds - 1.milliseconds
+            reopened.tick()
+            assertTrue(reopened.ui.flashing)
+            now += 1.milliseconds
+            reopened.tick()
+            assertFalse(reopened.ui.flashing)
+        }
     }
 }

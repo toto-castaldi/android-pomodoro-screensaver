@@ -57,6 +57,18 @@ class PomodoroTimer(
     }
 
     /**
+     * The end of a finished pomodoro of work confirmed by itself, at the end of a timed flash (REQ-ALERT-001): the
+     * break that follows is shown stopped with its full time and starts only with [start]. Anything else, a finished
+     * break included, is unchanged: a break never moves on by itself.
+     */
+    fun confirmPaused() {
+        if (state.status == TimerStatus.Finished && state.phase.type == PhaseType.WORK) {
+            val next = state.nextPhase
+            state = TimerState(next, TimerStatus.Paused(durations.of(next.type)))
+        }
+    }
+
+    /**
      * Skip phase (REQ-TIMER-003): ends a running or paused phase at once, without the end-of-phase alert, and starts
      * the next phase of the cycle with its full time. A skipped pomodoro keeps its place in the cycle but is not
      * completed, so it is not counted. A running phase whose time is already over finishes first, as with [tick], and

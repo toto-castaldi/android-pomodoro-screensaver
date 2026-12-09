@@ -37,12 +37,13 @@ import kotlin.math.sin
 
 /**
  * The transition animation after a confirmed pomodoro of work (REQ-ALERT-003), the [animation] chosen by the user
- * (REQ-ALERT-004), on the black screen: the lit pixels move over the whole screen and every colour fades in and out
- * smoothly, with no flash and no sound. It lasts [TimerSession.TRANSITION_DURATION], which the session ends by its
- * clock; a tap anywhere calls [onTap].
+ * (REQ-ALERT-004), on the black screen, saying that the break started only if [breakStarted], that is after a tap
+ * and not after the end of a timed flash, when the break stays stopped: the lit pixels move over the whole screen
+ * and every colour fades in and out smoothly, with no flash and no sound. It lasts
+ * [TimerSession.TRANSITION_DURATION], which the session ends by its clock; a tap anywhere calls [onTap].
  */
 @Composable
-fun TransitionAnimation(animation: PomodoroAnimation, onTap: () -> Unit) {
+fun TransitionAnimation(animation: PomodoroAnimation, breakStarted: Boolean, onTap: () -> Unit) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         progress.animateTo(
@@ -58,10 +59,10 @@ fun TransitionAnimation(animation: PomodoroAnimation, onTap: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         when (animation) {
-            PomodoroAnimation.RINGS -> RingsAnimation(progress::value)
-            PomodoroAnimation.WATER -> WaterAnimation(progress::value)
-            PomodoroAnimation.STRETCH -> StretchAnimation(progress::value)
-            PomodoroAnimation.EYES -> EyesAnimation(progress::value)
+            PomodoroAnimation.RINGS -> RingsAnimation(progress::value, breakStarted)
+            PomodoroAnimation.WATER -> WaterAnimation(progress::value, breakStarted)
+            PomodoroAnimation.STRETCH -> StretchAnimation(progress::value, breakStarted)
+            PomodoroAnimation.EYES -> EyesAnimation(progress::value, breakStarted)
         }
     }
 }
@@ -71,7 +72,7 @@ fun TransitionAnimation(animation: PomodoroAnimation, onTap: () -> Unit) {
  * the top one. [progress] goes from 0 to 1.
  */
 @Composable
-private fun BoxWithConstraintsScope.RingsAnimation(progress: () -> Float) {
+private fun BoxWithConstraintsScope.RingsAnimation(progress: () -> Float, breakStarted: Boolean) {
     val travel = constraints.maxHeight.toFloat()
     Canvas(Modifier.fillMaxSize()) {
         val maxRadius = hypot(size.width, size.height) / 2
@@ -104,8 +105,10 @@ private fun BoxWithConstraintsScope.RingsAnimation(progress: () -> Float) {
             modifier = Modifier.size(72.dp)
         )
         Text(stringResource(R.string.pomodoro_completed), style = MaterialTheme.typography.displaySmall)
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.break_started), style = MaterialTheme.typography.titleLarge)
+        if (breakStarted) {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.break_started), style = MaterialTheme.typography.titleLarge)
+        }
     }
 }
 

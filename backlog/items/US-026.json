@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-026-animazione-fine-pausa",
   "dependencies": [
     "US-025"
@@ -30,5 +30,13 @@
     "Alla chiusura del salvaschermo o dell'app dopo la conferma automatica, alla riapertura il pomodoro è fermo a tempo pieno; se si chiude prima della fine del lampeggio, alla riapertura il lampeggio riparte per l'intera durata; il contatore del giorno e lo storico non cambiano per la fine di una pausa",
     "Lo stesso comportamento vale nel salvaschermo e nell'app aperta dal launcher (REQ-APP-001); le scritte dell'animazione sono risorse localizzate in inglese e italiano (REQ-NFR-001)",
     "Test JVM coprono la conferma automatica della fine di una pausa nella macchina a stati e nella sessione, e la transizione di fine pausa con tocco e da sola; il comportamento è verificato sul Pixel 11 Pro con il salvaschermo reale"
-  ]
+  ],
+  "outcome": "Fine pausa come fine pomodoro: PomodoroTimer.confirmPaused vale anche per la pausa terminata (lavoro successivo fermo a tempo pieno); TimerSession apre la transizione alla conferma con tocco e da sola a fine lampeggio a tempo, senza consumare la scelta delle animazioni di fine pomodoro. Nuova BackToWorkAnimation unica e non selezionabile (pomodoro stilizzato che rientra crescendo e oscillando, «Si torna al lavoro»/«Back to work», foglie che salgono su tutto lo schermo, 4 s, senza lampi né suono), mostrata da PomodoroScreen quando la fase sotto la transizione è il lavoro, quindi uguale in salvaschermo e app. Verifiche: test JVM PomodoroTimerTest (confirmPaused dopo pausa breve e lunga) e TimerSessionTest (tocco, conferma automatica per tutte le durate a tempo, tocco durante la transizione, Fino al tocco, chiusura e riapertura con pomodoro fermo e contatore invariato, scelta animazioni invariata); gate verde; connectedDebugAndroidTest sul Pixel 11 Pro 100/100 (BackToWorkAnimationTest in verticale/orizzontale/testo grande in italiano, PomodoroScreenTest, LayoutTest). Design dream-service.md aggiornato.",
+  "manual_checks": [
+    "Salvaschermo reale sul Pixel, durata lampeggio «Fino al tocco»: a fine pausa un tocco mostra il pomodoro che rientra crescendo e oscillando con «Si torna al lavoro», poi il pomodoro scorre dalla conferma",
+    "Salvaschermo reale, durata lampeggio 5 s: a fine pausa senza tocco, finito il lampeggio parte da sola la stessa animazione e poi il pomodoro è fermo a 25:00 finché non si tocca Avvia; un tocco durante l'animazione la interrompe senza avviarlo",
+    "App dal launcher: stessi due comportamenti; la fine di un pomodoro mostra ancora una delle animazioni scelte in «Personalizza»"
+  ],
+  "changelog": "Added: animazione «Si torna al lavoro» alla fine di una pausa; con il lampeggio a tempo parte da sola e il pomodoro resta fermo",
+  "closed_at": "2026-12-09"
 }

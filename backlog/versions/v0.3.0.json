@@ -1,12 +1,13 @@
 {
   "id": "v0.3.0",
-  "goal": "Statistiche: da «Personalizza» l'utente vede quanti pomodori ha completato per giorno e per settimana, con media, record e giorni consecutivi; il timer si usa anche come app normale aperta dal launcher.",
+  "goal": "Il timer si usa anche come app normale aperta dal launcher, con le impostazioni dai tre puntini e l'icona di rotazione, e le transizioni di fine fase sono coerenti tra lavoro e pausa.",
   "state": "Open",
   "scope_changes": [
     "2026-12-09: Aggiunta US-022: timer come app aperta dal launcher, con lo stesso stato del salvaschermo, concordata con l'utente.",
     "2026-12-09: Aggiunto US-023: impostazioni di «Personalizza» aperte dai tre puntini dell'app del launcher (prima fuori ambito), concordato con l'utente",
     "2026-12-09: Aggiunto US-024: icona di rotazione nell'app del launcher con la rotazione automatica disattivata, concordato con l'utente",
     "2026-12-09: Aggiunta US-025: animazione di fine pomodoro da sola alla fine del lampeggio a tempo, con la pausa ferma (concordato con l'utente)",
-    "2026-12-09: Aggiunto l'item dell'animazione di fine pausa e della transizione da sola alla fine del lampeggio a tempo di una pausa, per la coerenza tra lavoro e pausa, concordato con l'utente"
+    "2026-12-09: Aggiunto l'item dell'animazione di fine pausa e della transizione da sola alla fine del lampeggio a tempo di una pausa, per la coerenza tra lavoro e pausa, concordato con l'utente",
+    "2026-12-09: Spostate in v0.4.0 US-020 e US-021 (statistiche), concordato con l'utente"
   ]
 }

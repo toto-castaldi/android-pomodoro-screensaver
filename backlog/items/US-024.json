@@ -1,0 +1,32 @@
+{
+  "id": "US-024",
+  "title": "Icona di rotazione nell'app con la rotazione automatica disattivata",
+  "version": "v0.3.0",
+  "epic": "EPIC-004",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-022"
+  ],
+  "requirements": [
+    "REQ-APP-001",
+    "REQ-DREAM-003",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/app-activity",
+    "design/dream-service"
+  ],
+  "description": "Come utente, voglio girare la schermata dell'app aperta dal launcher toccando un'icona di rotazione quando giro il telefono, come in YouTube, anche con la rotazione automatica di Android disattivata.",
+  "acceptance_criteria": [
+    "Con la rotazione automatica attiva l'app segue l'orientamento del telefono e non mostra l'icona",
+    "Con la rotazione automatica disattivata l'app resta nell'orientamento del sistema; girando il telefono nell'altro orientamento compare per qualche secondo un'icona animata di rotazione, che poi scompare da sola",
+    "Il tocco sull'icona gira la schermata nell'orientamento del telefono, che resta finché un altro suggerimento accettato non la gira o l'app non viene chiusa",
+    "L'icona non copre tempo, fase e comandi in nessun orientamento; il salvaschermo non la mostra",
+    "Girare la schermata non cambia lo stato del timer e non interrompe una fase in corso",
+    "La descrizione dell'icona per l'accessibilità è in inglese e italiano come risorsa localizzabile",
+    "Test unitari della logica del suggerimento (quando mostrarlo, orientamento scelto) e verifica manuale sul Pixel"
+  ]
+}

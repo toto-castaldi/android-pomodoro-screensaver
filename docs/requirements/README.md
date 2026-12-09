@@ -35,7 +35,8 @@ In scope:
 - totali per settimana, media, record e giorni consecutivi (`REQ-STATS-003`);
 - pre-release `next` pubblicata anche senza una versione aperta (`REQ-NFR-005`);
 - timer aperto come app dal launcher, con lo stesso stato del salvaschermo e in pausa quando l'app non è visibile (`REQ-APP-001`);
-- impostazioni di «Personalizza», Statistiche comprese, aperte anche dal pulsante con tre puntini dell'app del launcher, non dal salvaschermo (`REQ-APP-001`, `REQ-DREAM-004`).
+- impostazioni di «Personalizza», Statistiche comprese, aperte anche dal pulsante con tre puntini dell'app del launcher, non dal salvaschermo (`REQ-APP-001`, `REQ-DREAM-004`);
+- nell'app del launcher, con la rotazione automatica disattivata, icona di rotazione che gira la schermata quando il telefono è girato (`REQ-APP-001`).
 
 Out of scope:
 

@@ -5,7 +5,8 @@
   "epic": "EPIC-001",
   "type": "Bug",
   "priority": "P1",
-  "status": "Todo",
+  "status": "In Progress",
+  "branch": "fix/BUG-003-prerelease-next-senza-versione-aperta",
   "dependencies": [],
   "requirements": [
     "REQ-NFR-005"

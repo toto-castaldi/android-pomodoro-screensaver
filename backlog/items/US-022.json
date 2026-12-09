@@ -1,0 +1,34 @@
+{
+  "id": "US-022",
+  "title": "Timer come app aperta dal launcher",
+  "version": "v0.3.0",
+  "epic": "EPIC-004",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-APP-001",
+    "REQ-TIMER-002",
+    "REQ-NFR-006",
+    "REQ-DREAM-001",
+    "REQ-DREAM-002",
+    "REQ-DREAM-003",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/context",
+    "design/invariants",
+    "design/modules"
+  ],
+  "description": "Come utente, voglio aprire il timer anche come app normale dal launcher, per usarlo quando il telefono non è in carica o il salvaschermo non parte, ritrovando lo stesso pomodoro del salvaschermo.",
+  "acceptance_criteria": [
+    "L'app ha una voce nel launcher con la sua icona, anche a tema (versione monocromatica), per l'app ufficiale e per quella di debug; la voce apre il timer a schermo intero anche con il telefono non in carica.",
+    "La schermata dell'app mostra gli stessi contenuti e comandi del salvaschermo (Avvia/Pausa, Salta fase, Suono on/off, conferma), in verticale e in orizzontale, con lampeggio, suono opzionale, animazioni di fine pomodoro e protezione dal burn-in, riusando l'interfaccia Compose del salvaschermo invece di duplicarla.",
+    "App e salvaschermo condividono lo stato: una fase messa in pausa nell'app si ritrova uguale nel salvaschermo e viceversa; un pomodoro completato nell'app conta nel contatore del giorno e nello storico.",
+    "Mentre l'app è visibile lo schermo resta acceso; quando non è più visibile (Indietro, Home, cambio di app, schermo spento, avvio del salvaschermo) una fase in corso va in pausa e lo stato è salvato, verificato da un test strumentale; nessun servizio in background, notifica o nuovo permesso.",
+    "Design (contesto, invarianti, moduli e dream-service o un nuovo topic) e README aggiornati; il comportamento è verificato sul Pixel di riferimento."
+  ]
+}

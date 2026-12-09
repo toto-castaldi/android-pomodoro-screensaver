@@ -11,7 +11,7 @@ At the start of every session run `python3 .agents/tools/backlog.py status`, the
 ## 1. Project
 
 - **Name:** android-pomodoro-screensaver
-- **Summary:** app Android nativa e open source (Apache-2.0), per uso personale, che mostra un timer Pomodoro come salvaschermo interattivo (Daydream) del telefono in carica sulla scrivania, con avviso di fine fase silenzioso a lampeggio. Dispositivo di riferimento: Pixel 11 Pro.
+- **Summary:** app Android nativa e open source (Apache-2.0), per uso personale, che mostra un timer Pomodoro come salvaschermo interattivo (Daydream) del telefono in carica sulla scrivania, e anche come app aperta dal launcher, con avviso di fine fase silenzioso a lampeggio. Dispositivo di riferimento: Pixel 11 Pro.
 - **Current version:** see `python3 .agents/tools/backlog.py status`.
 - **Requirements:** `docs/requirements/` · **Design:** `docs/design/` (one file each, list them with `python3 .agents/tools/backlog.py docs`; read only those you need)
 
@@ -26,7 +26,7 @@ At the start of every session run `python3 .agents/tools/backlog.py status`, the
 
 The scope of the current version is defined in `docs/requirements/README.md`. Do not implement anything listed there as out of scope without first updating requirements and backlog and agreeing the scope change with the user.
 
-- Il timer esiste solo nel salvaschermo: niente servizi in background, notifiche, widget o Activity con il timer; a salvaschermo chiuso la fase è in pausa.
+- Il timer esiste solo nel salvaschermo e nell'Activity aperta dal launcher (`REQ-APP-001`), che condividono lo stesso stato: niente servizi in background, notifiche, tile o widget; con salvaschermo e app chiusi la fase è in pausa.
 - Durate fisse 25'/5'/15', pausa lunga dopo 4 pomodori, non configurabili; le sole opzioni sono Suono on/off, dal salvaschermo o dalla schermata aperta da «Personalizza», e le animazioni di fine pomodoro e la durata del lampeggio di fine fase, solo da «Personalizza» (`REQ-DREAM-004`).
 - Niente rete, store né vibrazione; distribuzione come APK release firmato su GitHub Releases.
 
@@ -48,7 +48,7 @@ Architecture and module boundaries: moduli `app` (`DreamService`, interfaccia Co
 - Ciclo: lavoro 25', pausa breve 5' (dopo il 1°, 2° e 3° pomodoro), pausa lunga 15' dopo il 4°, poi si ricomincia.
 - Il tempo rimasto dipende solo dal tempo trascorso mentre la fase è in corso, mai dal numero di aggiornamenti.
 - Una fase terminata attende la conferma (tocco) e non passa mai da sola alla successiva; la conferma avvia subito la successiva.
-- A salvaschermo chiuso nessuna fase scorre; lo stato è salvato su disco a ogni chiusura.
+- Con salvaschermo e app chiusi nessuna fase scorre; lo stato è salvato su disco a ogni chiusura.
 - Il contatore del giorno conta solo i pomodori di lavoro arrivati a zero (mai quelli saltati) e riparte da zero alla mezzanotte locale.
 - Il suono è disattivato finché l'utente non lo attiva e non suona mai quando il sistema silenzierebbe una notifica.
 - Il lampeggio non supera i tre lampi al secondo.

@@ -21,25 +21,28 @@ Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di p
 
 ## Actors
 
-- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo o da «Personalizza», e da «Personalizza» sceglie le animazioni di fine pomodoro e la durata del lampeggio e guarda le statistiche.
+- **Utente:** l'unico utente, il proprietario del telefono, che lavora alla scrivania con il telefono in carica; avvia, mette in pausa e salta le fasi, conferma la fine di una fase e attiva o disattiva il suono, dal salvaschermo, dall'app aperta dal launcher o da «Personalizza», e da «Personalizza» sceglie le animazioni di fine pomodoro e la durata del lampeggio e guarda le statistiche.
 - **Sistema Android:** avvia il salvaschermo quando il telefono è in carica e inattivo, e lo chiude quando l'utente sblocca il telefono, scollega il caricatore, preme Indietro o Home o arriva una chiamata.
 
 ## Scope
 
-La v0.3.0 è dedicata alle statistiche dei pomodori completati.
+La v0.3.0 è dedicata alle statistiche dei pomodori completati e all'uso del timer come app normale, aperta dal launcher.
 
 In scope:
 
 - storico dei pomodori per giorno, conservato sul telefono senza limite (`REQ-STATS-001`);
 - schermata Statistiche aperta da «Personalizza», con il grafico dei giorni della settimana (`REQ-STATS-002`, `REQ-DREAM-004`);
 - totali per settimana, media, record e giorni consecutivi (`REQ-STATS-003`);
-- pre-release `next` pubblicata anche senza una versione aperta (`REQ-NFR-005`).
+- pre-release `next` pubblicata anche senza una versione aperta (`REQ-NFR-005`);
+- timer aperto come app dal launcher, con lo stesso stato del salvaschermo e in pausa quando l'app non è visibile (`REQ-APP-001`).
 
 Out of scope:
 
 - statistiche nel salvaschermo;
 - azzeramento, modifica, esportazione o sincronizzazione dello storico;
-- statistiche delle pause, dei pomodori saltati o del tempo di lavoro parziale.
+- statistiche delle pause, dei pomodori saltati o del tempo di lavoro parziale;
+- timer che scorre con salvaschermo e app chiusi (servizio in background, notifica, tile, widget);
+- opzioni e statistiche aperte dall'app del launcher.
 
 ## Areas
 
@@ -49,6 +52,7 @@ Functional requirement IDs: `REQ-<AREA>-NNN`; non-functional: `REQ-NFR-NNN`. Are
 | ---- | ------- |
 | `TIMER` | ciclo Pomodoro, pausa e ripresa, salto di fase, persistenza dello stato, contatore del giorno |
 | `DREAM` | salvaschermo di sistema interattivo e sua presentazione |
+| `APP` | timer usato come app normale, aperta dal launcher |
 | `ALERT` | avviso di fine fase: lampeggio, suono, animazione di transizione |
 | `STATS` | storico e statistiche dei pomodori completati |
 | `NFR` | non-functional requirements |

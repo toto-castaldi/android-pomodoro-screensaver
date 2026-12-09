@@ -2,6 +2,6 @@
 
 **State:** Active
 
-Quando il salvaschermo si chiude per qualsiasi motivo (Indietro, Home, sblocco del telefono, caricatore scollegato, chiamata in arrivo), una fase in corso va in pausa: il tempo trascorso a salvaschermo chiuso non viene contato. Alla riapertura il salvaschermo mostra la stessa fase con lo stesso tempo rimasto, in pausa, e la ripresa avviene con il comando Avvia; una fase terminata in attesa di conferma resta in attesa di conferma.
+Quando il salvaschermo si chiude per qualsiasi motivo (Indietro, Home, sblocco del telefono, caricatore scollegato, chiamata in arrivo), o quando l'app aperta dal launcher non è più visibile (`REQ-APP-001`), una fase in corso va in pausa: il tempo trascorso con salvaschermo e app chiusi non viene contato. Alla riapertura, del salvaschermo o dell'app, il timer mostra la stessa fase con lo stesso tempo rimasto, in pausa, e la ripresa avviene con il comando Avvia; una fase terminata in attesa di conferma resta in attesa di conferma.
 
 Lo stato del timer (fase, posizione nel ciclo, tempo rimasto, in corso/in pausa/in attesa di conferma) è salvato su disco e sopravvive alla chiusura del processo e al riavvio del telefono.

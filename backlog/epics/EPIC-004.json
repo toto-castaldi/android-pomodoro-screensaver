@@ -1,0 +1,5 @@
+{
+  "id": "EPIC-004",
+  "title": "App dal launcher",
+  "scope": "Uso del timer come app normale aperta dal launcher, con lo stesso stato, gli stessi comandi e gli stessi avvisi del salvaschermo, in pausa quando l'app non è visibile."
+}

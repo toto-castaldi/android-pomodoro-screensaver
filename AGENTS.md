@@ -47,7 +47,7 @@ Architecture and module boundaries: moduli `app` (`DreamService`, interfaccia Co
 
 - Ciclo: lavoro 25', pausa breve 5' (dopo il 1°, 2° e 3° pomodoro), pausa lunga 15' dopo il 4°, poi si ricomincia.
 - Il tempo rimasto dipende solo dal tempo trascorso mentre la fase è in corso, mai dal numero di aggiornamenti.
-- Una fase terminata attende la conferma (tocco) e non passa mai da sola alla successiva; la conferma avvia subito la successiva. Eccezione: con un lampeggio a tempo, alla fine del lampeggio di fine pomodoro parte l'animazione e la pausa si mostra ferma, da avviare con Avvia.
+- Una fase terminata attende la conferma (tocco) e non passa mai da sola alla successiva; la conferma avvia subito la successiva. Eccezione: con un lampeggio a tempo, alla fine del lampeggio (di lavoro o di pausa) parte l'animazione di transizione e la fase successiva si mostra ferma, da avviare con Avvia: nessuna fase parte senza un tocco.
 - Con salvaschermo e app chiusi nessuna fase scorre; lo stato è salvato su disco a ogni chiusura.
 - Il contatore del giorno conta solo i pomodori di lavoro arrivati a zero (mai quelli saltati) e riparte da zero alla mezzanotte locale.
 - Il suono è disattivato finché l'utente non lo attiva e non suona mai quando il sistema silenzierebbe una notifica.

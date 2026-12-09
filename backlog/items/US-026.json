@@ -1,0 +1,33 @@
+{
+  "id": "US-026",
+  "title": "Animazione di fine pausa e transizione da sola alla fine del lampeggio a tempo",
+  "version": "v0.3.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-025"
+  ],
+  "requirements": [
+    "REQ-ALERT-005",
+    "REQ-ALERT-001",
+    "REQ-ALERT-003",
+    "REQ-TIMER-001"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/invariants",
+    "design/app-activity"
+  ],
+  "description": "Come utente, voglio che anche la fine di una pausa abbia una sua animazione di transizione e, con un lampeggio a tempo, che alla fine del lampeggio di una pausa parta da sola l'animazione e il pomodoro successivo si mostri fermo, così lavoro e pausa si comportano allo stesso modo e nessuna fase parte senza un mio tocco.",
+  "acceptance_criteria": [
+    "Alla conferma con un tocco della fine di una pausa (breve o lunga), durante il lampeggio o dopo, parte l'animazione di fine pausa (REQ-ALERT-005): un pomodoro stilizzato che rientra sullo schermo crescendo e muovendosi, con la scritta «Si torna al lavoro», di non più di cinque secondi, senza lampi né suono, che muove i contenuti su tutto lo schermo; il pomodoro successivo scorre dalla conferma",
+    "Con una durata del lampeggio di 5, 15, 30 o 60 secondi, alla fine del lampeggio di una pausa senza tocco parte da sola l'animazione di fine pausa; dopo l'animazione, o se un tocco la interrompe, il pomodoro successivo è mostrato fermo a tempo pieno e parte solo con il comando Avvia; il suo tempo non scorre prima",
+    "L'animazione di fine pausa non è selezionabile in «Personalizza» e non cambia la scelta né l'ordine delle animazioni di fine pomodoro (REQ-ALERT-004); con «Fino al tocco» la fine della pausa resta in attesa del tocco, che avvia il pomodoro subito dopo l'animazione",
+    "Alla chiusura del salvaschermo o dell'app dopo la conferma automatica, alla riapertura il pomodoro è fermo a tempo pieno; se si chiude prima della fine del lampeggio, alla riapertura il lampeggio riparte per l'intera durata; il contatore del giorno e lo storico non cambiano per la fine di una pausa",
+    "Lo stesso comportamento vale nel salvaschermo e nell'app aperta dal launcher (REQ-APP-001); le scritte dell'animazione sono risorse localizzate in inglese e italiano (REQ-NFR-001)",
+    "Test JVM coprono la conferma automatica della fine di una pausa nella macchina a stati e nella sessione, e la transizione di fine pausa con tocco e da sola; il comportamento è verificato sul Pixel 11 Pro con il salvaschermo reale"
+  ]
+}

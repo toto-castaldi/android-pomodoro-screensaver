@@ -39,6 +39,7 @@
     "App: Avvia/Pausa, Salta fase, Suono on/off e conferma funzionano come nel salvaschermo, in verticale e in orizzontale (ruotando la fase in corso continua); a fine fase lo schermo lampeggia a piena luminosità con suono (se attivo) e animazione di fine pomodoro; fuori dal lampeggio lo schermo è attenuato, i contenuti si spostano e lo schermo non si spegne",
     "Stato condiviso: avvia una fase nell'app, premi Home (o spegni lo schermo, o Indietro): riaprendo l'app la fase è in pausa allo stesso tempo; avviando poi il salvaschermo la stessa fase è in pausa lì, e una pausa fatta nel salvaschermo si ritrova nell'app; un pomodoro completato nell'app aumenta il contatore del giorno anche nel salvaschermo"
   ],
+  "manual_check_result": "L'utente ha verificato sul Pixel 11 Pro con Pomodoro debug: icona nel launcher anche monocromatica e schermo intero immersivo fuori carica; comandi, rotazione, lampeggio/suono/animazione, attenuazione e spostamento anti burn-in; stato condiviso con il salvaschermo con Home/Indietro/schermo spento, pausa nei due sensi e contatore del giorno. Tutto superato.",
   "changelog": "Added: il timer si apre anche come app dal launcher, a schermo intero, con lo stesso pomodoro del salvaschermo",
   "closed_at": "2026-12-09"
 }

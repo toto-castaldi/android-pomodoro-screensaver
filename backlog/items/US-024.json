@@ -37,6 +37,7 @@
     "Attiva la rotazione automatica con l'app aperta: la schermata segue il telefono e l'icona non compare più; il salvaschermo non mostra mai l'icona",
     "In verticale e in orizzontale l'icona di rotazione non copre il pulsante con tre puntini (in alto a destra), che resta toccabile e apre le impostazioni"
   ],
+  "manual_check_result": "Sulla build unita con US-023 (9d50186) l'utente ha verificato sul Pixel 11 Pro tutti e quattro i controlli: con rotazione automatica off l'icona compare in basso a destra nei due versi e sparisce da sola dopo ~5 s senza coprire tempo, fase e comandi; il tocco gira la schermata, la fase continua, e riporta in verticale; con rotazione automatica on nessuna icona e il salvaschermo non la mostra; l'icona non copre i tre puntini, che restano toccabili e aprono le impostazioni.",
   "changelog": "Added: con la rotazione automatica disattivata, un'icona di rotazione nell'app gira la schermata quando giri il telefono",
   "closed_at": "2026-12-09"
 }

@@ -37,6 +37,7 @@
     "Salvaschermo reale, durata lampeggio 5 s: a fine pausa senza tocco, finito il lampeggio parte da sola la stessa animazione e poi il pomodoro è fermo a 25:00 finché non si tocca Avvia; un tocco durante l'animazione la interrompe senza avviarlo",
     "App dal launcher: stessi due comportamenti; la fine di un pomodoro mostra ancora una delle animazioni scelte in «Personalizza»"
   ],
+  "manual_check_result": "L'utente ha eseguito sul Pixel 11 Pro con l'app di debug le tre verifiche: fine pausa con tocco e «Fino al tocco», fine pausa automatica con lampeggio 5 s e tocco durante l'animazione, stessi comportamenti nell'app dal launcher con le animazioni di fine pomodoro ancora quelle scelte; esito «verifiche fatte, tutto ok».",
   "changelog": "Added: animazione «Si torna al lavoro» alla fine di una pausa; con il lampeggio a tempo parte da sola e il pomodoro resta fermo",
   "closed_at": "2026-12-09"
 }

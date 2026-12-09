@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-025-animazione-automatica-fine-lampeggio",
   "dependencies": [],
   "requirements": [
@@ -27,5 +27,13 @@
     "Il contatore del giorno e lo storico contano il pomodoro una sola volta; alla chiusura del salvaschermo o dell'app dopo la conferma automatica, alla riapertura la pausa è ferma a tempo pieno; se si chiude prima della fine del lampeggio, alla riapertura il lampeggio riparte per l'intera durata",
     "Lo stesso comportamento vale nel salvaschermo e nell'app aperta dal launcher (REQ-APP-001)",
     "Test JVM coprono la conferma automatica nella macchina a stati e nella sessione (pomodoro con e senza limite, pausa con limite); il comportamento è verificato sul Pixel 11 Pro con il salvaschermo reale"
-  ]
+  ],
+  "outcome": "PomodoroTimer.confirmPaused porta un pomodoro terminato alla pausa successiva PAUSED a tempo pieno; TimerSession, alla fine di un lampeggio a tempo (5/15/30/60 s) di un pomodoro senza tocco, la chiama, sceglie l'animazione come dopo un tocco (AnimationChoice.next) e apre la transizione senza suono; il tocco la chiude senza avviare la pausa; lo stato salvato è la pausa ferma. Le animazioni mostrano «Pausa avviata» solo se la pausa scorre (REQ-ALERT-004 e dream-service.md aggiornati). Fine pausa e «Fino al tocco» invariati. Test JVM: PomodoroTimerTest (confirmPaused con pausa breve, lunga, pausa terminata invariata) e TimerSessionTest (conferma automatica per ogni durata, senza suono, scelta animazione, tocco nella transizione, contatore una volta, chiusura dopo/prima della conferma, fine pausa). Test strumentali sul Pixel 11 Pro: 97 passati (PomodoroScreenTest e LayoutTest aggiornati). Gate verde. App di debug installata sul Pixel.",
+  "manual_checks": [
+    "Pixel in carica, app di debug, Personalizza: durata del lampeggio 5 secondi. Avvia un pomodoro (con Salta fase porta al lavoro e lascia arrivare a zero, oppure attendi): al termine il lampeggio dura 5 s, poi senza tocco parte da sola un'animazione senza la scritta «Pausa avviata» né suono, e alla fine la pausa è ferma a 05:00 (o 15:00 dopo il 4°) e parte solo toccando il tempo; il contatore aumenta di uno",
+    "Ripeti con un tocco durante l'animazione automatica: la pausa compare subito ferma. Chiudi il salvaschermo dopo la conferma automatica e riaprilo: pausa ferma a tempo pieno; chiudi invece durante il lampeggio e riapri: il lampeggio riparte per 5 s",
+    "Alla fine di una pausa con lampeggio a 5 s la fase resta terminata in attesa del tocco; con «Fino al tocco» il tocco durante il lampeggio di un pomodoro avvia subito la pausa con l'animazione e «Pausa avviata»; lo stesso comportamento della prima verifica nell'app aperta dal launcher"
+  ],
+  "changelog": "Changed: con una durata del lampeggio a tempo, alla fine del lampeggio di un pomodoro parte da sola l'animazione e la pausa resta ferma",
+  "closed_at": "2026-12-09"
 }

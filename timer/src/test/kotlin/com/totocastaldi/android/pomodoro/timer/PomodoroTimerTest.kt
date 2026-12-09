@@ -149,19 +149,41 @@ class PomodoroTimerTest {
     }
 
     @Test
-    fun confirmPausedLeavesABreakAndAnUnfinishedPhaseUnchanged() {
+    fun confirmPausedLeavesAnUnfinishedPhaseUnchanged() {
         timer.confirmPaused()
         assertEquals(TimerState.initial(PhaseDurations.STANDARD), timer.state)
         timer.start()
         timer.confirmPaused()
         assertEquals(Phase(WORK, 1), timer.state.phase)
+        assertEquals(true, timer.state.status is TimerStatus.Running)
+    }
+
+    @Test
+    fun confirmPausedShowsThePomodoroAfterAFinishedBreakStoppedWithItsFullTime() {
+        timer.start()
         clock.advance(25.minutes)
         timer.tick()
         timer.confirm()
         clock.advance(5.minutes)
         timer.tick()
         timer.confirmPaused()
-        assertEquals(TimerState(Phase(SHORT_BREAK, 1), TimerStatus.Finished), timer.state)
+        assertEquals(TimerState(Phase(WORK, 2), TimerStatus.Paused(25.minutes)), timer.state)
+        clock.advance(10.minutes)
+        timer.tick()
+        assertEquals(25.minutes, timer.remaining)
+        assertEquals(1, timer.completedToday)
+    }
+
+    @Test
+    fun confirmPausedAfterTheLongBreakShowsTheFirstPomodoroOfTheCycle() {
+        timer.start()
+        repeat(7) { completePhase() }
+        assertEquals(Phase(LONG_BREAK, 4), timer.state.phase)
+        clock.advance(15.minutes)
+        timer.tick()
+        timer.confirmPaused()
+        assertEquals(TimerState(Phase(WORK, 1), TimerStatus.Paused(25.minutes)), timer.state)
+        assertEquals(4, timer.completedToday)
     }
 
     @Test

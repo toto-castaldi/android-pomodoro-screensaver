@@ -20,5 +20,6 @@ object PomodoroTags {
     const val WATER = "water"
     const val STRETCH = "stretch"
     const val EYES = "eyes"
+    const val BACK_TO_WORK = "back_to_work"
     const val DAILY_COUNT = "daily_count"
 }

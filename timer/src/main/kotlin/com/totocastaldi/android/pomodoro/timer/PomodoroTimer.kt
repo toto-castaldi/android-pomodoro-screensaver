@@ -57,12 +57,12 @@ class PomodoroTimer(
     }
 
     /**
-     * The end of a finished pomodoro of work confirmed by itself, at the end of a timed flash (REQ-ALERT-001): the
-     * break that follows is shown stopped with its full time and starts only with [start]. Anything else, a finished
-     * break included, is unchanged: a break never moves on by itself.
+     * The end of a finished phase, work or break, confirmed by itself at the end of a timed flash (REQ-ALERT-001): the
+     * phase that follows is shown stopped with its full time and starts only with [start]. Anything else is unchanged:
+     * no phase ever starts by itself.
      */
     fun confirmPaused() {
-        if (state.status == TimerStatus.Finished && state.phase.type == PhaseType.WORK) {
+        if (state.status == TimerStatus.Finished) {
             val next = state.nextPhase
             state = TimerState(next, TimerStatus.Paused(durations.of(next.type)))
         }

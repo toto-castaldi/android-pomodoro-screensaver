@@ -36,14 +36,15 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
- * The transition animation after a confirmed pomodoro of work (REQ-ALERT-003), the [animation] chosen by the user
- * (REQ-ALERT-004), on the black screen, saying that the break started only if [breakStarted], that is after a tap
- * and not after the end of a timed flash, when the break stays stopped: the lit pixels move over the whole screen
- * and every colour fades in and out smoothly, with no flash and no sound. It lasts
+ * The transition animation after a confirmed phase, on the black screen: after a pomodoro of work
+ * ([backToWork] false) the [animation] chosen by the user (REQ-ALERT-003, REQ-ALERT-004), saying that the break
+ * started only if [breakStarted], that is after a tap and not after the end of a timed flash, when the break stays
+ * stopped; after a break ([backToWork] true) the one of the end of a break (REQ-ALERT-005). The lit pixels move over
+ * the whole screen and every colour fades in and out smoothly, with no flash and no sound. It lasts
  * [TimerSession.TRANSITION_DURATION], which the session ends by its clock; a tap anywhere calls [onTap].
  */
 @Composable
-fun TransitionAnimation(animation: PomodoroAnimation, breakStarted: Boolean, onTap: () -> Unit) {
+fun TransitionAnimation(animation: PomodoroAnimation, breakStarted: Boolean, backToWork: Boolean, onTap: () -> Unit) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         progress.animateTo(
@@ -58,11 +59,15 @@ fun TransitionAnimation(animation: PomodoroAnimation, breakStarted: Boolean, onT
             .testTag(PomodoroTags.TRANSITION),
         contentAlignment = Alignment.Center
     ) {
-        when (animation) {
-            PomodoroAnimation.RINGS -> RingsAnimation(progress::value, breakStarted)
-            PomodoroAnimation.WATER -> WaterAnimation(progress::value, breakStarted)
-            PomodoroAnimation.STRETCH -> StretchAnimation(progress::value, breakStarted)
-            PomodoroAnimation.EYES -> EyesAnimation(progress::value, breakStarted)
+        if (backToWork) {
+            BackToWorkAnimation(progress::value)
+        } else {
+            when (animation) {
+                PomodoroAnimation.RINGS -> RingsAnimation(progress::value, breakStarted)
+                PomodoroAnimation.WATER -> WaterAnimation(progress::value, breakStarted)
+                PomodoroAnimation.STRETCH -> StretchAnimation(progress::value, breakStarted)
+                PomodoroAnimation.EYES -> EyesAnimation(progress::value, breakStarted)
+            }
         }
     }
 }

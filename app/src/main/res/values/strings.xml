@@ -47,6 +47,9 @@
     <!-- Skip phase button: ends the current phase and starts the next one. -->
     <string name="action_skip">Skip phase</string>
 
+    <!-- Icon that turns the screen of the app to the orientation of the phone, with the automatic rotation off. -->
+    <string name="action_rotate">Rotate screen</string>
+
     <!-- Button with three dots of the app opened from the launcher: opens the settings. -->
     <string name="action_settings">Settings</string>
 

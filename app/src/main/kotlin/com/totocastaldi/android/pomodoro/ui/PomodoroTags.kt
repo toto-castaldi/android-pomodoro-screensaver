@@ -12,6 +12,7 @@ object PomodoroTags {
     const val SETTINGS_ANIMATION = "settings_animation"
     const val SETTINGS_FLASH = "settings_flash_"
     const val SKIP = "skip"
+    const val ROTATE = "rotate"
     const val SETTINGS = "settings"
     const val ALERT = "alert"
     const val WAITING = "waiting"

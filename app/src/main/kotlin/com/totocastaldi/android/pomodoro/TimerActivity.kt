@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.totocastaldi.android.pomodoro.persistence.TimerStore
+import com.totocastaldi.android.pomodoro.ui.RotationButton
 import kotlinx.coroutines.launch
 
 /**
@@ -23,13 +25,16 @@ import kotlinx.coroutines.launch
  * it reads the saved state, which the screensaver may have changed meanwhile; when it is no longer in the foreground
  * (Back, Home, another app, screen off, the screensaver starting) the running phase pauses and is saved
  * (REQ-TIMER-002). Rotating does not recreate it, so the phase goes on (REQ-DREAM-003). Its button with three dots
- * opens the settings of «Personalizza» (REQ-DREAM-004).
+ * opens the settings of «Personalizza» (REQ-DREAM-004). With the automatic rotation of Android off, turning the phone
+ * shows for a few seconds an icon that turns the screen ([RotationSuggester]).
  */
 class TimerActivity : ComponentActivity() {
     private lateinit var store: TimerStore
 
     /** Null until the saved state is first read; then the session of the last resume. */
     private var session: TimerSession? by mutableStateOf(null)
+
+    private val rotation = RotationSuggester(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +48,12 @@ class TimerActivity : ComponentActivity() {
         store = TimerStore.of(this)
         // Opening the settings hides the app: onPause pauses the running phase and saves it, and the next resume
         // reads the choices made there.
-        setContent { SessionScreen(session, onSettings = ::openSettings) }
+        setContent {
+            Box {
+                SessionScreen(session, onSettings = ::openSettings)
+                RotationButton(rotation.suggesting, rotation::accept)
+            }
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val opened = TimerHost.openSession(this@TimerActivity, store)

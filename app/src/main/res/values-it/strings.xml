@@ -37,6 +37,8 @@
 
     <string name="action_skip">Salta fase</string>
 
+    <string name="action_rotate">Ruota lo schermo</string>
+
     <string name="action_settings">Impostazioni</string>
 
     <!-- Transition animation after a confirmed pomodoro of work. -->

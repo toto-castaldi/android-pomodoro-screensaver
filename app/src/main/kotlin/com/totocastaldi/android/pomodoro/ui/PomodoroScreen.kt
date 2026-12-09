@@ -161,13 +161,15 @@ val FLASH_HALF_PERIOD = 500.milliseconds
 
 /**
  * What the user can do on the screen: a tap on the remaining time or on the icon of the phase (Start/Pause), the Sound
- * on/off button, a tap that confirms a finished phase or ends the transition animation, and the Skip phase button.
+ * on/off button, a tap that confirms a finished phase or ends the transition animation, the Skip phase button and, only
+ * if [onSettings] is not null, the button with three dots that opens the settings (REQ-APP-001).
  */
 class ScreenActions(
     val onToggle: () -> Unit,
     val onToggleSound: () -> Unit,
     val onConfirm: () -> Unit,
-    val onSkip: () -> Unit
+    val onSkip: () -> Unit,
+    val onSettings: (() -> Unit)? = null
 )
 
 @Composable
@@ -180,9 +182,25 @@ private fun TimerContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActi
     }
 }
 
-/** The content in a centred column (REQ-DREAM-003). */
+/**
+ * The content in a centred column (REQ-DREAM-003). With the settings button, the content takes the whole screen and
+ * the button is in its top end corner, away from the column and from the bottom corners.
+ */
 @Composable
 private fun PortraitContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActions, modifier: Modifier) {
+    val onSettings = actions.onSettings
+    if (onSettings == null) {
+        PortraitColumn(ui, soundEnabled, actions, modifier)
+    } else {
+        Box(modifier.fillMaxSize()) {
+            PortraitColumn(ui, soundEnabled, actions, Modifier.align(Alignment.Center))
+            if (ui.status != TimerUi.Status.FINISHED) SettingsControl(onSettings, Modifier.align(Alignment.TopEnd))
+        }
+    }
+}
+
+@Composable
+private fun PortraitColumn(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActions, modifier: Modifier) {
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,

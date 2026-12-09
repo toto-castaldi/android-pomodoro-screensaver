@@ -2,6 +2,7 @@ package com.totocastaldi.android.pomodoro
 
 import android.content.Intent
 import android.view.WindowManager
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +24,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -123,6 +125,33 @@ class TimerActivityTest {
             waitForRemaining(shown)
             Thread.sleep(HIDDEN_MS)
             remaining().assertTextEquals(shown)
+        }
+    }
+
+    @Test
+    fun theThreeDotsOpenTheSettingsAndPauseTheRunningPhase() {
+        val start = TimerState(Phase(PhaseType.WORK, 2), TimerStatus.Paused(40.seconds))
+        save(start)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        ActivityScenario.launch(TimerActivity::class.java).use {
+            waitForRemaining("00:40")
+            remaining().performClick()
+            waitForRemaining("00:38")
+            val monitor = instrumentation.addMonitor(SettingsActivity::class.java.name, null, false)
+            try {
+                compose.onNodeWithTag(PomodoroTags.SETTINGS)
+                    .assertContentDescriptionEquals(context.getString(R.string.action_settings))
+                    .performClick()
+
+                val settings = instrumentation.waitForMonitorWithTimeout(monitor, TIMEOUT_MS)
+                assertNotNull("the settings did not open", settings)
+                // Hidden by the settings, the phase is paused and saved.
+                val saved = waitForSaved { it?.status is TimerStatus.Paused && it != start }
+                assertEquals(start.phase, saved?.phase)
+                settings.finish()
+            } finally {
+                instrumentation.removeMonitor(monitor)
+            }
         }
     }
 

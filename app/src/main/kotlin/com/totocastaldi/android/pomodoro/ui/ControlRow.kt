@@ -52,6 +52,15 @@ internal fun SkipControl(actions: ScreenActions, modifier: Modifier = Modifier) 
     ControlIcon(R.drawable.ic_skip_next, R.string.action_skip, actions.onSkip, modifier.testTag(PomodoroTags.SKIP))
 }
 
+/**
+ * The button with three dots that opens the settings, shown only by the app opened from the launcher (REQ-APP-001).
+ * Its color does not depend on the state of the timer.
+ */
+@Composable
+internal fun SettingsControl(onSettings: () -> Unit, modifier: Modifier = Modifier) {
+    ControlIcon(R.drawable.ic_more_vert, R.string.action_settings, onSettings, modifier.testTag(PomodoroTags.SETTINGS))
+}
+
 /** A control: an icon without background or border, whose label is its accessibility description. */
 @Composable
 private fun ControlIcon(

@@ -47,6 +47,9 @@
     <!-- Skip phase button: ends the current phase and starts the next one. -->
     <string name="action_skip">Skip phase</string>
 
+    <!-- Button with three dots of the app opened from the launcher: opens the settings. -->
+    <string name="action_settings">Settings</string>
+
     <!-- Transition animation after a confirmed pomodoro of work. -->
     <string name="pomodoro_completed">Pomodoro completed</string>
     <string name="break_started">Break started</string>

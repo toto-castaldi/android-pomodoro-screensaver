@@ -6,7 +6,7 @@
   "module": "MOD-001",
   "type": "User Story",
   "priority": "P2",
-  "status": "In Progress",
+  "status": "Done",
   "branch": "us/US-023-impostazioni-dai-tre-puntini",
   "dependencies": [
     "US-022"
@@ -28,5 +28,11 @@
     "Aprendo le impostazioni dall'app la fase in corso va in pausa e lo stato si salva, come all'uscita dall'app",
     "La descrizione del pulsante per l'accessibilità è in inglese e italiano come risorsa localizzabile",
     "Test strumentale sul Pixel: il pulsante compare nell'app e apre le impostazioni"
-  ]
+  ],
+  "outcome": "Pulsante con tre puntini (SettingsControl, ic_more_vert, descrizione Settings/Impostazioni) solo nell'app dal launcher, tramite ScreenActions.onSettings: angolo in alto a destra del blocco attenuato e spostato dal burn-in; in orizzontale accanto al tempo con spazio simmetrico a sinistra; nascosto a fase terminata, lampeggio e transizione. Il tocco apre SettingsActivity; onPause mette in pausa e salva, la ripresa rilegge le scelte. Verifiche: gate verde; suite strumentale completa sul Pixel 11 Pro (88 test) verde, con LayoutTest (app in verticale e orizzontale, con foro e testo grande: pulsante presente, intero, non sovrapposto, assente nel salvaschermo, nulla si sposta) e TimerActivityTest.theThreeDotsOpenTheSettingsAndPauseTheRunningPhase. Design app-activity/dream-service e README aggiornati.",
+  "manual_checks": [
+    "Sul Pixel aprire «Pomodoro debug» dal launcher: in verticale e in orizzontale i tre puntini compaiono in alto a destra, attenuati come il resto, senza coprire tempo, fase e comandi (lontani dagli angoli in basso); avviare una fase e toccarli: si apre la schermata di Personalizza; cambiare il suono e tornare indietro: il timer è in pausa e il pulsante Suono riflette la scelta; il salvaschermo non mostra i tre puntini"
+  ],
+  "changelog": "Added: pulsante con tre puntini nell'app che apre le impostazioni di Personalizza",
+  "closed_at": "2026-12-09"
 }

@@ -87,7 +87,7 @@ Tocca le cifre del tempo, o l'icona della fase, per far partire il primo pomodor
 
 ### Usarlo come app
 
-L'icona **Pomodoro** nel launcher (anche con le icone a tema) apre lo stesso timer a schermo intero, anche con il telefono non in carica: stessa fase, stessi comandi, stesso contatore del giorno. Mentre l'app è aperta lo schermo resta acceso; quando la lasci (Indietro, Home, un'altra app, schermo spento o avvio del salvaschermo) la fase va in pausa e la ritrovi ferma, nell'app o nel salvaschermo. Le barre di sistema sono nascoste: trascina dal bordo dello schermo per vederle.
+L'icona **Pomodoro** nel launcher (anche con le icone a tema) apre lo stesso timer a schermo intero, anche con il telefono non in carica: stessa fase, stessi comandi, stesso contatore del giorno. Mentre l'app è aperta lo schermo resta acceso; quando la lasci (Indietro, Home, un'altra app, schermo spento o avvio del salvaschermo) la fase va in pausa e la ritrovi ferma, nell'app o nel salvaschermo. Le barre di sistema sono nascoste: trascina dal bordo dello schermo per vederle. Il pulsante con tre puntini in alto a destra apre le stesse opzioni di **Personalizza** (la fase in corso va in pausa); con Indietro torni al timer.
 
 ### Se la stanza è buia
 

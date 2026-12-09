@@ -36,7 +36,8 @@ In scope:
 - pre-release `next` pubblicata anche senza una versione aperta (`REQ-NFR-005`);
 - timer aperto come app dal launcher, con lo stesso stato del salvaschermo e in pausa quando l'app non è visibile (`REQ-APP-001`);
 - impostazioni di «Personalizza», Statistiche comprese, aperte anche dal pulsante con tre puntini dell'app del launcher, non dal salvaschermo (`REQ-APP-001`, `REQ-DREAM-004`);
-- nell'app del launcher, con la rotazione automatica disattivata, icona di rotazione che gira la schermata quando il telefono è girato (`REQ-APP-001`).
+- nell'app del launcher, con la rotazione automatica disattivata, icona di rotazione che gira la schermata quando il telefono è girato (`REQ-APP-001`);
+- con un lampeggio a tempo, alla fine del lampeggio di fine pomodoro animazione di transizione da sola e pausa mostrata ferma, da avviare con Avvia (`REQ-ALERT-001`, `REQ-ALERT-003`, `REQ-TIMER-001`).
 
 Out of scope:
 

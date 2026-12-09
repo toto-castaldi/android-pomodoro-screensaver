@@ -1,0 +1,30 @@
+{
+  "id": "US-025",
+  "title": "Animazione di fine pomodoro da sola alla fine del lampeggio a tempo",
+  "version": "v0.3.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-ALERT-001",
+    "REQ-ALERT-003",
+    "REQ-TIMER-001"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/invariants",
+    "design/app-activity"
+  ],
+  "description": "Come utente, se ho scelto una durata del lampeggio di fine fase, voglio che alla fine del lampeggio di un pomodoro di lavoro parta da sola l'animazione di transizione e che la pausa si mostri ferma, così vedo il pomodoro completato senza toccare il telefono e avvio la pausa quando voglio.",
+  "acceptance_criteria": [
+    "Con una durata del lampeggio di 5, 15, 30 o 60 secondi, alla fine del lampeggio di un pomodoro di lavoro senza tocco parte da sola una delle animazioni selezionate, scelta come dopo un tocco (REQ-ALERT-004), senza lampeggio né suono",
+    "Dopo l'animazione automatica, o se un tocco la interrompe, la pausa successiva (breve o lunga) è mostrata ferma a tempo pieno, come una fase in pausa, e parte solo con il comando Avvia; il tempo della pausa non scorre prima",
+    "Alla fine di una pausa con il lampeggio a tempo, la fase resta terminata in attesa del tocco come oggi; con «Fino al tocco» nulla cambia, e il tocco durante il lampeggio avvia la pausa subito, come oggi",
+    "Il contatore del giorno e lo storico contano il pomodoro una sola volta; alla chiusura del salvaschermo o dell'app dopo la conferma automatica, alla riapertura la pausa è ferma a tempo pieno; se si chiude prima della fine del lampeggio, alla riapertura il lampeggio riparte per l'intera durata",
+    "Lo stesso comportamento vale nel salvaschermo e nell'app aperta dal launcher (REQ-APP-001)",
+    "Test JVM coprono la conferma automatica nella macchina a stati e nella sessione (pomodoro con e senza limite, pausa con limite); il comportamento è verificato sul Pixel 11 Pro con il salvaschermo reale"
+  ]
+}

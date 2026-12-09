@@ -5,7 +5,8 @@
   "epic": "EPIC-001",
   "type": "Bug",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "fix/BUG-003-prerelease-next-senza-versione-aperta",
   "dependencies": [],
   "requirements": [
     "REQ-NFR-005"
@@ -23,5 +24,8 @@
     "Con una versione aperta titolo e note restano quelli di oggi, con le modifiche della versione.",
     "Un errore vero nella preparazione delle note ferma ancora lo script con il motivo, senza toccare tag e release.",
     "Un test di regressione, che non pubblica su GitHub, copre le note con e senza una versione aperta."
-  ]
+  ],
+  "outcome": "Titolo e note della pre-release next sono estratti in scripts/prerelease-notes.sh, usato da scripts/publish-prerelease.sh prima di toccare tag e release: con una versione aperta titolo e note restano quelli di prima (backlog changelog <versione>, stesso output del changelog di default verificato su v0.3.0); senza versione aperta il titolo non nomina versioni e le note dicono che non ci sono modifiche verso una versione aperta; un backlog illeggibile o un changelog in errore fermano lo script con il motivo prima di spostare il tag. Test di regressione scripts/test-prerelease-notes.sh (bash, backlog finti costruiti con la CLI, nessuna pubblicazione su GitHub): copre senza versione aperta, con versione aperta e un item Done, e backlog illeggibile; passa, e reintroducendo la chiamata a backlog changelog senza versione fallisce con «error: no open version: name one». Gate di chiusura verde. Non eseguito il percorso reale di pubblicazione su GitHub (oggi v0.3.0 è aperta): tag, release e APK usano lo stesso codice di prima; nessun comportamento dell'app sul Pixel cambia. design/configuration.md aggiornato.",
+  "changelog": "Fixed: la pre-release next si aggiorna anche quando nessuna versione è aperta, come dopo ogni rilascio",
+  "closed_at": "2026-12-09"
 }

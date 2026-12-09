@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Publishes the signed release APK of origin/main as the single GitHub pre-release "next"
 # (REQ-NFR-005). Run after every merge pushed to main, on the PC that holds the signing key.
-# Fails before touching the pre-release if main is not in sync with origin or the build fails.
+# Fails before touching the pre-release if main is not in sync with origin, the build fails or
+# the notes cannot be prepared (scripts/prerelease-notes.sh).
 set -euo pipefail
 
 TAG=next
@@ -37,21 +38,13 @@ if ! (cd "$work/src" && ./gradlew --quiet assembleRelease "-Ppomodoro.versionNam
 fi
 
 app_version=$(sed -n 's/^app-version = "\(.*\)"/\1/p' "$work/src/gradle/libs.versions.toml")
-open_version=$(cd "$work/src" && python3 .agents/tools/backlog.py status --json \
-  | python3 -c 'import json, sys; v = json.load(sys.stdin)["versions"]; print(v[0]["version"] if v else "")')
 apk="$work/android-pomodoro-screensaver-$app_version+main.$short.apk"
 cp "$work/src/app/build/outputs/apk/release/app-release.apk" "$apk"
 
-title="In sviluppo${open_version:+: $open_version} (main $short)"
-{
-  echo "Pre-release automatica con l'APK release firmato dell'ultimo \`main\` (commit $remote_sha), sostituita a ogni merge in \`main\`. Non è una versione rilasciata: le versioni stabili sono le altre release."
-  echo
-  echo "Versione dell'app: \`$app_version+main.$short\`; si installa come aggiornamento dell'app ufficiale."
-  echo
-  echo "Modifiche dall'ultima versione rilasciata${open_version:+, verso $open_version}:"
-  echo
-  (cd "$work/src" && python3 .agents/tools/backlog.py changelog) | sed '1{/^## /d}' | sed '/./,$!d'
-} >"$work/notes.md"
+if ! title=$("$work/src/scripts/prerelease-notes.sh" "$work/src" "$remote_sha" "$app_version" "$work/notes.md"); then
+  echo "error: pre-release notes failed, the pre-release is unchanged" >&2
+  exit 1
+fi
 
 echo "Moving tag $TAG to $short..."
 git push --quiet --force origin "$remote_sha:refs/tags/$TAG"

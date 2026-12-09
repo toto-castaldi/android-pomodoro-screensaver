@@ -34,8 +34,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The rotation icon of the app (REQ-APP-001): it covers neither the time, nor the phase, nor the controls, in any
- * orientation and at any anti burn-in offset, and its tap turns the screen.
+ * The rotation icon of the app (REQ-APP-001): it covers neither the time, nor the phase, nor the controls, three dots
+ * included, in any orientation and at any anti burn-in offset, and its tap turns the screen.
  */
 @RunWith(AndroidJUnit4::class)
 class RotationButtonTest {
@@ -86,7 +86,7 @@ class RotationButtonTest {
                     PomodoroScreen(
                         TimerUi(Phase.FIRST, 25.minutes, TimerUi.Status.PAUSED, completedToday = 12),
                         soundEnabled = false,
-                        ScreenActions(onToggle = {}, onToggleSound = {}, onConfirm = {}, onSkip = {})
+                        ScreenActions(onToggle = {}, onToggleSound = {}, onConfirm = {}, onSkip = {}, onSettings = {})
                     )
                     RotationButton(visible = true, onRotate = {})
                 }
@@ -142,7 +142,8 @@ class RotationButtonTest {
             PomodoroTags.CYCLE,
             PomodoroTags.DAILY_COUNT,
             PomodoroTags.SOUND,
-            PomodoroTags.SKIP
+            PomodoroTags.SKIP,
+            PomodoroTags.SETTINGS
         )
     }
 }

@@ -39,6 +39,8 @@
 
     <string name="action_rotate">Ruota lo schermo</string>
 
+    <string name="action_settings">Impostazioni</string>
+
     <!-- Transition animation after a confirmed pomodoro of work. -->
     <string name="pomodoro_completed">Pomodoro completato</string>
     <string name="break_started">Pausa avviata</string>

@@ -86,16 +86,32 @@ class LayoutTest {
         checkEveryState("it", LANDSCAPE, fontScale = 1.3f, cutout = Insets.of(0, 0, CUTOUT, 0))
 
     @Test
+    fun appPortraitWithTheSettingsButton() = checkEveryState("it", PORTRAIT, settings = true)
+
+    @Test
+    fun appLandscapeWithTheSettingsButton() = checkEveryState("en", LANDSCAPE, settings = true)
+
+    @Test
+    fun appLandscapeWithTheSettingsButtonBesideTheCutoutAndLargerText() =
+        checkEveryState("it", LANDSCAPE, fontScale = 1.3f, cutout = Insets.of(0, 0, CUTOUT, 0), settings = true)
+
+    @Test
     fun nothingMovesInPortraitWithTheState() = checkNothingMoves(PORTRAIT)
 
     @Test
     fun nothingMovesInLandscapeWithTheState() = checkNothingMoves(LANDSCAPE)
 
-    /** The icon of the paused state comes and goes without moving anything. */
-    private fun checkNothingMoves(size: DpSize) {
+    @Test
+    fun nothingMovesInTheAppInPortraitWithTheState() = checkNothingMoves(PORTRAIT, settings = true)
+
+    @Test
+    fun nothingMovesInTheAppInLandscapeWithTheState() = checkNothingMoves(LANDSCAPE, settings = true)
+
+    /** The icon of the paused state, and in the app the settings button, come and go without moving anything. */
+    private fun checkNothingMoves(size: DpSize, settings: Boolean = false) {
         var status by mutableStateOf(TimerUi.Status.PAUSED)
         compose.setContent {
-            Device("it", size) { Screen(TimerUi(Phase.FIRST, 25.minutes, status, completedToday = 3)) }
+            Device("it", size) { Screen(TimerUi(Phase.FIRST, 25.minutes, status, completedToday = 3), settings) }
         }
         val paused = ELEMENTS.associateWith { bounds(it) }
         status = TimerUi.Status.RUNNING
@@ -152,9 +168,19 @@ class LayoutTest {
 
     private fun assertCoversTheScreen(tag: String) = assertEquals(bounds(PomodoroTags.SCREEN), bounds(tag))
 
-    private fun checkEveryState(language: String, size: DpSize, fontScale: Float = 1f, cutout: Insets = Insets.NONE) {
+    /**
+     * Every state of the screen: of the screensaver, or of the app with the [settings] button, shown and whole in
+     * portrait and landscape, but not while a phase is finished (REQ-APP-001).
+     */
+    private fun checkEveryState(
+        language: String,
+        size: DpSize,
+        fontScale: Float = 1f,
+        cutout: Insets = Insets.NONE,
+        settings: Boolean = false
+    ) {
         var ui by mutableStateOf(TimerUi(Phase.FIRST, 25.minutes, TimerUi.Status.PAUSED, completedToday = 0))
-        compose.setContent { Device(language, size, fontScale, cutout) { Screen(ui) } }
+        compose.setContent { Device(language, size, fontScale, cutout) { Screen(ui, settings) } }
         val phases = listOf(Phase.FIRST, Phase(PhaseType.SHORT_BREAK, 1), Phase(PhaseType.LONG_BREAK, 4))
         for (phase in phases) {
             // A finished phase is checked also after the flash, when it waits for the tap.
@@ -162,15 +188,17 @@ class LayoutTest {
                 for (count in listOf(0, 6, 12)) {
                     ui = TimerUi(phase, 25.minutes, status, completedToday = count, flashing = flashing)
                     compose.waitForIdle()
-                    checkLayout("$ui", size.width > size.height, cutout)
+                    checkLayout("$ui", size.width > size.height, cutout, settings)
+                    val shown = settings && status != TimerUi.Status.FINISHED
+                    assertEquals("$ui: settings button", shown, node(PomodoroTags.SETTINGS) != null)
                 }
             }
         }
     }
 
-    private fun checkLayout(case: String, landscape: Boolean, cutout: Insets) {
+    private fun checkLayout(case: String, landscape: Boolean, cutout: Insets, settings: Boolean) {
         val screen = bounds(PomodoroTags.SCREEN)
-        val elements = ELEMENTS.mapNotNull { tag -> node(tag)?.let { tag to it } }
+        val elements = (ELEMENTS + PomodoroTags.SETTINGS).mapNotNull { tag -> node(tag)?.let { tag to it } }
             .filterNot { (_, node) -> node.size.width == 0 }.toMap()
         elements.forEach { (tag, node) ->
             val bounds = node.bounds()
@@ -184,30 +212,32 @@ class LayoutTest {
             }
         }
         if (landscape) {
+            // With the settings button, the same space is left on both sides of the time.
+            val besideTheTime = if (settings) with(compose.density) { 2 * CONTROL_SIZE.toPx() } else 0f
             checkLandscape(
                 case,
-                elements.mapValues {
-                    it.value.bounds()
-                },
+                elements.mapValues { it.value.bounds() },
                 screen,
-                cutout.left + cutout.right
+                cutout.left + cutout.right + besideTheTime
             )
         }
     }
 
-    private fun checkLandscape(case: String, elements: Map<String, Rect>, screen: Rect, cutout: Int) {
+    /** [unavailable]: the width, in px, where the time cannot be (camera cutout, space beside it). */
+    private fun checkLandscape(case: String, elements: Map<String, Rect>, screen: Rect, unavailable: Float) {
         val info = INFO.mapNotNull { elements[it] }
         val infoCentre = (info.minOf { it.left } + info.maxOf { it.right }) / 2
         assertEquals("$case: the information is not at the centre", screen.center.x, infoCentre, 2f)
         val time = elements.getValue(PomodoroTags.REMAINING)
-        val row = elements - PomodoroTags.REMAINING
+        // The settings button is beside the time, at the top end.
+        val row = elements - PomodoroTags.REMAINING - PomodoroTags.SETTINGS
         val rowTop = row.values.minOf { it.top }
         val rowCentre = row.getValue(PomodoroTags.PHASE).center.y
         row.forEach { (tag, bounds) ->
             assertTrue("$case: $tag beside the time", bounds.top >= time.bottom)
             assertEquals("$case: $tag out of the row", rowCentre, bounds.center.y, 2f)
         }
-        val widthFill = time.width / (screen.width - cutout)
+        val widthFill = time.width / (screen.width - unavailable)
         val heightFill = time.height / (rowTop - screen.top)
         assertTrue(
             "$case: the time $time fills $widthFill x $heightFill of $screen",
@@ -264,10 +294,16 @@ class LayoutTest {
     }
 
     @Composable
-    private fun Screen(ui: TimerUi, soundEnabled: Boolean = false) = PomodoroScreen(
+    private fun Screen(ui: TimerUi, settings: Boolean = false) = PomodoroScreen(
         ui,
-        soundEnabled,
-        ScreenActions(onToggle = {}, onToggleSound = {}, onConfirm = {}, onSkip = {})
+        soundEnabled = false,
+        ScreenActions(
+            onToggle = {},
+            onToggleSound = {},
+            onConfirm = {},
+            onSkip = {},
+            onSettings = if (settings) ({}) else null
+        )
     )
 
     private companion object {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,16 +42,28 @@ import kotlin.math.roundToInt
 
 /**
  * The content on a wide screen (REQ-DREAM-003): the remaining time, as large as the space allows, above one row with
- * the sound control, the information on the phase at the center of the screen, and the skip control.
+ * the sound control, the information on the phase at the center of the screen, and the skip control. The settings
+ * button, if any, is at the top end, beside the time (REQ-APP-001).
  */
 @Composable
 internal fun LandscapeContent(ui: TimerUi, soundEnabled: Boolean, actions: ScreenActions, modifier: Modifier) {
     Column(modifier.fillMaxSize()) {
-        LargeTime(
-            formatMinutesSeconds(ui.remaining),
-            Modifier.weight(1f).fillMaxWidth(),
-            Modifier.startPauseControl(ui.status, actions)
-        )
+        Row(Modifier.weight(1f).fillMaxWidth()) {
+            // With the settings button, at the top end beside the time, the same space on the other side keeps the
+            // time centred; the space stays when the button is hidden, so nothing moves.
+            val onSettings = actions.onSettings
+            if (onSettings != null) Spacer(Modifier.width(CONTROL_SIZE))
+            LargeTime(
+                formatMinutesSeconds(ui.remaining),
+                Modifier.weight(1f).fillMaxHeight(),
+                Modifier.startPauseControl(ui.status, actions)
+            )
+            if (onSettings != null) {
+                Box(Modifier.width(CONTROL_SIZE)) {
+                    if (ui.status != TimerUi.Status.FINISHED) SettingsControl(onSettings)
+                }
+            }
+        }
         Spacer(Modifier.height(ROW_SPACING))
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().heightIn(min = CONTROL_SIZE)) {
             val controls = ui.status != TimerUi.Status.FINISHED

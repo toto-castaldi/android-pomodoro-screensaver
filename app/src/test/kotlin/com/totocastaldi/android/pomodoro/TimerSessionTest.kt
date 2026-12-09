@@ -115,7 +115,7 @@ class TimerSessionTest {
         s.toggle()
         now += 3.minutes + 250.milliseconds
         s.tick()
-        s.onDreamStopped()
+        s.onClosed()
         now += 10.minutes
         val reopened = session()
         assertEquals(TimerUi(Phase.FIRST, 22.minutes - 250.milliseconds, TimerUi.Status.PAUSED), reopened.ui)
@@ -146,7 +146,7 @@ class TimerSessionTest {
         assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 5.minutes, TimerUi.Status.FINISHED, 1), s.ui)
         assertEquals(TimerState(Phase.FIRST, TimerStatus.Finished), saved.last())
         now += 1.minutes
-        s.onDreamStopped()
+        s.onClosed()
         assertEquals(TimerUi.Status.FINISHED, session().ui.status)
         s.confirm()
         assertEquals(
@@ -164,7 +164,7 @@ class TimerSessionTest {
         s.tick()
         assertEquals(1, s.ui.completedToday)
         assertEquals(DailyCount(LocalDate.of(2026, 12, 4), 1), savedCounts.last())
-        s.onDreamStopped()
+        s.onClosed()
         assertEquals(1, countingSession().ui.completedToday)
     }
 
@@ -240,7 +240,7 @@ class TimerSessionTest {
     fun closingTheScreensaverEndsTheTransition() {
         val s = confirmedFirstPomodoro()
         now += 1.seconds
-        s.onDreamStopped()
+        s.onClosed()
         assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 1), 4.minutes + 59.seconds, TimerUi.Status.PAUSED, 1), s.ui)
         s.toggle()
         assertFalse(s.ui.transition)
@@ -292,7 +292,7 @@ class TimerSessionTest {
     fun reopeningOnAFinishedPhaseDoesNotPlayTheSoundAgain() {
         val s = session(TimerState(Phase.FIRST, TimerStatus.Finished), soundEnabled = true)
         s.tick()
-        s.onDreamStopped()
+        s.onClosed()
         assertEquals(TimerUi.Status.FINISHED, s.ui.status)
         assertEquals(0, plays)
     }
@@ -409,7 +409,7 @@ class TimerSessionTest {
         now += 5.seconds
         first.tick()
         assertFalse(first.ui.flashing)
-        first.onDreamStopped()
+        first.onClosed()
         assertFalse(first.ui.flashing)
         val reopened = session(flash = FlashDuration.SECONDS_5)
         assertTrue(reopened.ui.flashing)

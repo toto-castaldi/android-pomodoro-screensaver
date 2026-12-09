@@ -11,11 +11,11 @@ Add a topic by copying `_TEMPLATE.md` to `<topic>.md` (lowercase kebab-case); sp
 | Decision | Choice | Rationale |
 | -------- | ------ | --------- |
 | Piattaforma | App Android nativa in Kotlin, solo per il Pixel di riferimento: minSdk = targetSdk = suo API level | Uso personale su un solo dispositivo; nessun costo di compatibilità con versioni precedenti. Stessa toolchain di android-git-pull. |
-| Punto di ingresso | Un `DreamService` interattivo (`setInteractive(true)`, schermo intero) è l'interfaccia del timer; l'unica Activity è la schermata delle impostazioni aperta da «Personalizza», senza voce nel launcher | Il prodotto è il salvaschermo: niente timer fuori dal Dream. |
+| Punto di ingresso | Un `DreamService` interattivo (`setInteractive(true)`, schermo intero) e `TimerActivity`, la voce del launcher, mostrano lo stesso timer con la stessa interfaccia (`app-activity.md`); la schermata delle impostazioni è aperta da «Personalizza» | Il prodotto è il salvaschermo, usabile anche come app quando il telefono non è in carica (`REQ-APP-001`). |
 | Interfaccia | Jetpack Compose Material 3, ospitato nel `DreamService` (`dream-service.md`) | Stessa base di android-git-pull; funziona in un Dream interattivo sul Pixel di riferimento. |
 | Moduli | `:app` (Android) e `:timer` (Kotlin puro), `:timer` non dipende da `:app` (`modules.md`) | La logica del ciclo, che contiene le regole di dominio, si verifica con test JVM veloci e deterministici. |
 | Tempo | `:timer` è una macchina a stati pura che riceve il tempo da un orologio iniettato; il tempo rimasto si calcola dal tempo trascorso, non contando i tick | Precisione indipendente dal frame rate e test senza attese reali. |
-| Timer fuori dal Dream | Nessun servizio in background: alla chiusura del Dream la fase va in pausa e lo stato si salva su disco | Requisito `REQ-TIMER-002`; niente notifiche, permessi o servizi in foreground. |
+| Timer fuori dal Dream | Nessun servizio in background: alla chiusura del Dream e quando l'app non è più visibile la fase va in pausa e lo stato si salva su disco | Requisito `REQ-TIMER-002`; niente notifiche, permessi o servizi in foreground. |
 | Avviso | Solo visivo per impostazione predefinita (lampeggio a schermo intero, al massimo 3 lampi/s); suono di notifica di sistema opzionale tramite `RingtoneManager`/attributi di notifica, che rispetta silenzioso e Non disturbare | Uso in ufficio; soglia dei 3 lampi al secondo per non rischiare effetti fotosensibili. |
 | Rete | Nessun permesso `INTERNET`, nessuna dipendenza di analisi | `REQ-NFR-003`. |
 | Distribuzione | APK release firmato su GitHub Releases, pre-release `next` dell'ultimo `main`; app di debug `.debug` accanto all'ufficiale | Come android-git-pull; `REQ-NFR-005`, `REQ-NFR-007`. |

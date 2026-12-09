@@ -1,12 +1,10 @@
 package com.totocastaldi.android.pomodoro
 
-import android.os.SystemClock
 import android.service.dreams.DreamService
 import android.view.WindowManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -22,17 +20,6 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.totocastaldi.android.pomodoro.persistence.TimerStore
-import com.totocastaldi.android.pomodoro.timer.Clock
-import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
-import com.totocastaldi.android.pomodoro.ui.PomodoroScreen
-import com.totocastaldi.android.pomodoro.ui.ScreenActions
-import java.time.Instant
-import java.time.ZoneId
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -55,8 +42,6 @@ class PomodoroDream :
     override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
     override val viewModelStore = ViewModelStore()
 
-    private val durations = phaseDurations()
-    private val clock = Clock { SystemClock.elapsedRealtime().milliseconds }
     private lateinit var store: TimerStore
 
     /** Null until the saved state is read. */
@@ -69,30 +54,9 @@ class PomodoroDream :
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         store = TimerStore.of(this)
         lifecycleScope.launch {
-            val restored = PomodoroTimer.restore(store.load(), durations)
-            val notificationSound = NotificationSound(this@PomodoroDream)
-            val sound = SoundSetting(store.loadSoundEnabled(), store::saveSoundEnabled, notificationSound::play)
-            val count = DailyCountSetting(SystemCalendar, store.loadDailyCount(), store::saveDailyCount)
-            val animation = AnimationChoice(
-                selected = store.animations.first(),
-                last = store.lastAnimation.first(),
-                saveLast = store::saveLastAnimation
-            )
-            val alert = AlertSetting(sound, store.loadFlashDuration(), animation)
-            session = TimerSession(durations, clock, restored, alert, count, store::save)
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                coroutineScope {
-                    launch {
-                        snapshotFlow { session?.ui?.flashing == true }
-                            .distinctUntilChanged()
-                            .collect(::setFullBrightness)
-                    }
-                    while (true) {
-                        session?.tick()
-                        delay(TICK_INTERVAL)
-                    }
-                }
-            }
+            val opened = TimerHost.openSession(this@PomodoroDream, store)
+            session = opened
+            repeatOnLifecycle(Lifecycle.State.STARTED) { TimerHost.runSession(opened, ::setFullBrightness) }
         }
     }
 
@@ -105,22 +69,7 @@ class PomodoroDream :
         window.decorView.setViewTreeSavedStateRegistryOwner(this)
         window.decorView.setViewTreeViewModelStoreOwner(this)
         setContentView(
-            ComposeView(this).apply {
-                setContent {
-                    val current = session
-                    PomodoroScreen(
-                        ui = current?.ui,
-                        soundEnabled = current?.sound?.enabled ?: false,
-                        actions = ScreenActions(
-                            onToggle = { current?.toggle() },
-                            onToggleSound = { current?.sound?.toggle() },
-                            onConfirm = { current?.confirm() },
-                            onSkip = { current?.skip() }
-                        ),
-                        animation = current?.animation ?: PomodoroAnimation.DEFAULT
-                    )
-                }
-            }
+            ComposeView(this).apply { setContent { SessionScreen(session) } }
         )
     }
 
@@ -146,7 +95,7 @@ class PomodoroDream :
     }
 
     override fun onDreamingStopped() {
-        session?.onDreamStopped()
+        session?.onClosed()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         super.onDreamingStopped()
@@ -156,22 +105,5 @@ class PomodoroDream :
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         viewModelStore.clear()
         super.onDestroy()
-    }
-
-    /**
-     * The wall clock in the phone's current time zone, read at every call, so a change of time zone moves the
-     * local midnight of the daily count.
-     */
-    private object SystemCalendar : java.time.Clock() {
-        override fun getZone(): ZoneId = ZoneId.systemDefault()
-
-        override fun withZone(zone: ZoneId): java.time.Clock = system(zone)
-
-        override fun instant(): Instant = Instant.now()
-    }
-
-    private companion object {
-        /** How often the screen reads the clock: the time comes from the clock, not from the ticks. */
-        val TICK_INTERVAL = 100.milliseconds
     }
 }

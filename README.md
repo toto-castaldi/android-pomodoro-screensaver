@@ -26,7 +26,8 @@ Il salvaschermo mostra il tempo rimasto e, senza scritte, l'icona della fase (un
 - Alla fine di ogni pomodoro una breve animazione, anche come promemoria per bere, sgranchirsi o riposare gli occhi: scegli tu quali vedere.
 - Contatore dei pomodori completati oggi (per esempio «× 6»), che riparte a mezzanotte.
 - Sfondo nero e contenuti in lento movimento per proteggere lo schermo OLED.
-- A salvaschermo chiuso il timer è in pausa: nessun servizio in background, nessuna notifica.
+- Lo stesso timer si apre anche come app dal launcher, quando il telefono non è in carica: stesso pomodoro, stessi comandi, schermo intero.
+- Con salvaschermo e app chiusi il timer è in pausa: nessun servizio in background, nessuna notifica.
 - Nessuna rete, nessuna telemetria. Interfaccia in inglese e italiano.
 
 In orizzontale:
@@ -69,7 +70,7 @@ Le novità di ogni versione sono in [`CHANGELOG.md`](CHANGELOG.md).
 
 ### Impostare il salvaschermo
 
-L'app non ha una voce nel launcher: è un salvaschermo.
+L'app è prima di tutto un salvaschermo:
 
 1. Apri **Impostazioni › Display e tocco › Salvaschermo** e attiva **Usa il salvaschermo**.
 2. In **Scegli un salvaschermo** seleziona **Pomodoro**, riconoscibile dal pomodoro con il tempo `25:00`.
@@ -83,6 +84,10 @@ Da **Personalizza**, nella stessa schermata delle impostazioni, si scelgono le o
 - **Durata del lampeggio di fine fase:** **Fino al tocco**, 5, 15, 30 o 60 secondi, dopo i quali lo schermo resta fermo in attesa del tocco.
 
 Tocca le cifre del tempo, o l'icona della fase, per far partire il primo pomodoro e toccale di nuovo per metterlo in pausa. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca il tempo o l'icona per riprendere.
+
+### Usarlo come app
+
+L'icona **Pomodoro** nel launcher (anche con le icone a tema) apre lo stesso timer a schermo intero, anche con il telefono non in carica: stessa fase, stessi comandi, stesso contatore del giorno. Mentre l'app è aperta lo schermo resta acceso; quando la lasci (Indietro, Home, un'altra app, schermo spento o avvio del salvaschermo) la fase va in pausa e la ritrovi ferma, nell'app o nel salvaschermo. Le barre di sistema sono nascoste: trascina dal bordo dello schermo per vederle.
 
 ### Se la stanza è buia
 

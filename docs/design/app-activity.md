@@ -1,0 +1,28 @@
+# App dal launcher
+
+Il timer è anche un'app normale (`REQ-APP-001`): `TimerActivity`, nel modulo `:app`, è la voce del launcher e mostra lo stesso timer del salvaschermo con la stessa interfaccia Compose.
+
+## Timer condiviso con il salvaschermo
+
+- `TimerHost` (`TimerHost.kt`) contiene quello che `PomodoroDream` e `TimerActivity` condividono: `openSession` legge da `TimerStore` lo stato salvato (`PomodoroTimer.restore`, quindi una fase salvata in corso torna in pausa), il contatore del giorno e le scelte di suono, animazioni e durata del lampeggio, e crea la `TimerSession` che salva nello stesso `TimerStore`; `runSession` chiama `tick` ogni 100 ms e segnala l'inizio e la fine del lampeggio per la luminosità; `SessionScreen` mostra la sessione con `PomodoroScreen` e le sue `ScreenActions`. L'interfaccia, gli avvisi, le animazioni e la protezione dal burn-in sono quindi quelli del salvaschermo (`dream-service.md`), senza copie.
+- Stato, contatore del giorno, ultima animazione mostrata e scelte stanno in un solo file di preferenze (`data-model.md`): ciò che l'app salva lo legge il salvaschermo alla sua apertura e viceversa, quindi un pomodoro completato nell'app conta, nel contatore del giorno e in tutto ciò che la `TimerSession` salva, come uno completato nel salvaschermo.
+- App e salvaschermo non sono mai in primo piano insieme: quando uno si apre, l'altro è già stato chiuso o lo sarà subito, e ogni chiusura mette in pausa e salva. Se l'apertura legge lo stato prima che la chiusura dell'altro l'abbia scritto, trova l'ultimo secondo salvato con la fase in corso e lo mostra in pausa (`restore`), cioè lo stesso stato.
+
+## Ciclo di vita
+
+- A ogni ripresa (lifecycle `RESUMED`) l'Activity legge di nuovo lo stato con `openSession`, perché il salvaschermo o «Personalizza» possono averlo cambiato mentre era nascosta, e la sessione scorre finché resta in primo piano; fino alla prima lettura lo schermo è nero, dopo resta la sessione precedente finché la nuova non è pronta.
+- `onPause` (Indietro, Home, cambio di app, schermo spento, chiamata, avvio del salvaschermo) chiama `TimerSession.onClosed`, come `onDreamingStopped` nel salvaschermo: la fase in corso va in pausa, la transizione si chiude e lo stato si salva; il ciclo dei tick si ferma con il lifecycle. Si usa `onPause` e non `onStop` perché è il primo segnale che l'app lascia il primo piano.
+- Rotazione, cambio di tema chiaro/scuro e gli altri cambi di configurazione elencati in `android:configChanges` non ricreano l'Activity: Compose ricompone la stessa schermata nel nuovo orientamento (`REQ-DREAM-003`) e la fase non si ferma.
+- Nessun servizio, notifica o permesso: con l'app nascosta e il salvaschermo chiuso nessuna fase scorre.
+
+## Finestra
+
+- Schermo intero immersivo: barre di stato e di navigazione nascoste con `WindowInsetsControllerCompat` (`BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE`, un trascinamento dal bordo le mostra per poco), finestra da bordo a bordo, anche sotto il foro della fotocamera (`windowLayoutInDisplayCutoutMode` `always`): `PomodoroScreen` tiene i contenuti fuori dal foro come nel salvaschermo.
+- Tema `Theme.Pomodoro.Timer`: `Theme.DeviceDefault.NoActionBar` con sfondo nero, così all'apertura non compare un lampo chiaro.
+- `FLAG_KEEP_SCREEN_ON` per tutto il tempo in cui l'app è visibile: lo schermo non si spegne e, con lo schermo acceso, il salvaschermo non parte da solo.
+- Luminosità: fuori dal lampeggio `screenBrightness` = 0,05 (`DIMMED_BRIGHTNESS`, la luminosità attenuata del display del Pixel di riferimento, `brightnessDim` in `dumpsys display`), durante il lampeggio `BRIGHTNESS_OVERRIDE_FULL`; nell'Activity si impostano direttamente in `window.attributes`.
+
+## Manifest e icona
+
+- `TimerActivity` è esportata con l'intent filter `MAIN`/`LAUNCHER` e l'etichetta `@string/app_name`: «Pomodoro» nella release, «Pomodoro debug» nella build debug.
+- L'icona del launcher è `@mipmap/ic_launcher` con lo strato monocromatico `drawable/ic_launcher_monochrome.xml` per le icone a tema (`configuration.md`).

@@ -33,6 +33,7 @@
   "manual_checks": [
     "Sul Pixel aprire «Pomodoro debug» dal launcher: in verticale e in orizzontale i tre puntini compaiono in alto a destra, attenuati come il resto, senza coprire tempo, fase e comandi (lontani dagli angoli in basso); avviare una fase e toccarli: si apre la schermata di Personalizza; cambiare il suono e tornare indietro: il timer è in pausa e il pulsante Suono riflette la scelta; il salvaschermo non mostra i tre puntini"
   ],
+  "manual_check_result": "L'utente sul Pixel 11 Pro con «Pomodoro debug»: tre puntini in alto a destra attenuati in verticale e orizzontale senza coprire tempo, fase e comandi; con una fase avviata il tocco apre Personalizza; cambiato il suono e tornati indietro il timer è in pausa e Suono mostra la nuova scelta; il salvaschermo non mostra i tre puntini",
   "changelog": "Added: pulsante con tre puntini nell'app che apre le impostazioni di Personalizza",
   "closed_at": "2026-12-09"
 }

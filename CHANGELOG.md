@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- il timer si apre anche come app dal launcher, a schermo intero, con lo stesso pomodoro del salvaschermo (US-022)
+- pulsante con tre puntini nell'app che apre le impostazioni di Personalizza (US-023)
+- con la rotazione automatica disattivata, un'icona di rotazione nell'app gira la schermata quando giri il telefono (US-024)
+- animazione «Si torna al lavoro» alla fine di una pausa; con il lampeggio a tempo parte da sola e il pomodoro resta fermo (US-026)
+
+### Changed
+
+- con una durata del lampeggio a tempo, alla fine del lampeggio di un pomodoro parte da sola l'animazione e la pausa resta ferma (US-025)
+
+### Fixed
+
+- la pre-release next si aggiorna anche quando nessuna versione è aperta, come dopo ogni rilascio (BUG-003)
+
 ## [0.2.0] - 2026-12-08
 
 ### Added

@@ -1,6 +1,6 @@
 # Requirements — android-pomodoro-screensaver
 
-**Target version:** v0.3.0
+**Target version:** v0.4.0
 
 **State:** baseline
 
@@ -26,20 +26,19 @@ Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di p
 
 ## Scope
 
-La v0.3.0 è dedicata all'uso del timer come app normale, aperta dal launcher, e alla coerenza delle transizioni di fine fase tra lavoro e pausa.
+La v0.4.0 è dedicata alle statistiche dei pomodori completati.
 
 In scope:
 
-- pre-release `next` pubblicata anche senza una versione aperta (`REQ-NFR-005`);
-- timer aperto come app dal launcher, con lo stesso stato del salvaschermo e in pausa quando l'app non è visibile (`REQ-APP-001`);
-- impostazioni di «Personalizza» aperte anche dal pulsante con tre puntini dell'app del launcher, non dal salvaschermo (`REQ-APP-001`, `REQ-DREAM-004`);
-- nell'app del launcher, con la rotazione automatica disattivata, icona di rotazione che gira la schermata quando il telefono è girato (`REQ-APP-001`);
-- con un lampeggio a tempo, alla fine del lampeggio di fine pomodoro animazione di transizione da sola e pausa mostrata ferma, da avviare con Avvia (`REQ-ALERT-001`, `REQ-ALERT-003`, `REQ-TIMER-001`);
-- animazione di transizione dedicata anche a fine pausa e, con un lampeggio a tempo, alla fine del lampeggio di fine pausa transizione da sola e pomodoro mostrato fermo, da avviare con Avvia (`REQ-ALERT-001`, `REQ-ALERT-005`, `REQ-TIMER-001`).
+- storico dei pomodori per giorno, conservato sul telefono senza limite (`REQ-STATS-001`);
+- schermata Statistiche aperta da «Personalizza», con il grafico dei giorni della settimana (`REQ-STATS-002`, `REQ-DREAM-004`);
+- totali per settimana, media, record e giorni consecutivi (`REQ-STATS-003`).
 
 Out of scope:
 
-- storico e statistiche dei pomodori completati (`REQ-STATS-001`, `REQ-STATS-002`, `REQ-STATS-003`), pianificati per la v0.4.0;
+- statistiche nel salvaschermo;
+- azzeramento, modifica, esportazione o sincronizzazione dello storico;
+- statistiche delle pause, dei pomodori saltati o del tempo di lavoro parziale;
 - timer che scorre con salvaschermo e app chiusi (servizio in background, notifica, tile, widget);
 - opzioni e statistiche aperte dal salvaschermo.
 

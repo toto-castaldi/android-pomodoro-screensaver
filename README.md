@@ -24,6 +24,7 @@ Il salvaschermo mostra il tempo rimasto e, senza scritte, l'icona della fase (un
 - Ciclo classico: 25 minuti di lavoro, 5 di pausa breve, 15 di pausa lunga dopo il quarto pomodoro.
 - Avviso silenzioso a lampeggio (al massimo tre lampi al secondo); suono di notifica solo se lo attivi, mai quando il telefono è silenziato.
 - Alla fine di ogni pomodoro una breve animazione, anche come promemoria per bere, sgranchirsi o riposare gli occhi: scegli tu quali vedere.
+- Alla fine di ogni pausa un pomodoro che rientra sullo schermo: «Si torna al lavoro».
 - Contatore dei pomodori completati oggi (per esempio «× 6»), che riparte a mezzanotte.
 - Sfondo nero e contenuti in lento movimento per proteggere lo schermo OLED.
 - Lo stesso timer si apre anche come app dal launcher, quando il telefono non è in carica: stesso pomodoro, stessi comandi, schermo intero.
@@ -81,7 +82,7 @@ Da **Personalizza**, nella stessa schermata delle impostazioni, si scelgono le o
 
 - **Suono di fine fase**, che si attiva anche con l'icona dell'altoparlante nel salvaschermo;
 - **Animazioni di fine pomodoro:** una o più tra **Anelli**, **Bevi un bicchiere d'acqua**, **Alzati e fai stretching** e **Riposa gli occhi**; con più animazioni, a ogni fine pomodoro se ne vede una a caso, mai la stessa due volte di fila;
-- **Durata del lampeggio di fine fase:** **Fino al tocco**, 5, 15, 30 o 60 secondi, dopo i quali lo schermo resta fermo in attesa del tocco.
+- **Durata del lampeggio di fine fase:** **Fino al tocco**, 5, 15, 30 o 60 secondi; con una durata a tempo, finito il lampeggio parte da sola l'animazione e la fase successiva resta ferma a tempo pieno finché non tocchi il tempo o l'icona per avviarla.
 
 Tocca le cifre del tempo, o l'icona della fase, per far partire il primo pomodoro e toccale di nuovo per metterlo in pausa. Se chiudi il salvaschermo, la fase va in pausa e alla riapertura la ritrovi ferma al tempo rimasto: tocca il tempo o l'icona per riprendere.
 

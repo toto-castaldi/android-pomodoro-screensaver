@@ -78,9 +78,12 @@ object TimerHost {
     }
 }
 
-/** The timer screen of [session], black while it is null (the saved state is being read). */
+/**
+ * The timer screen of [session], black while it is null (the saved state is being read), with the settings button
+ * only if [onSettings] is not null (REQ-APP-001).
+ */
 @Composable
-fun SessionScreen(session: TimerSession?) {
+fun SessionScreen(session: TimerSession?, onSettings: (() -> Unit)? = null) {
     PomodoroScreen(
         ui = session?.ui,
         soundEnabled = session?.sound?.enabled ?: false,
@@ -88,7 +91,8 @@ fun SessionScreen(session: TimerSession?) {
             onToggle = { session?.toggle() },
             onToggleSound = { session?.sound?.toggle() },
             onConfirm = { session?.confirm() },
-            onSkip = { session?.skip() }
+            onSkip = { session?.skip() },
+            onSettings = onSettings
         ),
         animation = session?.animation ?: PomodoroAnimation.DEFAULT
     )

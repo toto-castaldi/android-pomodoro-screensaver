@@ -36,6 +36,7 @@
     "Con l'icona visibile toccala: la schermata gira nell'orientamento del telefono, la fase in corso continua senza fermarsi e il tempo non salta; rigirando il telefono in verticale ricompare l'icona e il tocco riporta la schermata in verticale",
     "Attiva la rotazione automatica con l'app aperta: la schermata segue il telefono e l'icona non compare più; il salvaschermo non mostra mai l'icona"
   ],
+  "manual_check_result": "L'utente sul Pixel 11 Pro con «Pomodoro debug» (build del branch US-024): con la rotazione automatica disattivata, girando il telefono in orizzontale nei due versi compare in basso a destra l'icona animata, che scompare da sola senza coprire tempo, fase e comandi; il tocco gira la schermata senza fermare la fase né far saltare il tempo, e rigirando in verticale l'icona riporta la schermata in verticale; con la rotazione automatica attiva la schermata segue il telefono e l'icona non compare; il salvaschermo non la mostra. Il build non conteneva i tre puntini di US-023: la non sovrapposizione con essi va riverificata sul build di main dopo il merge",
   "changelog": "Added: con la rotazione automatica disattivata, un'icona di rotazione nell'app gira la schermata quando giri il telefono",
   "closed_at": "2026-12-09"
 }

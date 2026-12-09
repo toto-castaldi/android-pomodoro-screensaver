@@ -149,7 +149,7 @@ class PomodoroScreenTest {
     ) {}
 
     @Test
-    fun afterTheChosenTimeTheFlashOfABreakStopsAndATapAnywhereStartsTheWork() {
+    fun afterTheChosenTimeTheFlashOfABreakPlaysTheAnimationAndShowsTheWorkStopped() {
         val session = finishedBreak()
         show(session)
         session.tick()
@@ -157,15 +157,15 @@ class PomodoroScreenTest {
         now += 5.seconds
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertDoesNotExist()
-        // The block of the content that is dimmed and moves against the burn-in.
-        compose.onNodeWithTag(PomodoroTags.CONTENT, useUnmergedTree = true).assertIsDisplayed()
-        val next = text(R.string.next_phase, text(R.string.phase_work))
-        assertPhase(next, R.string.tap_to_start)
-        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("25:00")
-        compose.onNodeWithTag(PomodoroTags.SKIP).assertDoesNotExist()
-        compose.onNodeWithTag(PomodoroTags.WAITING).performTouchInput { click(topLeft + percentOffset(0.02f, 0.02f)) }
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertIsDisplayed()
+        compose.onNodeWithTag(PomodoroTags.BACK_TO_WORK, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(text(R.string.back_to_work), useUnmergedTree = true).assertExists()
+        now += TimerSession.TRANSITION_DURATION
+        session.tick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
-        compose.runOnIdle { assertEquals(TimerUi.Status.RUNNING, session.ui.status) }
+        assertPhase(R.string.phase_work, R.string.paused)
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("25:00")
+        assertTimeAction(R.string.action_start)
     }
 
     @Test
@@ -208,33 +208,24 @@ class PomodoroScreenTest {
     }
 
     @Test
-    fun afterTheFlashATapOnTheTimeConfirmsInPortrait() = checkTapOnTheTimeAfterTheFlash(PORTRAIT)
+    fun inPortraitATapDuringTheAutomaticAnimationOfABreakShowsTheWorkWithoutStartingIt() =
+        checkTapDuringTheAutomaticAnimationOfABreak(PORTRAIT)
 
     @Test
-    fun afterTheFlashATapOnTheTimeConfirmsInLandscape() = checkTapOnTheTimeAfterTheFlash(LANDSCAPE)
+    fun inLandscapeATapDuringTheAutomaticAnimationOfABreakShowsTheWorkWithoutStartingIt() =
+        checkTapDuringTheAutomaticAnimationOfABreak(LANDSCAPE)
 
-    private fun checkTapOnTheTimeAfterTheFlash(size: DpSize) {
+    private fun checkTapDuringTheAutomaticAnimationOfABreak(size: DpSize) {
         val session = finishedBreak()
         showScreen(size) { SessionScreen(session) }
         session.tick()
         now += 5.seconds
         session.tick()
-        compose.onNodeWithTag(PomodoroTags.WAITING).assertIsDisplayed()
-        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).performClick()
-        compose.runOnIdle { assertEquals(TimerUi.Status.RUNNING, session.ui.status) }
-    }
-
-    /** A touch that begins on the flash and ends after it stopped is still a tap. */
-    @Test
-    fun aTouchHeldWhileTheFlashStopsConfirms() {
-        val session = finishedBreak()
-        show(session)
-        session.tick()
-        compose.onNodeWithTag(PomodoroTags.ALERT).performTouchInput { down(center) }
-        now += 5.seconds
-        session.tick()
-        compose.onNodeWithTag(PomodoroTags.WAITING).performTouchInput { up() }
-        compose.runOnIdle { assertEquals(TimerUi.Status.RUNNING, session.ui.status) }
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).performClick()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
+        compose.runOnIdle { assertEquals(TimerUi.Status.PAUSED, session.ui.status) }
+        assertPhase(R.string.phase_work, R.string.paused)
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("25:00")
     }
 
     @Test
@@ -302,6 +293,8 @@ class PomodoroScreenTest {
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).assertIsDisplayed()
         tapScreen(point)
+        assertRunning(transition = true)
+        tapScreen(point)
         assertRunning(transition = false)
     }
 
@@ -318,7 +311,7 @@ class PomodoroScreenTest {
     }
 
     @Test
-    fun theEndOfABreakPlaysNoTransition() {
+    fun confirmingTheEndOfABreakPlaysTheAnimationOfTheEndOfABreakWhileTheWorkRuns() {
         show()
         tapTime()
         now += 25.minutes
@@ -330,8 +323,15 @@ class PomodoroScreenTest {
         now += 5.minutes
         session.tick()
         compose.onNodeWithTag(PomodoroTags.ALERT).performClick()
+        compose.onNodeWithTag(PomodoroTags.TRANSITION).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.back_to_work), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(text(R.string.pomodoro_completed), useUnmergedTree = true).assertDoesNotExist()
+        assertEquals(TimerUi.Status.RUNNING, session.ui.status)
+        now += TimerSession.TRANSITION_DURATION
+        session.tick()
         compose.onNodeWithTag(PomodoroTags.TRANSITION).assertDoesNotExist()
         assertPhase(R.string.phase_work, R.string.running)
+        compose.onNodeWithTag(PomodoroTags.REMAINING, useUnmergedTree = true).assertTextEquals("24:56")
     }
 
     @Test

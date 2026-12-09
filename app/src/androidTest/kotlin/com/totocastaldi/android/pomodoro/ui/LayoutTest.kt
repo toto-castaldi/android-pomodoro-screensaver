@@ -162,9 +162,11 @@ class LayoutTest {
         session.tick()
         now += 5.seconds
         session.tick()
+        // At the end of the flash of a break the animation plays by itself over the stopped pomodoro.
         inBothOrientations {
-            assertEquals(TimerUi.Status.FINISHED, session.ui.status)
-            assertCoversTheScreen(PomodoroTags.WAITING)
+            assertEquals(TimerUi.Status.PAUSED, session.ui.status)
+            assertTrue(session.ui.transition)
+            assertCoversTheScreen(PomodoroTags.TRANSITION)
         }
     }
 

@@ -17,9 +17,10 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * What the screen shows. [completedToday] is the number of pomodoros completed today (REQ-TIMER-004); [transition]
- * is true while the transition animation after a confirmed pomodoro plays over the break, which already runs after
- * a tap and stays stopped after a timed flash (REQ-ALERT-003); [flashing] is true while the alert of a finished
- * phase flashes, false when the phase still waits for the tap after the time chosen for the flash (REQ-ALERT-001).
+ * is true while the transition animation after a confirmed phase plays over the next one, which already runs after
+ * a tap and stays stopped after a timed flash: the animation of a confirmed pomodoro over the break (REQ-ALERT-003),
+ * the one of a confirmed break over the pomodoro of work (REQ-ALERT-005); [flashing] is true while the alert of a
+ * finished phase flashes, false for a finished phase shown without the flash (REQ-ALERT-001).
  */
 data class TimerUi(
     val phase: Phase,
@@ -81,13 +82,15 @@ class DailyCountSetting(
  * killed process loses less than a second (docs/design/dream-service.md). When a phase finishes it tells the sound of
  * [alert], which plays only if the user turned it on; a phase already finished when the session opens does not play it
  * again. A finished phase flashes for the time of [alert], measured on [clock] from the first update that finds it
- * finished in this session; then a finished break waits for the tap without flashing, while a finished pomodoro of work
- * is confirmed by itself: the transition animation plays and the break is shown stopped with its full time, to be
- * started with Start (REQ-ALERT-001). [ui] shows the pomodoros completed
- * today, zero again from the local midnight, and the daily count goes to [count] to be saved (REQ-TIMER-004).
+ * finished in this session; then the finished phase, work or break, is confirmed by itself: the transition animation
+ * plays and the next phase is shown stopped with its full time, to be started with Start (REQ-ALERT-001). [ui] shows
+ * the pomodoros completed today, zero again from the local midnight, and the daily count goes to [count] to be saved
+ * (REQ-TIMER-004).
  * Confirming a finished pomodoro of work starts the break at once and opens the transition animation for
  * [TRANSITION_DURATION] of [clock] time, or until the next tap (REQ-ALERT-003), with the [animation] that the choice of
- * [alert] gives for that pomodoro (REQ-ALERT-004). Skipping a phase starts the next one
+ * [alert] gives for that pomodoro (REQ-ALERT-004); confirming a finished break starts the pomodoro at once and opens
+ * the transition animation of the end of a break for as long, which is always the same and leaves the choice
+ * unchanged (REQ-ALERT-005). Skipping a phase starts the next one
  * with neither sound nor animation (REQ-TIMER-003).
  */
 class TimerSession(
@@ -101,7 +104,10 @@ class TimerSession(
     /** The end-of-phase sound. */
     val sound: SoundSetting get() = alert.sound
 
-    /** The transition animation to show while [TimerUi.transition] is true. */
+    /**
+     * The animation to show while [TimerUi.transition] is true after a confirmed pomodoro; after a confirmed break,
+     * when the phase shown is work, the screen shows the animation of the end of a break instead (REQ-ALERT-005).
+     */
     val animation: PomodoroAnimation get() = alert.animation.current
 
     private val timer = PomodoroTimer(durations, clock, initial, count.calendar, count.initial)
@@ -121,16 +127,16 @@ class TimerSession(
     }
 
     /**
-     * A tap on the screen: while a phase is finished it starts the next phase, during the transition animation it
-     * ends the animation and shows the break at once, without starting it if it is stopped.
+     * A tap on the screen: while a phase is finished it starts the next phase and opens the transition animation,
+     * during the animation it ends it and shows the next phase at once, without starting it if it is stopped.
      */
     fun confirm() {
         if (transitionEnd != null) {
             transitionEnd = null
-        } else {
-            val finishedWork = timer.state.status == TimerStatus.Finished && timer.state.phase.type == PhaseType.WORK
+        } else if (timer.state.status == TimerStatus.Finished) {
+            val finished = timer.state.phase.type
             timer.confirm()
-            if (finishedWork) startTransition()
+            startTransition(finished)
         }
         update()
     }
@@ -160,9 +166,10 @@ class TimerSession(
     private fun update() {
         val wasFinished = ui.status == TimerUi.Status.FINISHED
         if (transitionEnd?.let { clock.now() >= it } == true) transitionEnd = null
-        if (timer.state.status == TimerStatus.Finished && timer.state.phase.type == PhaseType.WORK && !isFlashing()) {
+        if (timer.state.status == TimerStatus.Finished && !isFlashing()) {
+            val finished = timer.state.phase.type
             timer.confirmPaused()
-            startTransition()
+            startTransition(finished)
         }
         flashStart = if (timer.state.status == TimerStatus.Finished) flashStart ?: clock.now() else null
         ui = uiOf()
@@ -180,9 +187,12 @@ class TimerSession(
         )
     }
 
-    /** Opens the transition animation after a confirmed pomodoro, with the animation the choice gives for it. */
-    private fun startTransition() {
-        alert.animation.next()
+    /**
+     * Opens the transition animation after a confirmed phase of type [finished]: after a pomodoro of work, with the
+     * animation the choice gives for it; after a break, the one of the end of a break, which needs no choice.
+     */
+    private fun startTransition(finished: PhaseType) {
+        if (finished == PhaseType.WORK) alert.animation.next()
         transitionEnd = clock.now() + TRANSITION_DURATION
     }
 
@@ -219,7 +229,10 @@ class TimerSession(
     }
 
     companion object {
-        /** How long the transition animation after a confirmed pomodoro lasts, at most five seconds (REQ-ALERT-003). */
+        /**
+         * How long the transition animation after a confirmed phase lasts, at most five seconds (REQ-ALERT-003,
+         * REQ-ALERT-005).
+         */
         val TRANSITION_DURATION = 4.seconds
     }
 }

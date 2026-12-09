@@ -227,13 +227,52 @@ class TimerSessionTest {
     }
 
     @Test
-    fun confirmingTheEndOfABreakPlaysNoTransition() {
+    fun confirmingTheEndOfABreakPlaysTheTransitionWhileThePomodoroAlreadyRuns() {
         val s = confirmedFirstPomodoro()
         now += 5.minutes
         s.tick()
         assertEquals(TimerUi.Status.FINISHED, s.ui.status)
         s.confirm()
-        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.RUNNING, 1), s.ui)
+        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.RUNNING, 1, transition = true), s.ui)
+        now += TimerSession.TRANSITION_DURATION - 100.milliseconds
+        s.tick()
+        assertTrue(s.ui.transition)
+        now += 100.milliseconds
+        s.tick()
+        assertEquals(
+            TimerUi(Phase(PhaseType.WORK, 2), 25.minutes - TimerSession.TRANSITION_DURATION, TimerUi.Status.RUNNING, 1),
+            s.ui
+        )
+    }
+
+    @Test
+    fun aTapDuringTheTransitionOfTheEndOfABreakShowsThePomodoroAtOnce() {
+        val s = session(finishedBreak)
+        s.confirm()
+        assertTrue(s.ui.transition)
+        now += 1.seconds
+        s.confirm()
+        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 24.minutes + 59.seconds, TimerUi.Status.RUNNING), s.ui)
+    }
+
+    @Test
+    fun confirmingTheEndOfABreakLeavesTheChoiceOfTheAnimationsUnchanged() {
+        val shown = mutableListOf<PomodoroAnimation>()
+        val choice = AnimationChoice(
+            PomodoroAnimation.entries.toSet(),
+            PomodoroAnimation.WATER,
+            kotlin.random.Random(1)
+        ) { shown += it }
+        for (flash in listOf(FlashDuration.UNTIL_TAP, FlashDuration.SECONDS_5)) {
+            val alert = AlertSetting(flash = flash, animation = choice)
+            val s = TimerSession(durations, Clock { now }, finishedBreak, alert) {}
+            s.tick()
+            if (flash == FlashDuration.UNTIL_TAP) s.confirm() else now += 5.seconds
+            s.tick()
+            assertTrue(s.ui.transition)
+            assertEquals(PomodoroAnimation.WATER, s.animation)
+        }
+        assertEquals(emptyList<PomodoroAnimation>(), shown)
     }
 
     @Test
@@ -453,23 +492,75 @@ class TimerSessionTest {
     }
 
     @Test
-    fun theEndOfABreakFlashesForTheChosenTimeAndThenWaitsForTheTapThatStartsTheWork() {
-        val s = session(finishedBreak, flash = FlashDuration.SECONDS_15)
+    fun afterTheChosenTimeABreakIsConfirmedByItselfAndThePomodoroIsShownStopped() {
+        for (flash in timed) {
+            for (breakPhase in listOf(Phase(PhaseType.SHORT_BREAK, 1), Phase(PhaseType.LONG_BREAK, 4))) {
+                val next = if (breakPhase.type == PhaseType.LONG_BREAK) Phase.FIRST else Phase(PhaseType.WORK, 2)
+                saved.clear()
+                val s = session(TimerState(breakPhase, TimerStatus.Finished), flash = flash)
+                s.tick()
+                assertTrue(s.ui.flashing)
+                now += flash.limit!! - 1.milliseconds
+                s.tick()
+                assertTrue(s.ui.flashing)
+                now += 1.milliseconds
+                s.tick()
+                assertEquals(TimerUi(next, 25.minutes, TimerUi.Status.PAUSED, transition = true), s.ui)
+                assertEquals(TimerState(next, TimerStatus.Paused(25.minutes)), saved.last())
+                now += TimerSession.TRANSITION_DURATION
+                s.tick()
+                assertEquals(TimerUi(next, 25.minutes, TimerUi.Status.PAUSED), s.ui)
+                now += 2.hours
+                s.tick()
+                assertEquals(25.minutes, s.ui.remaining)
+                s.toggle()
+                now += 1.minutes
+                s.tick()
+                assertEquals(TimerUi(next, 24.minutes, TimerUi.Status.RUNNING), s.ui)
+            }
+        }
+    }
+
+    @Test
+    fun aTapDuringTheAutomaticTransitionShowsThePomodoroWithoutStartingIt() {
+        val s = session(finishedBreak, flash = FlashDuration.SECONDS_30)
         s.tick()
-        assertTrue(s.ui.flashing)
-        now += 15.seconds - 1.milliseconds
+        now += 30.seconds
         s.tick()
-        assertTrue(s.ui.flashing)
-        now += 1.milliseconds
+        assertTrue(s.ui.transition)
+        now += 1.seconds
+        s.confirm()
+        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.PAUSED), s.ui)
+    }
+
+    @Test
+    fun closingAfterTheAutomaticConfirmationOfABreakReopensOnTheStoppedPomodoroWithTheSameCount() {
+        val first = TimerSession(
+            durations,
+            Clock { now },
+            finishedBreak,
+            AlertSetting(flash = FlashDuration.SECONDS_5),
+            DailyCountSetting(calendar, DailyCount.NONE.plusOne(LocalDate.of(2026, 12, 4))) { savedCounts += it }
+        ) { saved += it }
+        first.tick()
+        now += 5.seconds
+        first.tick()
+        now += 1.seconds
+        first.onClosed()
+        assertEquals(1, first.ui.completedToday)
+        assertTrue(savedCounts.all { it.on(LocalDate.of(2026, 12, 4)) == 1 })
+        val reopened = session(flash = FlashDuration.SECONDS_5)
+        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.PAUSED), reopened.ui)
+    }
+
+    @Test
+    fun untilTheTapTheEndOfABreakWaitsForTheTap() {
+        val s = session(finishedBreak)
         s.tick()
-        val waiting = TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.FINISHED, flashing = false)
-        assertEquals(waiting, s.ui)
         now += 2.hours
         s.tick()
-        assertEquals(waiting, s.ui)
+        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.FINISHED), s.ui)
         assertEquals(finishedBreak, saved.last())
-        s.confirm()
-        assertEquals(TimerUi(Phase(PhaseType.WORK, 2), 25.minutes, TimerUi.Status.RUNNING), s.ui)
     }
 
     @Test

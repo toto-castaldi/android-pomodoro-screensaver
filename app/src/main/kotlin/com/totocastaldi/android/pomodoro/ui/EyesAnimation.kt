@@ -41,7 +41,7 @@ import kotlin.math.sin
  * goes from 0 to 1.
  */
 @Composable
-internal fun BoxWithConstraintsScope.EyesAnimation(progress: () -> Float) {
+internal fun BoxWithConstraintsScope.EyesAnimation(progress: () -> Float, breakStarted: Boolean) {
     val travel = constraints.maxHeight.toFloat()
     Canvas(Modifier.fillMaxSize()) { drawLights(progress()) }
     val modifier = Modifier
@@ -59,7 +59,7 @@ internal fun BoxWithConstraintsScope.EyesAnimation(progress: () -> Float) {
             modifier = modifier
         ) {
             Eye(progress)
-            Texts()
+            Texts(breakStarted)
         }
     } else {
         Column(
@@ -68,13 +68,13 @@ internal fun BoxWithConstraintsScope.EyesAnimation(progress: () -> Float) {
             modifier = modifier
         ) {
             Eye(progress)
-            Texts()
+            Texts(breakStarted)
         }
     }
 }
 
 @Composable
-private fun Texts() {
+private fun Texts(breakStarted: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(R.string.eyes_invitation),
@@ -87,11 +87,13 @@ private fun Texts() {
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
         )
-        Text(
-            stringResource(R.string.break_started),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center
-        )
+        if (breakStarted) {
+            Text(
+                stringResource(R.string.break_started),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 

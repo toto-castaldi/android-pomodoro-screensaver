@@ -38,7 +38,7 @@ import kotlin.math.sin
  * slower in the middle, while bubbles rise all over the screen. [progress] goes from 0 to 1.
  */
 @Composable
-internal fun BoxWithConstraintsScope.WaterAnimation(progress: () -> Float) {
+internal fun BoxWithConstraintsScope.WaterAnimation(progress: () -> Float, breakStarted: Boolean) {
     val travel = constraints.maxHeight.toFloat()
     Canvas(Modifier.fillMaxSize()) { drawBubbles(progress()) }
     val modifier = Modifier
@@ -56,7 +56,7 @@ internal fun BoxWithConstraintsScope.WaterAnimation(progress: () -> Float) {
             modifier = modifier
         ) {
             Glass(progress)
-            Texts()
+            Texts(breakStarted)
         }
     } else {
         Column(
@@ -65,13 +65,13 @@ internal fun BoxWithConstraintsScope.WaterAnimation(progress: () -> Float) {
             modifier = modifier
         ) {
             Glass(progress)
-            Texts()
+            Texts(breakStarted)
         }
     }
 }
 
 @Composable
-private fun Texts() {
+private fun Texts(breakStarted: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(R.string.animation_water),
@@ -84,11 +84,13 @@ private fun Texts() {
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
         )
-        Text(
-            stringResource(R.string.break_started),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center
-        )
+        if (breakStarted) {
+            Text(
+                stringResource(R.string.break_started),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 

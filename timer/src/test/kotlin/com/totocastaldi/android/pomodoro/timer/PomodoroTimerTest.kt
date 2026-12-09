@@ -121,6 +121,50 @@ class PomodoroTimerTest {
     }
 
     @Test
+    fun confirmPausedShowsTheBreakAfterAFinishedPomodoroStoppedWithItsFullTime() {
+        timer.start()
+        clock.advance(25.minutes)
+        timer.tick()
+        clock.advance(15.seconds)
+        timer.confirmPaused()
+        assertEquals(TimerState(Phase(SHORT_BREAK, 1), TimerStatus.Paused(5.minutes)), timer.state)
+        clock.advance(10.minutes)
+        timer.tick()
+        assertEquals(5.minutes, timer.remaining)
+        assertEquals(1, timer.completedToday)
+        timer.start()
+        clock.advance(1.minutes)
+        assertEquals(4.minutes, timer.remaining)
+    }
+
+    @Test
+    fun confirmPausedAfterTheFourthPomodoroShowsTheLongBreak() {
+        timer.start()
+        repeat(6) { completePhase() }
+        assertEquals(Phase(WORK, 4), timer.state.phase)
+        clock.advance(25.minutes)
+        timer.tick()
+        timer.confirmPaused()
+        assertEquals(TimerState(Phase(LONG_BREAK, 4), TimerStatus.Paused(15.minutes)), timer.state)
+    }
+
+    @Test
+    fun confirmPausedLeavesABreakAndAnUnfinishedPhaseUnchanged() {
+        timer.confirmPaused()
+        assertEquals(TimerState.initial(PhaseDurations.STANDARD), timer.state)
+        timer.start()
+        timer.confirmPaused()
+        assertEquals(Phase(WORK, 1), timer.state.phase)
+        clock.advance(25.minutes)
+        timer.tick()
+        timer.confirm()
+        clock.advance(5.minutes)
+        timer.tick()
+        timer.confirmPaused()
+        assertEquals(TimerState(Phase(SHORT_BREAK, 1), TimerStatus.Finished), timer.state)
+    }
+
+    @Test
     fun closingTheScreensaverPausesARunningPhase() {
         timer.start()
         clock.advance(7.minutes)

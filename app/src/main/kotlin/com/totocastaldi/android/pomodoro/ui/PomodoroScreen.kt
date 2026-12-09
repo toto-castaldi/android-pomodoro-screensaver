@@ -54,7 +54,8 @@ import kotlinx.coroutines.delay
  * (REQ-DREAM-001, REQ-TIMER-004, REQ-ALERT-002, REQ-TIMER-003). A finished phase flashes the whole screen while
  * [TimerUi.flashing] is true, shows the next phase and waits for a tap anywhere, also after the flash, which
  * [ScreenActions.onConfirm] gets (REQ-ALERT-001). While [TimerUi.transition] is true the transition [animation]
- * covers the running break, and a tap anywhere calls [ScreenActions.onConfirm] (REQ-ALERT-003). Before
+ * covers the break, running after a tap or stopped after a timed flash, and a tap anywhere calls
+ * [ScreenActions.onConfirm] (REQ-ALERT-003). Before
  * the saved state is read, [ui] is null and the screen is black. Outside the alert and the animation, the content is
  * dimmed and moves a few pixels every minute, by offsets that [burnInRandom] chooses (REQ-DREAM-002).
  */
@@ -84,7 +85,7 @@ fun PomodoroScreen(
                     val content = @Composable { TimerContent(ui, soundEnabled, actions, landscape) }
                     val offset: Density.() -> IntOffset = { IntOffset(shiftX.roundToPx(), shiftY.roundToPx()) }
                     if (ui.transition) {
-                        TransitionAnimation(animation, actions.onConfirm)
+                        TransitionAnimation(animation, ui.status == TimerUi.Status.RUNNING, actions.onConfirm)
                     } else if (ui.status == TimerUi.Status.FINISHED) {
                         // One touch area for the flash and the wait after it: a touch is not lost when the flash stops.
                         Box(

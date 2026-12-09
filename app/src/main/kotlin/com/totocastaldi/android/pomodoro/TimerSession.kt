@@ -17,9 +17,9 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * What the screen shows. [completedToday] is the number of pomodoros completed today (REQ-TIMER-004); [transition]
- * is true while the transition animation after a confirmed pomodoro plays over the break, which already runs
- * (REQ-ALERT-003); [flashing] is true while the alert of a finished phase flashes, false when the phase still waits
- * for the tap after the time chosen for the flash (REQ-ALERT-001).
+ * is true while the transition animation after a confirmed pomodoro plays over the break, which already runs after
+ * a tap and stays stopped after a timed flash (REQ-ALERT-003); [flashing] is true while the alert of a finished
+ * phase flashes, false when the phase still waits for the tap after the time chosen for the flash (REQ-ALERT-001).
  */
 data class TimerUi(
     val phase: Phase,
@@ -81,7 +81,9 @@ class DailyCountSetting(
  * killed process loses less than a second (docs/design/dream-service.md). When a phase finishes it tells the sound of
  * [alert], which plays only if the user turned it on; a phase already finished when the session opens does not play it
  * again. A finished phase flashes for the time of [alert], measured on [clock] from the first update that finds it
- * finished in this session, then waits for the tap without flashing (REQ-ALERT-001). [ui] shows the pomodoros completed
+ * finished in this session; then a finished break waits for the tap without flashing, while a finished pomodoro of work
+ * is confirmed by itself: the transition animation plays and the break is shown stopped with its full time, to be
+ * started with Start (REQ-ALERT-001). [ui] shows the pomodoros completed
  * today, zero again from the local midnight, and the daily count goes to [count] to be saved (REQ-TIMER-004).
  * Confirming a finished pomodoro of work starts the break at once and opens the transition animation for
  * [TRANSITION_DURATION] of [clock] time, or until the next tap (REQ-ALERT-003), with the [animation] that the choice of
@@ -120,7 +122,7 @@ class TimerSession(
 
     /**
      * A tap on the screen: while a phase is finished it starts the next phase, during the transition animation it
-     * ends the animation and shows the break at once.
+     * ends the animation and shows the break at once, without starting it if it is stopped.
      */
     fun confirm() {
         if (transitionEnd != null) {
@@ -128,10 +130,7 @@ class TimerSession(
         } else {
             val finishedWork = timer.state.status == TimerStatus.Finished && timer.state.phase.type == PhaseType.WORK
             timer.confirm()
-            if (finishedWork) {
-                alert.animation.next()
-                transitionEnd = clock.now() + TRANSITION_DURATION
-            }
+            if (finishedWork) startTransition()
         }
         update()
     }
@@ -161,6 +160,10 @@ class TimerSession(
     private fun update() {
         val wasFinished = ui.status == TimerUi.Status.FINISHED
         if (transitionEnd?.let { clock.now() >= it } == true) transitionEnd = null
+        if (timer.state.status == TimerStatus.Finished && timer.state.phase.type == PhaseType.WORK && !isFlashing()) {
+            timer.confirmPaused()
+            startTransition()
+        }
         flashStart = if (timer.state.status == TimerStatus.Finished) flashStart ?: clock.now() else null
         ui = uiOf()
         if (!wasFinished && ui.status == TimerUi.Status.FINISHED) sound.onPhaseFinished()
@@ -177,6 +180,12 @@ class TimerSession(
         )
     }
 
+    /** Opens the transition animation after a confirmed pomodoro, with the animation the choice gives for it. */
+    private fun startTransition() {
+        alert.animation.next()
+        transitionEnd = clock.now() + TRANSITION_DURATION
+    }
+
     private fun uiOf(): TimerUi {
         val today = timer.completedToday
         return when (timer.state.status) {
@@ -188,7 +197,13 @@ class TimerSession(
                 transition = transitionEnd != null
             )
 
-            is TimerStatus.Paused -> TimerUi(timer.state.phase, timer.remaining, TimerUi.Status.PAUSED, today)
+            is TimerStatus.Paused -> TimerUi(
+                timer.state.phase,
+                timer.remaining,
+                TimerUi.Status.PAUSED,
+                today,
+                transition = transitionEnd != null
+            )
 
             TimerStatus.Finished -> timer.state.nextPhase.let {
                 TimerUi(it, durations.of(it.type), TimerUi.Status.FINISHED, today, flashing = isFlashing())

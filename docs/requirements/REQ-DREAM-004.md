@@ -2,7 +2,7 @@
 
 **State:** Active
 
-Le opzioni dell'app si impostano dalla sezione **Personalizza** del salvaschermo nelle impostazioni di Android (Impostazioni › Display › Salvaschermo, con il salvaschermo dell'app selezionato), come per i salvaschermi di sistema. Il tocco su «Personalizza» apre una schermata dell'app con le sue opzioni; la schermata non mostra né avvia il timer.
+Le opzioni dell'app si impostano dalla sezione **Personalizza** del salvaschermo nelle impostazioni di Android (Impostazioni › Display › Salvaschermo, con il salvaschermo dell'app selezionato), come per i salvaschermi di sistema. Il tocco su «Personalizza» apre una schermata dell'app con le sue opzioni; la stessa schermata si apre dal pulsante con tre puntini dell'app aperta dal launcher (`REQ-APP-001`). La schermata non mostra né avvia il timer.
 
 Opzioni disponibili:
 

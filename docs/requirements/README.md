@@ -34,7 +34,8 @@ In scope:
 - schermata Statistiche aperta da «Personalizza», con il grafico dei giorni della settimana (`REQ-STATS-002`, `REQ-DREAM-004`);
 - totali per settimana, media, record e giorni consecutivi (`REQ-STATS-003`);
 - pre-release `next` pubblicata anche senza una versione aperta (`REQ-NFR-005`);
-- timer aperto come app dal launcher, con lo stesso stato del salvaschermo e in pausa quando l'app non è visibile (`REQ-APP-001`).
+- timer aperto come app dal launcher, con lo stesso stato del salvaschermo e in pausa quando l'app non è visibile (`REQ-APP-001`);
+- impostazioni di «Personalizza», Statistiche comprese, aperte anche dal pulsante con tre puntini dell'app del launcher, non dal salvaschermo (`REQ-APP-001`, `REQ-DREAM-004`).
 
 Out of scope:
 
@@ -42,7 +43,7 @@ Out of scope:
 - azzeramento, modifica, esportazione o sincronizzazione dello storico;
 - statistiche delle pause, dei pomodori saltati o del tempo di lavoro parziale;
 - timer che scorre con salvaschermo e app chiusi (servizio in background, notifica, tile, widget);
-- opzioni e statistiche aperte dall'app del launcher.
+- opzioni e statistiche aperte dal salvaschermo.
 
 ## Areas
 

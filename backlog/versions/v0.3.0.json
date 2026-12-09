@@ -3,6 +3,7 @@
   "goal": "Statistiche: da «Personalizza» l'utente vede quanti pomodori ha completato per giorno e per settimana, con media, record e giorni consecutivi; il timer si usa anche come app normale aperta dal launcher.",
   "state": "Open",
   "scope_changes": [
-    "2026-12-09: Aggiunta US-022: timer come app aperta dal launcher, con lo stesso stato del salvaschermo, concordata con l'utente."
+    "2026-12-09: Aggiunta US-022: timer come app aperta dal launcher, con lo stesso stato del salvaschermo, concordata con l'utente.",
+    "2026-12-09: Aggiunto US-023: impostazioni di «Personalizza» aperte dai tre puntini dell'app del launcher (prima fuori ambito), concordato con l'utente"
   ]
 }

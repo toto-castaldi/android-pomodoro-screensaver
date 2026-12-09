@@ -1,0 +1,31 @@
+{
+  "id": "US-023",
+  "title": "Impostazioni dai tre puntini dell'app",
+  "version": "v0.3.0",
+  "epic": "EPIC-004",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P2",
+  "status": "Todo",
+  "dependencies": [
+    "US-022"
+  ],
+  "requirements": [
+    "REQ-APP-001",
+    "REQ-DREAM-004",
+    "REQ-NFR-001"
+  ],
+  "design_references": [
+    "design/app-activity",
+    "design/dream-service"
+  ],
+  "description": "Come utente, voglio aprire le impostazioni dai tre puntini della schermata principale dell'app aperta dal launcher, per cambiare suono, animazioni e durata del lampeggio e vedere le statistiche senza passare dalle impostazioni di Android.",
+  "acceptance_criteria": [
+    "La schermata del timer dell'app aperta dal launcher mostra un pulsante con tre puntini, in verticale e in orizzontale, che non copre tempo, fase e comandi e segue la protezione dal burn-in",
+    "Il tocco sui tre puntini apre la stessa schermata di «Personalizza» (Suono, Animazioni, Durata del lampeggio, Statistiche); tornando indietro si ritrova il timer con le scelte fatte",
+    "Il salvaschermo non mostra il pulsante con tre puntini",
+    "Aprendo le impostazioni dall'app la fase in corso va in pausa e lo stato si salva, come all'uscita dall'app",
+    "La descrizione del pulsante per l'accessibilità è in inglese e italiano come risorsa localizzabile",
+    "Test strumentale sul Pixel: il pulsante compare nell'app e apre le impostazioni"
+  ]
+}

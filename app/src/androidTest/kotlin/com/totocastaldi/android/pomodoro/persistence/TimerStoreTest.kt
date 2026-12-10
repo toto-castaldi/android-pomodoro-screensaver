@@ -4,9 +4,11 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.totocastaldi.android.pomodoro.DailyCountSetting
 import com.totocastaldi.android.pomodoro.FlashDuration
 import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.TimerSession
+import com.totocastaldi.android.pomodoro.TimerUi
 import com.totocastaldi.android.pomodoro.timer.Clock
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.Phase
@@ -16,7 +18,9 @@ import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.timer.TimerStatus
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -161,5 +165,75 @@ class TimerStoreTest {
         val second = OpenStore()
         assertEquals(FlashDuration.SECONDS_30, runBlocking { second.store.loadFlashDuration() })
         second.close()
+    }
+
+    @Test
+    fun onALaterDayTheReopenedTimerStartsFromTheFirstPomodoro() {
+        // REQ-TIMER-005: 23:00 in Rome on 4 December, then 08:00 on 5 December after the process was killed.
+        val durations = PhaseDurations.STANDARD
+        val zone = ZoneId.of("Europe/Rome")
+        val first = OpenStore()
+        assertNull(runBlocking { first.store.loadLastActiveDay() })
+        val day4 = java.time.Clock.fixed(Instant.parse("2026-12-04T22:00:00Z"), zone)
+        val count =
+            DailyCountSetting(day4, DailyCount(LocalDate.of(2026, 12, 4), 2), null, first.store::saveLastActiveDay)
+        val session = TimerSession(
+            durations,
+            Clock { 0.minutes },
+            TimerState(Phase(PhaseType.WORK, 3), TimerStatus.Paused(12.minutes)),
+            count = count,
+            save = first.store::save
+        )
+        session.onClosed()
+        first.close()
+
+        val second = OpenStore()
+        assertEquals(LocalDate.of(2026, 12, 4), runBlocking { second.store.loadLastActiveDay() })
+        val saved = runBlocking { second.store.load() }
+        assertEquals(TimerState(Phase(PhaseType.WORK, 3), TimerStatus.Paused(12.minutes)), saved)
+        val day5 = java.time.Clock.fixed(Instant.parse("2026-12-05T07:00:00Z"), zone)
+        val sameDay = TimerSession(
+            durations,
+            Clock { 0.minutes },
+            PomodoroTimer.restore(saved, durations),
+            count = DailyCountSetting(day4, lastActiveDay = LocalDate.of(2026, 12, 4))
+        ) {}
+        assertEquals(Phase(PhaseType.WORK, 3), sameDay.ui.phase)
+        val reopened = TimerSession(
+            durations,
+            Clock { 0.minutes },
+            PomodoroTimer.restore(saved, durations),
+            count = DailyCountSetting(day5, lastActiveDay = runBlocking { second.store.loadLastActiveDay() }),
+            save = second.store::save
+        )
+        assertEquals(Phase.FIRST, reopened.ui.phase)
+        assertEquals(25.minutes, reopened.ui.remaining)
+        assertEquals(TimerUi.Status.PAUSED, reopened.ui.status)
+        reopened.tick()
+        second.close()
+        val third = OpenStore()
+        assertEquals(TimerState(Phase.FIRST, TimerStatus.Paused(25.minutes)), runBlocking { third.store.load() })
+        third.close()
+    }
+
+    @Test
+    fun aStateSavedWithoutTheDayOfTheLastActivityOpensAsBefore() {
+        // A state saved by v0.3.0, without the day: on any later day the phase and the time are kept.
+        val first = OpenStore()
+        first.store.save(TimerState(Phase(PhaseType.SHORT_BREAK, 2), TimerStatus.Paused(3.minutes)))
+        first.close()
+        val second = OpenStore()
+        val saved = runBlocking { second.store.load() }
+        val day = runBlocking { second.store.loadLastActiveDay() }
+        second.close()
+        assertNull(day)
+        val durations = PhaseDurations.STANDARD
+        val reopened = TimerSession(
+            durations,
+            Clock { 0.minutes },
+            PomodoroTimer.restore(saved, durations),
+            count = DailyCountSetting(lastActiveDay = day)
+        ) {}
+        assertEquals(TimerUi(Phase(PhaseType.SHORT_BREAK, 2), 3.minutes, TimerUi.Status.PAUSED), reopened.ui)
     }
 }

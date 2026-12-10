@@ -6,7 +6,8 @@
   "module": "MOD-002",
   "type": "User Story",
   "priority": "P1",
-  "status": "Todo",
+  "status": "Done",
+  "branch": "us/US-027-ciclo-riparte-nuovo-giorno",
   "dependencies": [
     "US-004"
   ],
@@ -27,5 +28,12 @@
     "Il giorno dell'ultima attività è salvato su disco con lo stato del timer: dopo la chiusura del processo, alla riapertura in un giorno successivo del salvaschermo o dell'app dal launcher il ciclo riparte dal primo pomodoro (test strumentale sul Pixel); uno stato salvato senza quel giorno, dalla v0.3.0, si apre come prima senza perdere fase e tempo.",
     "A salvaschermo aperto in pausa o con il lampeggio di fine fase in attesa, alla mezzanotte locale il timer torna al primo pomodoro fermo e l'avviso si interrompe (verifica manuale sul Pixel con l'app di debug cambiando data e ora o attraversando la mezzanotte).",
     "data-model.md e invariants.md descrivono la regola del nuovo giorno e la chiave salvata."
-  ]
+  ],
+  "outcome": "Il ciclo riparte dal primo pomodoro (fermo, 25') quando la data locale è successiva a quella dell'ultima attività e nessuna fase è in corso: all'apertura di salvaschermo/app e alla mezzanotte a timer aperto (lampeggio e animazione si interrompono); una fase in corso a mezzanotte termina normalmente. PomodoroTimer.lastActiveDay/startNewDay in :timer, nuova chiave timer_last_active_date (assente = stato v0.3.0, si apre come prima). Contatore e opzioni invariati. Test JVM: NewDayTest (10), NewDaySessionTest (7), TimerStateCodecTest; test strumentali sul Pixel 11 Pro: TimerActivityTest.onALaterDayTheAppOpensOnTheFirstPomodoro, TimerStoreTest (giorno successivo e stato senza giorno), suite connectedDebugAndroidTest completa 103/103; gate verde. data-model.md e invariants.md aggiornati.",
+  "manual_checks": [
+    "Con l'app di debug sul Pixel: mettere il timer in pausa a metà ciclo (es. 2° pomodoro) e, separatamente, lasciare una fase terminata con il lampeggio in attesa; a salvaschermo aperto attraversare la mezzanotte locale (o impostare data/ora manuali a 23:59 e attendere): il timer torna al 1° pomodoro fermo a tempo pieno e il lampeggio si interrompe; il contatore del giorno si azzera come prima."
+  ],
+  "manual_check_result": "L'utente, con l'app di debug sul Pixel e il salvaschermo aperto attraversando la mezzanotte, ha visto in entrambi i casi (a) timer in pausa a metà ciclo e (b) fase terminata con il lampeggio in attesa il timer tornare al 1° pomodoro fermo a 25' e il lampeggio interrompersi.",
+  "changelog": "Changed: ogni giorno il timer riparte dal primo pomodoro del ciclo, anche a mezzanotte con salvaschermo o app aperti",
+  "closed_at": "2026-12-10"
 }

@@ -16,7 +16,9 @@ import com.totocastaldi.android.pomodoro.timer.Phase
 import com.totocastaldi.android.pomodoro.timer.PhaseType
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.timer.TimerStatus
+import com.totocastaldi.android.pomodoro.timer.of
 import com.totocastaldi.android.pomodoro.ui.PomodoroTags
+import java.time.LocalDate
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -44,21 +46,32 @@ class TimerActivityTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val durations = phaseDurations()
     private var original: TimerState? = null
+    private var originalDay: LocalDate? = null
 
     @Before
     fun readTheState() {
         original = runBlocking { TimerStore.of(context).load() }
+        originalDay = runBlocking { TimerStore.of(context).loadLastActiveDay() }
     }
 
     @After
     fun restoreTheState() {
-        save(original ?: TimerState.initial(durations))
+        save(original ?: TimerState.initial(durations), originalDay ?: LocalDate.now())
     }
 
-    /** Saves [state] as the screensaver does, with a store of its own, and waits for the write. */
-    private fun save(state: TimerState) {
+    /**
+     * Saves [state], with [day] as the day of the last activity, as the screensaver does, with a store of its own,
+     * and waits for the writes.
+     */
+    private fun save(state: TimerState, day: LocalDate = LocalDate.now()) {
+        TimerStore.of(context).saveLastActiveDay(day)
         TimerStore.of(context).save(state)
         waitForSaved { it == state }
+        runBlocking {
+            withTimeout(TIMEOUT_MS) {
+                while (TimerStore.of(context).loadLastActiveDay() != day) delay(POLL_MS)
+            }
+        }
     }
 
     /** Waits until the saved state satisfies [condition] and returns it. */
@@ -95,6 +108,19 @@ class TimerActivityTest {
                 val flags = it.window.attributes.flags
                 assertNotEquals(0, flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
+        }
+    }
+
+    @Test
+    fun onALaterDayTheAppOpensOnTheFirstPomodoro() {
+        // REQ-TIMER-005: the third pomodoro was paused yesterday, as the process found it after being killed.
+        save(TimerState(Phase(PhaseType.WORK, 3), TimerStatus.Paused(12.seconds)), LocalDate.now().minusDays(1))
+        ActivityScenario.launch(TimerActivity::class.java).use {
+            // The full time of a pomodoro, short in a debug build with short phases.
+            val full = durations.of(PhaseType.WORK)
+            waitForRemaining("%02d:%02d".format(full.inWholeMinutes, full.inWholeSeconds % SECONDS_PER_MINUTE))
+            val saved = waitForSaved { it?.phase == Phase.FIRST }
+            assertEquals(TimerState(Phase.FIRST, TimerStatus.Paused(durations.of(PhaseType.WORK))), saved)
         }
     }
 
@@ -160,5 +186,6 @@ class TimerActivityTest {
         const val POLL_MS = 50L
         const val HIDDEN_MS = 2_000L
         const val MILLIS_PER_SECOND = 1_000L
+        const val SECONDS_PER_MINUTE = 60L
     }
 }

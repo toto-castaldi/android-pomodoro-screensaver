@@ -46,6 +46,15 @@ fun Preferences.readTimerState(): TimerState? {
     return if (phase != null && status != null) TimerState(phase, status) else null
 }
 
+/** The saved local date of the last activity of the timer (REQ-TIMER-005), or null without a valid one. */
+fun Preferences.readLastActiveDay(): LocalDate? =
+    this[TimerKeys.LAST_ACTIVE_DATE]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+/** Writes the local date of the last activity of the timer as ISO-8601 (yyyy-MM-dd). */
+fun MutablePreferences.writeLastActiveDay(day: LocalDate) {
+    this[TimerKeys.LAST_ACTIVE_DATE] = day.toString()
+}
+
 /** The saved daily count (REQ-TIMER-004), or none without a valid one. */
 fun Preferences.readDailyCount(): DailyCount {
     val date = this[TimerKeys.COUNT_DATE]?.let {

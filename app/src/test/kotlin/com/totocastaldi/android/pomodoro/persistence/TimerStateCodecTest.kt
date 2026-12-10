@@ -81,4 +81,13 @@ class TimerStateCodecTest {
             assertEquals(duration, written.readFlashDuration())
         }
     }
+
+    @Test
+    fun theDayOfTheLastActivityIsReadAsWrittenAndNullWithoutAValidOne() {
+        val day = LocalDate.of(2026, 12, 4)
+        assertEquals(day, mutablePreferencesOf().apply { writeLastActiveDay(day) }.readLastActiveDay())
+        assertEquals("2026-12-04", mutablePreferencesOf().apply { writeLastActiveDay(day) }[TimerKeys.LAST_ACTIVE_DATE])
+        assertNull(mutablePreferencesOf().readLastActiveDay())
+        assertNull(mutablePreferencesOf(TimerKeys.LAST_ACTIVE_DATE to "yesterday").readLastActiveDay())
+    }
 }

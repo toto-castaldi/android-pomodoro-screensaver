@@ -10,6 +10,7 @@ import com.totocastaldi.android.pomodoro.PomodoroAnimation
 import com.totocastaldi.android.pomodoro.timer.DailyCount
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.toggled
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,7 @@ private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore
  * one, so the last state is written even when the screensaver closes and is destroyed right after; they run one at a
  * time in the order of the calls, so the last one wins.
  */
+@Suppress("TooManyFunctions") // One load and one save for each group of keys of the file.
 class TimerStore(
     private val dataStore: DataStore<Preferences>,
     private val writeScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -38,6 +40,7 @@ class TimerStore(
     private val writeLock = Mutex()
     private var lastSaved: TimerState? = null
     private var lastSavedCount: DailyCount? = null
+    private var lastSavedDay: LocalDate? = null
 
     /** The saved state, or null without a valid one. */
     suspend fun load(): TimerState? = dataStore.data.first().readTimerState().also { lastSaved = it }
@@ -60,6 +63,18 @@ class TimerStore(
         lastSavedCount = count
         writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
             writeLock.withLock { dataStore.edit { it.writeDailyCount(count) } }
+        }
+    }
+
+    /** The saved local date of the last activity of the timer, null without one (a state saved by v0.3.0). */
+    suspend fun loadLastActiveDay(): LocalDate? = dataStore.data.first().readLastActiveDay().also { lastSavedDay = it }
+
+    /** Saves the local date of the last activity unless it is the one saved last; call it from the main thread. */
+    fun saveLastActiveDay(day: LocalDate) {
+        if (day == lastSavedDay) return
+        lastSavedDay = day
+        writeScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            writeLock.withLock { dataStore.edit { it.writeLastActiveDay(day) } }
         }
     }
 

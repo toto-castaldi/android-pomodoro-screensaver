@@ -31,7 +31,8 @@ object TimerHost {
     private val TICK_INTERVAL = 100.milliseconds
 
     /**
-     * Reads the saved state (a running phase comes back paused), the daily count and the choices of sound, animations
+     * Reads the saved state (a running phase comes back paused; on a later day than the last activity, the first
+     * pomodoro), the daily count and the choices of sound, animations
      * and duration of the flash from [store], and opens the session that saves to it.
      */
     suspend fun openSession(context: Context, store: TimerStore): TimerSession {
@@ -39,7 +40,13 @@ object TimerHost {
         val restored = PomodoroTimer.restore(store.load(), durations)
         val notificationSound = NotificationSound(context)
         val sound = SoundSetting(store.loadSoundEnabled(), store::saveSoundEnabled, notificationSound::play)
-        val count = DailyCountSetting(SystemCalendar, store.loadDailyCount(), store::saveDailyCount)
+        val count = DailyCountSetting(
+            calendar = SystemCalendar,
+            initial = store.loadDailyCount(),
+            lastActiveDay = store.loadLastActiveDay(),
+            saveLastActiveDay = store::saveLastActiveDay,
+            save = store::saveDailyCount
+        )
         val animation = AnimationChoice(
             selected = store.animations.first(),
             last = store.lastAnimation.first(),

@@ -11,6 +11,7 @@ internal object TimerKeys {
     val CYCLE_POSITION = intPreferencesKey("timer_cycle_position")
     val STATUS = stringPreferencesKey("timer_status")
     val REMAINING_MS = longPreferencesKey("timer_remaining_ms")
+    val LAST_ACTIVE_DATE = stringPreferencesKey("timer_last_active_date")
     val COUNT_DATE = stringPreferencesKey("count_date")
     val COUNT_VALUE = intPreferencesKey("count_value")
     val SOUND_ENABLED = booleanPreferencesKey("pref_sound_enabled")

@@ -12,6 +12,7 @@ import com.totocastaldi.android.pomodoro.timer.PomodoroTimer
 import com.totocastaldi.android.pomodoro.timer.TimerState
 import com.totocastaldi.android.pomodoro.timer.TimerStatus
 import com.totocastaldi.android.pomodoro.timer.of
+import java.time.LocalDate
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -67,12 +68,16 @@ class AlertSetting(
 )
 
 /**
- * The daily count (REQ-TIMER-004): the [calendar] (wall clock and time zone) that dates the completed pomodoros,
- * the count read from disk, [initial], and [save], which gets the count whenever it may have changed.
+ * The daily count (REQ-TIMER-004): the [calendar] (wall clock and time zone) that dates the completed pomodoros and
+ * the last activity, the count read from disk, [initial], and [save], which gets the count whenever it may have
+ * changed; the day of the last activity read from disk, [lastActiveDay] (null without one), and [saveLastActiveDay],
+ * which gets it whenever it may have changed: on a later day the cycle starts again (REQ-TIMER-005).
  */
 class DailyCountSetting(
     val calendar: java.time.Clock = java.time.Clock.systemDefaultZone(),
     val initial: DailyCount = DailyCount.NONE,
+    val lastActiveDay: LocalDate? = null,
+    val saveLastActiveDay: (LocalDate) -> Unit = {},
     val save: (DailyCount) -> Unit = {}
 )
 
@@ -85,7 +90,9 @@ class DailyCountSetting(
  * finished in this session; then the finished phase, work or break, is confirmed by itself: the transition animation
  * plays and the next phase is shown stopped with its full time, to be started with Start (REQ-ALERT-001). [ui] shows
  * the pomodoros completed today, zero again from the local midnight, and the daily count goes to [count] to be saved
- * (REQ-TIMER-004).
+ * (REQ-TIMER-004). On a new local day, at the opening or at the local midnight while the timer is paused or a finished
+ * phase waits, the cycle starts again from the first pomodoro, stopped: the flash and the animation stop
+ * (REQ-TIMER-005).
  * Confirming a finished pomodoro of work starts the break at once and opens the transition animation for
  * [TRANSITION_DURATION] of [clock] time, or until the next tap (REQ-ALERT-003), with the [animation] that the choice of
  * [alert] gives for that pomodoro (REQ-ALERT-004); confirming a finished break starts the pomodoro at once and opens
@@ -110,7 +117,8 @@ class TimerSession(
      */
     val animation: PomodoroAnimation get() = alert.animation.current
 
-    private val timer = PomodoroTimer(durations, clock, initial, count.calendar, count.initial)
+    private val timer =
+        PomodoroTimer(durations, clock, initial, count.calendar, count.initial, count.lastActiveDay)
 
     /** The clock time when the transition animation ends; null when none plays. */
     private var transitionEnd: Duration? = null
@@ -122,6 +130,7 @@ class TimerSession(
 
     /** The Start/Pause button: starts or resumes a stopped phase, pauses a running one. */
     fun toggle() {
+        startNewDay()
         if (timer.state.status is TimerStatus.Running) timer.pause() else timer.start()
         update()
     }
@@ -131,6 +140,7 @@ class TimerSession(
      * during the animation it ends it and shows the next phase at once, without starting it if it is stopped.
      */
     fun confirm() {
+        startNewDay()
         if (transitionEnd != null) {
             transitionEnd = null
         } else if (timer.state.status == TimerStatus.Finished) {
@@ -146,12 +156,14 @@ class TimerSession(
      * transition animation, and the next phase starts with its full time.
      */
     fun skip() {
+        startNewDay()
         timer.skip()
         update()
     }
 
     /** Called often while the screensaver or the app is shown. */
     fun tick() {
+        startNewDay()
         timer.tick()
         update()
     }
@@ -161,6 +173,11 @@ class TimerSession(
         transitionEnd = null
         timer.onDreamStopped()
         update()
+    }
+
+    /** A new day starts a new cycle (REQ-TIMER-005): the transition animation of the day before ends with it. */
+    private fun startNewDay() {
+        if (timer.startNewDay()) transitionEnd = null
     }
 
     private fun update() {
@@ -175,6 +192,7 @@ class TimerSession(
         ui = uiOf()
         if (!wasFinished && ui.status == TimerUi.Status.FINISHED) sound.onPhaseFinished()
         count.save(timer.dailyCount)
+        count.saveLastActiveDay(timer.lastActiveDay)
         val snapshot = timer.snapshot()
         // While a phase runs, the saved time is the one on screen, whole seconds rounded up: it changes once a
         // second and the store skips a state equal to the last one.

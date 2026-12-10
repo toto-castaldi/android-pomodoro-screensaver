@@ -1,0 +1,31 @@
+{
+  "id": "US-027",
+  "title": "Il ciclo riparte dal primo pomodoro a ogni nuovo giorno",
+  "version": "v0.4.0",
+  "epic": "EPIC-002",
+  "module": "MOD-002",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [
+    "US-004"
+  ],
+  "requirements": [
+    "REQ-TIMER-005",
+    "REQ-TIMER-002",
+    "REQ-TIMER-001"
+  ],
+  "design_references": [
+    "design/data-model",
+    "design/invariants"
+  ],
+  "description": "Come utente, voglio che ogni giorno il timer riparta dal primo pomodoro del ciclo, così la giornata comincia da capo e non dalla posizione del ciclo lasciata il giorno prima.",
+  "acceptance_criteria": [
+    "Test JVM in :timer con calendario iniettato: con il timer in pausa a metà ciclo (o con una fase terminata in attesa di conferma) e la data locale successiva a quella dell'ultima attività, il timer è sul primo pomodoro del ciclo, in pausa, con 25' pieni; nello stesso giorno resta sulla fase e sul tempo salvati.",
+    "Test JVM: una fase in corso a cavallo della mezzanotte locale non si interrompe, termina normalmente (un pomodoro conta nel giorno in cui arriva a zero) e il ciclo prosegue dalla fase successiva; avvio, pausa, conferma e salto aggiornano il giorno dell'ultima attività.",
+    "Test JVM: il ritorno al primo pomodoro non cambia il contatore del giorno né le opzioni salvate.",
+    "Il giorno dell'ultima attività è salvato su disco con lo stato del timer: dopo la chiusura del processo, alla riapertura in un giorno successivo del salvaschermo o dell'app dal launcher il ciclo riparte dal primo pomodoro (test strumentale sul Pixel); uno stato salvato senza quel giorno, dalla v0.3.0, si apre come prima senza perdere fase e tempo.",
+    "A salvaschermo aperto in pausa o con il lampeggio di fine fase in attesa, alla mezzanotte locale il timer torna al primo pomodoro fermo e l'avviso si interrompe (verifica manuale sul Pixel con l'app di debug cambiando data e ora o attraversando la mezzanotte).",
+    "data-model.md e invariants.md descrivono la regola del nuovo giorno e la chiave salvata."
+  ]
+}

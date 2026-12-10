@@ -26,13 +26,14 @@ Successo: l'utente imposta il salvaschermo sul Pixel, completa una giornata di p
 
 ## Scope
 
-La v0.4.0 è dedicata alle statistiche dei pomodori completati.
+La v0.4.0 è dedicata alle statistiche dei pomodori completati e al ciclo che riparte a ogni nuovo giorno.
 
 In scope:
 
 - storico dei pomodori per giorno, conservato sul telefono senza limite (`REQ-STATS-001`);
 - schermata Statistiche aperta da «Personalizza», con il grafico dei giorni della settimana (`REQ-STATS-002`, `REQ-DREAM-004`);
 - totali per settimana, media, record e giorni consecutivi (`REQ-STATS-003`).
+- ciclo Pomodoro che riparte dal primo pomodoro a ogni nuovo giorno (`REQ-TIMER-005`).
 
 Out of scope:
 

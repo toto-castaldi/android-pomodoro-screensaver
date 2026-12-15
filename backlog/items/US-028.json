@@ -1,0 +1,31 @@
+{
+  "id": "US-028",
+  "title": "Durante il lampeggio di fine fase si vede la fase terminata a 00:00",
+  "version": "v0.4.0",
+  "epic": "EPIC-003",
+  "module": "MOD-001",
+  "type": "User Story",
+  "priority": "P1",
+  "status": "Todo",
+  "dependencies": [],
+  "requirements": [
+    "REQ-ALERT-001",
+    "REQ-DREAM-001",
+    "REQ-ALERT-003",
+    "REQ-ALERT-005",
+    "REQ-APP-001"
+  ],
+  "design_references": [
+    "design/dream-service",
+    "design/app-activity"
+  ],
+  "description": "Come utente, voglio che alla fine di una fase (pomodoro o pausa) il timer resti a 00:00 con l'icona della fase appena terminata per tutto il lampeggio, e che la fase successiva compaia solo dopo la conferma e l'animazione di transizione, così la sequenza è: tempo a zero, lampeggio, animazione, fase successiva. Oggi appena la fase finisce compaiono subito icona e durata piena della fase successiva, prima del lampeggio e dell'animazione.",
+  "acceptance_criteria": [
+    "Durante il lampeggio di fine fase, con qualunque durata del lampeggio (Fino al tocco, 5, 15, 30 o 60 s), lo schermo mostra il tempo fermo a 00:00 e l'icona della fase appena terminata (lavoro o pausa), piena e senza l'icona dello stato in pausa; il pomodoro arrivato a zero è già colorato",
+    "Con un lampeggio a tempo, alla fine del lampeggio senza tocco parte l'animazione di transizione e solo dopo si mostra la fase successiva ferma a tempo pieno, da avviare con Avvia",
+    "Con la conferma con un tocco durante il lampeggio parte l'animazione di transizione e poi si mostra la fase successiva, già in corso dalla conferma",
+    "La descrizione di accessibilità dell'icona a fase terminata indica la fase appena conclusa e l'invito a toccare, in inglese e in italiano",
+    "Stesso comportamento nel salvaschermo e nell'app aperta dal launcher, coperto da test (JVM o Compose) sui contenuti mostrati a fase terminata",
+    "Verificato sul Pixel 11 Pro con l'app di debug, salvaschermo e app dal launcher, a fine pomodoro e a fine pausa, con Fino al tocco e con un lampeggio a tempo"
+  ]
+}

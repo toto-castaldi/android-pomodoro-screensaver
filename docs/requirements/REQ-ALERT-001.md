@@ -2,7 +2,7 @@
 
 **State:** Active
 
-Quando una fase (lavoro o pausa) termina, lo schermo del salvaschermo lampeggia a schermo intero, alternando lo sfondo con un colore chiaro e ben visibile e alla luminosità piena, per richiamare l'attenzione senza produrre suoni. Il lampeggio non supera i tre lampi al secondo. Il salvaschermo mostra la fase successiva che partirà.
+Quando una fase (lavoro o pausa) termina, lo schermo del salvaschermo lampeggia a schermo intero, alternando lo sfondo con un colore chiaro e ben visibile e alla luminosità piena, per richiamare l'attenzione senza produrre suoni. Il lampeggio non supera i tre lampi al secondo. Durante il lampeggio il salvaschermo mostra la fase appena terminata, con la sua icona e il tempo fermo a `00:00`; la fase successiva si mostra solo dopo la conferma e l'animazione di transizione.
 
 Il lampeggio dura fino al tocco oppure per il tempo che l'utente sceglie dalla schermata aperta da «Personalizza» (`REQ-DREAM-004`): **Fino al tocco**, 5, 15, 30 o 60 secondi. La scelta è salvata su disco e vale dalla successiva apertura del salvaschermo; finché l'utente non sceglie, la durata è Fino al tocco.
 
